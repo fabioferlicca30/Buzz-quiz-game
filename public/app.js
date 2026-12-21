@@ -149,22 +149,128 @@
     if (mood === 'celebrate') spawnConfetti(60);
   }
 
-  // ---- Coriandoli ---------------------------------------------------
+  // ---- Coriandoli e presentatore con la scopa -----------------------------
+  // I coriandoli cadono DAVANTI a tutto e si posano sul fondo dello schermo; poco dopo entra
+  // il presentatore con una scopa e li spazza via mentre passa. I tocchi attraversano i
+  // coriandoli (pointer-events: none), quindi niente resta mai bloccato sotto il mucchio.
+  //
+  // Una festa sola alla volta: a fine partita partono due lanci quasi insieme, e con la scopa
+  // diventerebbero due passaggi sovrapposti. Se ne arriva un altro mentre i coriandoli stanno
+  // ancora cadendo, si aggiunge al mucchio; se la scopa è già in giro, si salta.
+  const CONFETTI_COLORS = ['#ffd21a', '#1677ee', '#ff7a1a', '#2fd162', '#ff2b3a', '#ffffff'];
+  const BROOM_SVG = `<svg class="sweeper-broom" viewBox="0 0 90 86" aria-hidden="true">
+    <line x1="8" y1="5" x2="50" y2="56" stroke="#090b33" stroke-width="10" stroke-linecap="round"/>
+    <line x1="8" y1="5" x2="50" y2="56" stroke="#c98a4b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M38 54 L62 46 L88 76 L52 84 Z" fill="#ffc629" stroke="#090b33" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M38 54 L62 46 L66 52 L43 60 Z" fill="#ff2b3a" stroke="#090b33" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M55 62 L63 80 M63 59 L72 77 M71 57 L80 73" stroke="#b07c00" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`;
+  let confettiShow = null; // { pieces, sweepAt, sweepTimer, sweeping }
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   function spawnConfetti(count) {
-    count = count || 40;
+    if (prefersReducedMotion()) return;
     const layer = document.getElementById('confetti-layer');
-    if (!layer) return;
-    const colors = ['#ffd400', '#0072ce', '#ff6a00', '#00a651', '#e4032e'];
-    for (let i = 0; i < count; i++) {
+    if (!layer || typeof layer.animate !== 'function') return;
+    if (confettiShow && confettiShow.sweeping) return;
+    if (!confettiShow) confettiShow = { pieces: [], sweepAt: 0, sweepTimer: null, sweeping: false };
+    const show = confettiShow;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const n = Math.min(count || 40, vw < 600 ? 60 : 90);
+    let lastLanding = 0;
+
+    for (let i = 0; i < n; i++) {
       const el = document.createElement('div');
-      el.className = 'confetti-piece';
-      el.style.left = Math.random() * 100 + 'vw';
-      el.style.background = colors[Math.floor(Math.random() * colors.length)];
-      el.style.animationDuration = (2 + Math.random() * 1.5) + 's';
-      el.style.animationDelay = (Math.random() * 0.6) + 's';
+      el.className = 'confetti-piece' + (Math.random() < 0.3 ? ' strip' : '');
+      el.style.background = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
       layer.appendChild(el);
-      setTimeout(() => el.remove(), 4200);
+
+      const startX = Math.random() * vw;
+      const landX = Math.min(vw - 14, Math.max(4, startX + (Math.random() - 0.5) * 140));
+      const landY = vh - 12 - Math.random() * 48; // il "pavimento": una striscia in fondo
+      const midX = (startX + landX) / 2 + (Math.random() - 0.5) * 80;
+      const spin = (Math.random() < 0.5 ? -1 : 1) * (380 + Math.random() * 520);
+      const rest = Math.random() * 180 - 90;
+      const delay = Math.random() * 450;
+      const duration = 1500 + Math.random() * 1000;
+
+      el.animate([
+        { transform: `translate(${startX}px, -30px) rotate(0deg)` },
+        { transform: `translate(${midX}px, ${landY * 0.5}px) rotate(${spin / 2}deg)`, offset: 0.5 },
+        { transform: `translate(${landX}px, ${landY}px) rotate(${rest}deg)` },
+      ], { duration, delay, easing: 'ease-in', fill: 'forwards' });
+
+      show.pieces.push({ el, x: landX, y: landY, angle: rest, swept: false });
+      lastLanding = Math.max(lastLanding, delay + duration);
     }
+
+    // La scopa parte poco dopo che l'ultimo coriandolo si è posato.
+    const at = Date.now() + lastLanding + 600;
+    if (at > show.sweepAt) {
+      show.sweepAt = at;
+      clearTimeout(show.sweepTimer);
+      show.sweepTimer = setTimeout(sweepConfetti, at - Date.now());
+    }
+  }
+
+  function sweepConfetti() {
+    const show = confettiShow;
+    const layer = document.getElementById('confetti-layer');
+    if (!show || !layer) return;
+    show.sweeping = true;
+
+    // Il presentatore è lo stesso pupazzo del fumetto, copiato, con la faccia contenta.
+    const sweeper = document.createElement('div');
+    sweeper.className = 'sweeper';
+    const host = document.createElement('div');
+    host.className = 'mascot mood-happy sweeper-host';
+    const original = document.querySelector('#mascot .mascot-svg');
+    if (original) {
+      const copy = original.cloneNode(true);
+      copy.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+      host.appendChild(copy);
+    }
+    sweeper.appendChild(host);
+    sweeper.insertAdjacentHTML('beforeend', BROOM_SVG);
+    layer.appendChild(sweeper);
+    const broom = sweeper.querySelector('.sweeper-broom');
+
+    const vw = window.innerWidth;
+    // Abbastanza lento da godersi la scena: circa tre secondi su telefono, poco di più su tablet.
+    const crossMs = Math.max(3000, Math.min(4800, vw * 7));
+    const walk = sweeper.animate(
+      [{ transform: 'translateX(-150px)' }, { transform: `translateX(${vw + 30}px)` }],
+      { duration: crossMs, easing: 'linear', fill: 'forwards' },
+    );
+
+    // A ogni fotogramma: i coriandoli che la scopa ha raggiunto vengono spazzati in avanti.
+    const tick = () => {
+      const r = broom.getBoundingClientRect();
+      const front = r.right - r.width * 0.2;
+      for (const p of show.pieces) {
+        if (p.swept || p.x > front) continue;
+        p.swept = true;
+        const kick = 50 + Math.random() * 100;
+        const out = p.el.animate([
+          { transform: `translate(${p.x}px, ${p.y}px) rotate(${p.angle}deg)`, opacity: 1 },
+          { transform: `translate(${p.x + kick}px, ${p.y - 14 - Math.random() * 30}px) rotate(${p.angle + 220}deg)`, opacity: 0 },
+        ], { duration: 380 + Math.random() * 220, easing: 'ease-out', fill: 'forwards' });
+        out.onfinish = () => p.el.remove();
+      }
+      if (walk.playState !== 'finished') requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    walk.onfinish = () => {
+      show.pieces.forEach((p) => { if (!p.swept) p.el.remove(); });
+      sweeper.remove();
+      if (confettiShow === show) confettiShow = null;
+    };
   }
 
   function toast(msg) {
