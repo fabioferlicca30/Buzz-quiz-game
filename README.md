@@ -160,7 +160,8 @@ quiz-party/
 │   └── scripts/             # Import da CSV, parsing delle categorie Wikipedia, merge dei roster, griglia F1
 ├── public/
 │   ├── index.html            # Schermate + markup del pupazzo SVG
-│   ├── style.css             # Grafica in stile "show TV colorato" + animazioni
+│   ├── style.css             # Grafica: studio TV di sera, tasti di plastica stile controller
+│   ├── fonts/                # Lilita One e Rubik, ospitati qui (licenza OFL), niente Google Fonts
 │   └── app.js                # Tutta la logica del client (schermate, socket, pupazzo)
 └── test/                     # Test automatici: `npm test`
 ```

@@ -446,22 +446,22 @@ const LINES = {
   },
   gridNobodyFinished: {
     family: [
-      'Tempo scaduto e la griglia è ancora lì, mezza vuota. Nessun punto per nessuno.',
-      'Nessuno è riuscito a completare la griglia in tempo: un brainfarting collettivo con schema a quadretti.',
+      'Neanche una casella indovinata. Nessun punto per nessuno.',
+      'Griglia bianca per tutti: un brainfarting collettivo con schema a quadretti.',
     ],
     unfiltered: [
-      'Griglia incompleta, tempo scaduto: siete stati tutti ugualmente inutili. Zero punti.',
+      'Zero caselle in tutta la sala. Siete stati tutti ugualmente inutili.',
     ],
   },
   gridWinner: {
     family: [
-      '{name} completa la griglia per primo e si prende il punto!',
-      'Griglia riempita: {name} ha avuto memoria e velocità. Punto meritato.',
-      '{name} chiude tutte e quattro le caselle: punto suo.',
+      'Punto a {name}: più caselle di tutti.',
+      'La griglia premia {name}. Memoria e sangue freddo.',
+      'Il punto della griglia va a {name}. Applausi!',
     ],
     unfiltered: [
-      '{name} completa la griglia mentre gli altri erano ancora a fissare le caselle. Punto.',
-      'Griglia chiusa da {name}: gli altri evidentemente hanno la memoria di un pesce rosso.',
+      'Punto a {name}. Gli altri hanno la memoria di un pesce rosso.',
+      'Vince la griglia {name}, mentre il resto della sala fissava le caselle vuote.',
     ],
   },
 };

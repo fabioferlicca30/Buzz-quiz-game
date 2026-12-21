@@ -22,7 +22,8 @@
   // Chi deve premere "Pronto" in questa pausa, secondo il server. null = ancora non lo sappiamo
   // (prima domanda): in quel caso si assume di essere in gara.
   let readyRequiredIds = null;
-  let hasConnectedOnce = false; // distingue il primo collegamento della pagina da una riconnessione
+  let hasConnectedOnce = false;
+  let bfWinningScore = 3; // punti per vincere il brainfighting, arrivano col suo inizio // distingue il primo collegamento della pagina da una riconnessione
   let inBrainfight = false; // siamo nella fase finale "brainfighting"?
   let bfCanAnswer = false; // sono io il giocatore che si è prenotato in questo momento?
 
@@ -77,7 +78,7 @@
     if (note) note.classList.toggle('hidden', mustPress);
     if (mustPress && !iAmReady) {
       btnReady.disabled = false;
-      btnReady.textContent = 'Pronto! ✅';
+      btnReady.textContent = 'Pronto!';
     }
   }
 
@@ -171,18 +172,7 @@
     if (!el) {
       el = document.createElement('div');
       el.id = 'toast';
-      el.style.position = 'fixed';
-      el.style.bottom = '20px';
-      el.style.left = '50%';
-      el.style.transform = 'translateX(-50%)';
-      el.style.background = '#262852';
-      el.style.color = '#fff';
-      el.style.padding = '10px 18px';
-      el.style.borderRadius = '10px';
-      el.style.zIndex = '200';
-      el.style.fontSize = '0.85rem';
-      el.style.maxWidth = '90%';
-      el.style.textAlign = 'center';
+      el.setAttribute('role', 'status');
       document.body.appendChild(el);
     }
     el.textContent = msg;
@@ -482,7 +472,7 @@
     list.innerHTML = '';
     summary.players.forEach((p) => {
       const li = document.createElement('li');
-      li.innerHTML = `<span>${escapeHtml(p.nickname)}${p.connected ? '' : ' (disconnesso)'}</span>${p.isHost ? '<span class="host-tag">HOST</span>' : ''}`;
+      li.innerHTML = `<span class="pl-name">${escapeHtml(p.nickname)}${p.connected ? '' : ' <span class="pl-off">disconnesso</span>'}</span>${p.isHost ? '<span class="host-tag">Presentatore</span>' : ''}`;
       list.appendChild(li);
     });
 
@@ -753,9 +743,9 @@
     gridFilled = new Set();
     closeGridInput();
 
-    document.getElementById('game-phase-label').textContent = 'Griglia';
+    document.getElementById('game-phase-label').textContent = 'Brainfighting';
     document.getElementById('game-category').textContent = data.category;
-    document.getElementById('game-progress').textContent = 'Completa tutte e 4 le caselle!';
+    document.getElementById('game-progress').textContent = 'Sfida a griglia';
     document.getElementById('question-text').textContent = 'Il punto va a chi completa più caselle';
     document.getElementById('spectator-banner').classList.add('hidden');
     document.getElementById('buzz-wrap').classList.add('hidden');
@@ -777,7 +767,7 @@
     const giveUpBtn = document.getElementById('btn-grid-giveup');
     giveUpBtn.classList.remove('hidden');
     giveUpBtn.disabled = false;
-    giveUpBtn.textContent = 'Mi arrendo 🏳️';
+    giveUpBtn.textContent = 'Mi arrendo';
     document.getElementById('grid-giveup-status').classList.add('hidden');
 
     // Rientro durante una griglia: le caselle già indovinate prima della disconnessione
@@ -826,7 +816,7 @@
     }
 
     document.getElementById('grid-status').textContent = (data.results || [])
-      .map((r) => `${r.nickname} ${r.filled}/4${r.gaveUp ? ' 🏳️' : ''}`)
+      .map((r) => `${r.nickname} ${r.filled}/4${r.gaveUp ? ' (arreso)' : ''}`)
       .join(' · ');
 
     showReadyPanel();
@@ -840,13 +830,13 @@
     if (btn.disabled) return;
     if (gridFilled.size < 4 && !confirm('Sicuro? Tieni le caselle già completate, ma non potrai aggiungerne altre.')) return;
     btn.disabled = true;
-    btn.textContent = 'Ti sei arreso 🏳️';
+    btn.textContent = 'Ti sei arreso';
     gridLive = false;
     closeGridInput();
     socket.emit('grid:giveUp', {}, (res) => {
       if (res && res.error) {
         btn.disabled = false;
-        btn.textContent = 'Mi arrendo 🏳️';
+        btn.textContent = 'Mi arrendo';
         toast(res.error);
       }
     });
@@ -940,14 +930,18 @@
       playersById.set(p.id, p.nickname);
       const div = document.createElement('div');
       div.className = 'bf-score' + (p.id === myId ? ' me' : '');
-      const dots = '●'.repeat(p.score) + '○'.repeat(Math.max(0, 3 - p.score));
-      div.innerHTML = `${escapeHtml(p.nickname)}<span class="bf-dots">${dots}</span>`;
+      // Un pallino per ogni punto del traguardo scelto per la stanza (prima erano sempre tre,
+      // anche con il traguardo a 5 o a 7).
+      const target = Math.max(bfWinningScore, p.score);
+      const dots = Array.from({ length: target }, (_, k) => `<i class="${k < p.score ? 'on' : ''}"></i>`).join('');
+      div.innerHTML = `<span class="bf-name">${escapeHtml(p.nickname)}</span><span class="bf-dots">${dots}</span>`;
       el.appendChild(div);
     });
   }
 
   socket.on('brainfight:start', (data) => {
     inBrainfight = true;
+    bfWinningScore = data.winningScore || 3;
     const traguardo = data.winningScore || 3;
     toast(`Fase finale: brainfighting! Vince chi arriva a ${traguardo} ${traguardo === 1 ? 'punto' : 'punti'}.`);
     renderBrainfightScores(data.participants.map((p) => ({ id: p.id, nickname: p.nickname, score: 0 })));
@@ -1071,7 +1065,8 @@
         const txt = d > 0 ? `+${d}` : String(d);
         deltaHtml = `<span class="pts-delta${d === 0 ? ' zero' : ''}">${txt}</span>`;
       }
-      row.innerHTML = `<span>${i + 1}. ${arrow}${escapeHtml(p.nickname)}${p.eliminated ? ' ❌' : ''}${p.leftMatch ? ' 🚪' : ''}</span><span>${p.score} pt${deltaHtml}</span>`;
+      const stato = p.eliminated ? '<span class="sb-tag">fuori</span>' : (p.leftMatch ? '<span class="sb-tag">uscito</span>' : '');
+      row.innerHTML = `<span class="sb-rank">${i + 1}</span><span class="sb-name">${arrow}${escapeHtml(p.nickname)}${stato}</span><span class="sb-pts">${p.score}${deltaHtml}</span>`;
       el.appendChild(row);
     });
 
@@ -1125,6 +1120,8 @@
   socket.on('game:readyStatus', (data) => {
     document.getElementById('ready-count').textContent = data.ready;
     document.getElementById('ready-total').textContent = data.total;
+    // Senza nessuno da aspettare il conteggio "0/0" non dice niente: lo si nasconde.
+    document.getElementById('ready-status').classList.toggle('hidden', !data.total);
     if (Array.isArray(data.requiredIds)) readyRequiredIds = data.requiredIds;
     applyReadyVisibility();
   });
@@ -1166,7 +1163,8 @@
       playersById.set(p.id, p.nickname);
       const li = document.createElement('li');
       const qualified = data.qualifiers.includes(p.id);
-      li.innerHTML = `${escapeHtml(p.nickname)} — ${p.score} pt ${qualified ? '✅ passa alla fase a eliminazione' : '❌ eliminato'}`;
+      li.className = qualified ? 'qualified' : 'out';
+      li.innerHTML = `<span>${escapeHtml(p.nickname)}</span><span>${p.score} pt · ${qualified ? 'passa' : 'fuori'}</span>`;
       list.appendChild(li);
     });
   });
@@ -1210,12 +1208,11 @@
   function renderPodium(standings) {
     const el = document.getElementById('podium');
     el.innerHTML = '';
-    const medals = ['🥇', '🥈', '🥉'];
     for (let i = 0; i < Math.min(3, standings.length); i++) {
       const p = standings[i];
       const div = document.createElement('div');
       div.className = `step step-${i + 1}`;
-      div.innerHTML = `<span class="medal">${medals[i]}</span><span class="name">${escapeHtml(p.nickname)}</span>`;
+      div.innerHTML = `<span class="name">${escapeHtml(p.nickname)}</span><span class="block"><span class="place">${i + 1}</span></span>`;
       el.appendChild(div);
     }
   }
@@ -1230,7 +1227,7 @@
     document.getElementById('impostor-wrap').classList.add('hidden');
     document.querySelector('.answers-grid').style.display = '';
     showScreen('screen-final');
-    document.getElementById('final-winner').textContent = data.championName ? `${data.championName} 🎉` : 'Nessun vincitore';
+    document.getElementById('final-winner').textContent = data.championName ? `Vince ${data.championName}` : 'Nessun vincitore';
 
     renderPodium(data.standings);
 
@@ -1238,8 +1235,8 @@
     list.innerHTML = '';
     data.standings.forEach((p) => {
       const li = document.createElement('li');
-      const bonus = p.sessionPointsAwarded ? ` (+${p.sessionPointsAwarded} pt sessione)` : '';
-      li.textContent = `${p.nickname} — ${p.score} pt partita${bonus}`;
+      const bonus = p.sessionPointsAwarded ? `<span class="sb-bonus">+${p.sessionPointsAwarded} serata</span>` : '';
+      li.innerHTML = `<span class="sb-rank">${p.placement}</span><span class="sb-name">${escapeHtml(p.nickname)}${bonus}</span><span class="sb-pts">${p.score}</span>`;
       list.appendChild(li);
     });
 
@@ -1248,7 +1245,7 @@
     (data.sessionBoard || []).forEach((p, i) => {
       const li = document.createElement('li');
       if (i === 0) li.className = 'top';
-      li.innerHTML = `<span>${i + 1}. ${escapeHtml(p.nickname)}</span><span>${p.sessionScore} pt</span>`;
+      li.innerHTML = `<span class="sb-rank">${i + 1}</span><span class="sb-name">${escapeHtml(p.nickname)}</span><span class="sb-pts">${p.sessionScore}</span>`;
       sessionList.appendChild(li);
     });
 
@@ -1330,7 +1327,7 @@
         enterRoom();
         renderLobby(res.summary);
         if (res.state === 'lobby') showScreen('screen-lobby');
-        toast('Sei rientrato nella partita ✅');
+        toast('Sei rientrato nella partita');
       } else {
         // Se il posto è occupato da un'altra scheda di questo browser, la riserva NON va
         // cancellata: serve ancora a quella scheda. Si resta semplicemente sulla schermata

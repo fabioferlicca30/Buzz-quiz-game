@@ -4,14 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Quiz Party</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0a0c3a" />
+<link rel="preload" href="fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<!-- Decorazioni di sfondo in stile "studio TV" -->
+<!-- Fondale da studio TV: due fari fermi dall'alto e il pavimento lucido -->
 <div class="stage-lights" aria-hidden="true">
   <span class="beam beam-1"></span>
   <span class="beam beam-2"></span>
@@ -49,7 +49,9 @@
 
 <!-- MENU DI USCITA: sempre disponibile una volta entrati in una stanza -->
 <div id="exit-menu-wrap" class="exit-menu-wrap hidden">
-  <button class="exit-toggle" id="btn-exit-toggle" title="Esci">🚪</button>
+  <button class="exit-toggle" id="btn-exit-toggle" title="Esci" aria-label="Esci">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
   <div class="exit-menu hidden" id="exit-menu">
     <button id="btn-leave-match">Esci da questa partita</button>
     <button id="btn-leave-session" class="danger">Esci dalla sessione</button>
@@ -60,19 +62,19 @@
 <!-- HOME -->
 <section id="screen-home" class="screen active">
   <div class="logo-wrap">
-    <span class="logo-star star-a">★</span>
-    <h1 class="logo">QUIZ<span>PARTY</span></h1>
-    <span class="logo-star star-b">★</span>
+    <h1 class="logo"><span class="logo-quiz">Quiz</span><span class="logo-party">Party</span></h1>
+    <div class="logo-keys" aria-hidden="true"><i class="k k-yellow"></i><i class="k k-blue"></i><i class="k k-orange"></i><i class="k k-green"></i></div>
+    <p class="tagline">Il quiz da giocare insieme, ognuno col suo telefono</p>
   </div>
 
-  <div class="card">
-    <label>Il tuo nome</label>
-    <input id="input-nickname" type="text" maxlength="16" placeholder="Es. Fabio" />
+  <div class="card card-home">
+    <label for="input-nickname">Il tuo nome</label>
+    <input id="input-nickname" type="text" maxlength="16" placeholder="Es. Fabio" autocomplete="nickname" />
 
     <div class="btn-stack">
       <button class="btn btn-primary" id="btn-goto-create">Crea partita</button>
-      <button class="btn btn-secondary" id="btn-goto-public">Partite pubbliche</button>
       <button class="btn btn-secondary" id="btn-goto-join">Ho un codice</button>
+      <button class="btn btn-secondary" id="btn-goto-public">Partite pubbliche</button>
       <button class="btn btn-ghost" id="btn-goto-newquestion">Aggiungi una domanda</button>
     </div>
   </div>
@@ -91,12 +93,11 @@
 
     <label>Modalità</label>
     <div class="segmented" id="opt-mode">
-      <button class="seg-btn active" data-value="rush">Rush — punti in base alla velocità</button>
-      <button class="seg-btn" data-value="classic">Classica — punti fissi, 10s per rispondere</button>
-      <button class="seg-btn" data-value="brainfight">Solo Brainfighting 🧠 — subito calcoli e buzz</button>
-      <button class="seg-btn" data-value="impostor">Impostore 🕵️ — uno di voi bluffa (min. 5 giocatori)</button>
+      <button class="seg-btn mode-btn active" data-value="rush"><b>Rush</b><span>Più sei veloce, più punti prendi</span></button>
+      <button class="seg-btn mode-btn" data-value="classic"><b>Classica</b><span>Punti fissi, 10 secondi per rispondere</span></button>
+      <button class="seg-btn mode-btn" data-value="brainfight"><b>Solo Brainfighting</b><span>Dritti alla sfida finale: buzzer, calcoli e griglie</span></button>
+      <button class="seg-btn mode-btn" data-value="impostor"><b>Impostore</b><span>Uno di voi bluffa. Servono almeno 5 giocatori</span></button>
     </div>
-    <p class="muted small">"Solo Brainfighting" salta fase 1 ed eliminazione: si va dritti ai problemi col pulsante rosso, vince chi arriva a 3 punti.</p>
 
     <label>Livello</label>
     <div class="segmented segmented-grid" id="opt-difficulty">
@@ -105,7 +106,7 @@
       <button class="seg-btn" data-value="medio">Medio</button>
       <button class="seg-btn" data-value="difficile">Difficile</button>
       <button class="seg-btn" data-value="superdifficile">Super difficile</button>
-      <button class="seg-btn" data-value="impossibile">Impossibile 💀</button>
+      <button class="seg-btn" data-value="impossibile">Impossibile</button>
     </div>
     <p class="muted small">"Misto" parte facile e sale di livello turno dopo turno nella fase a eliminazione, fino a "Impossibile". Gli altri livelli partono già a quel grado di difficoltà.</p>
 
@@ -117,8 +118,8 @@
 
     <label>Presentatore</label>
     <div class="segmented" id="opt-hostmode">
-      <button class="seg-btn active" data-value="family">Family friendly (default)</button>
-      <button class="seg-btn" data-value="unfiltered">Sboccato — niente filtri 🔞</button>
+      <button class="seg-btn mode-btn active" data-value="family"><b>Family friendly</b><span>Prende in giro, ma con garbo</span></button>
+      <button class="seg-btn mode-btn" data-value="unfiltered"><b>Sboccato</b><span>Niente filtri, solo per adulti</span></button>
     </div>
     <p class="error" id="hostmode-warning" style="display:none">⚠️ Il presentatore "sboccato" usa un linguaggio diretto, sarcastico e a tratti volgare (nessun contenuto discriminatorio, solo prese in giro sul gioco). Adatto a un pubblico adulto.</p>
 
@@ -233,21 +234,28 @@
 
 <!-- GIOCO -->
 <section id="screen-game" class="screen">
+  <!-- Riga di stato: a sinistra dove siamo nella partita, a destra di cosa si parla -->
   <div class="game-top">
-    <span id="game-match-label" class="pill pill-match"></span>
-    <span id="game-phase-label" class="pill"></span>
-    <span id="game-progress" class="pill"></span>
-    <span id="game-category" class="pill"></span>
+    <div class="game-top-main">
+      <span id="game-progress" class="status-progress"></span>
+      <span id="game-category" class="status-category"></span>
+    </div>
+    <div class="game-top-sub">
+      <span id="game-match-label" class="status-match"></span>
+      <span id="game-phase-label" class="status-phase"></span>
+    </div>
   </div>
 
   <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
 
-  <div id="spectator-banner" class="spectator-banner hidden">Sei fuori dai giochi in questo turno: goditi lo spettacolo! 🍿</div>
+  <div id="spectator-banner" class="spectator-banner hidden">Sei fuori in questo turno: goditi lo spettacolo</div>
 
-  <h2 id="question-text" class="question-text"></h2>
+  <div class="monitor">
+    <h2 id="question-text" class="question-text"></h2>
+  </div>
 
   <div id="buzz-wrap" class="buzz-wrap hidden">
-    <button id="btn-buzz" class="buzz-button">🔴<br />BUZZER</button>
+    <button id="btn-buzz" class="buzz-button"><span class="buzz-dome"></span><span class="buzz-label">Buzz!</span></button>
     <p class="muted small" id="buzz-status">Premi per prenotarti a rispondere</p>
 
     <div id="calc-wrap" class="calc-wrap hidden">
@@ -306,7 +314,7 @@
       </tr>
     </table>
     <p class="muted small" id="grid-status">Tocca una casella per inserire la tua risposta</p>
-    <button class="btn btn-ghost btn-giveup" id="btn-grid-giveup">Mi arrendo 🏳️</button>
+    <button class="btn btn-ghost btn-giveup" id="btn-grid-giveup">Mi arrendo</button>
     <p class="muted small hidden" id="grid-giveup-status"></p>
 
     <div id="grid-input-wrap" class="grid-input-wrap hidden">
@@ -339,9 +347,9 @@
     <div id="impostor-rps-wrap" class="impostor-rps hidden">
       <div class="impostor-turn-label" id="impostor-rps-label"></div>
       <div class="impostor-rps-buttons">
-        <button class="btn btn-ghost rps-btn" data-symbol="sasso">🪨 Sasso</button>
-        <button class="btn btn-ghost rps-btn" data-symbol="carta">📄 Carta</button>
-        <button class="btn btn-ghost rps-btn" data-symbol="forbice">✂️ Forbice</button>
+        <button class="btn btn-secondary rps-btn" data-symbol="sasso"><span class="rps-icon">✊</span>Sasso</button>
+        <button class="btn btn-secondary rps-btn" data-symbol="carta"><span class="rps-icon">✋</span>Carta</button>
+        <button class="btn btn-secondary rps-btn" data-symbol="forbice"><span class="rps-icon">✌️</span>Forbice</button>
       </div>
       <div class="muted small" id="impostor-rps-status"></div>
       <div id="impostor-rps-throws" class="impostor-rps-throws"></div>
@@ -362,9 +370,9 @@
 
 <!-- PANNELLO "PRONTO" (compare durante la pausa tra una domanda e l'altra) -->
 <div id="ready-panel" class="ready-panel hidden">
-  <div class="ready-status" id="ready-status">In attesa dei giocatori... <span id="ready-count">0</span>/<span id="ready-total">0</span></div>
-  <button class="btn btn-primary" id="btn-ready">Pronto! ✅</button>
-  <div class="ready-spectator hidden" id="ready-spectator-note">Stai guardando: si riparte da solo 🍿</div>
+  <div class="ready-status hidden" id="ready-status">In attesa dei giocatori... <span id="ready-count">0</span>/<span id="ready-total">0</span></div>
+  <button class="btn btn-primary" id="btn-ready">Pronto!</button>
+  <div class="ready-spectator hidden" id="ready-spectator-note">Stai guardando: si riparte da solo</div>
 </div>
 
 <!-- FASE 1 - RISULTATI -->
@@ -378,7 +386,7 @@
 
 <!-- INIZIO FASE A ELIMINAZIONE -->
 <section id="screen-elimination-intro" class="screen">
-  <h2>⚔️ Fase a eliminazione ⚔️</h2>
+  <h2>Fase a eliminazione</h2>
   <div class="card">
     <p class="muted">Stessa domanda per tutti: chi sbaglia è fuori. Se sbagliano tutti, si va avanti lo stesso. Si continua all'infinito, finché non resta un solo imbattuto.</p>
     <ul id="elimination-qualifiers" class="player-list"></ul>
@@ -387,15 +395,15 @@
 
 <!-- FINALE -->
 <section id="screen-final" class="screen">
-  <h2 class="winner-title">🏆 Fine partita 🏆</h2>
+  <h2 class="winner-title">Fine partita</h2>
   <div class="card">
     <div class="podium" id="podium"></div>
     <div id="final-winner" class="final-winner"></div>
     <h3>Classifica di questa partita</h3>
     <ol id="final-standings" class="standings-list"></ol>
 
-    <h3>Classifica di sessione (cumulativa)</h3>
-    <p class="muted small">1000 pt al 1°, 500 pt al 2°, 250 pt al 3° posto di ogni partita giocata in questa sessione.</p>
+    <h3>Classifica della serata</h3>
+    <p class="muted small">1000 punti al primo, 500 al secondo, 250 al terzo di ogni partita giocata stasera.</p>
     <ol id="session-standings" class="standings-list session-standings"></ol>
 
     <div id="session-awards-wrap" class="hidden">
@@ -403,7 +411,7 @@
       <div id="session-awards" class="session-stats"></div>
     </div>
 
-    <button class="btn btn-primary" id="btn-play-again">Nuova partita (stessa sessione)</button>
+    <button class="btn btn-primary" id="btn-play-again">Nuova partita</button>
     <p class="muted" id="final-wait-msg">In attesa che il presentatore avvii una nuova partita...</p>
     <button class="btn btn-ghost" id="btn-exit-session">Esci e torna alla home</button>
   </div>

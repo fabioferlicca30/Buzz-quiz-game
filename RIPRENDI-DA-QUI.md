@@ -110,6 +110,15 @@ quella casella ma valido anche altrove, già usato). Ora una casella riempita si
 toccandola (`clearGridCell`, evento `grid:clear`) e il rifiuto per doppione indica in quale
 casella sta il nome (`usedIn`). Test: `test_brainfight_rules.js` e `test/e2e_griglia.js`.
 
+## Grafica (dicembre 2026)
+
+Rifatta da capo: studio TV di sera (oltremare), il telefono è il controller. Un solo
+elemento audace, i **tasti di plastica** (risposte, pulsanti principali, buzzer): luce sul
+bordo alto, labbro scuro, si abbassano sotto il dito. Tutto il resto piatto e quieto.
+Font ospitati in `public/fonts/`: Lilita One (logo, titoli, punteggi) e Rubik (testi).
+Le schermate si fotografano con Playwright: il giro completo sta nella cronologia della chat.
+Prossimo passo possibile: ridisegnare il pupazzo presentatore, oggi ancora la faccina tonda.
+
 Sito pubblicato: https://buzz-quiz-game.onrender.com (Render, servizio "Buzz-quiz-game",
 si aggiorna da solo a ogni push su `main`). Il vecchio servizio "Buzz-quiz" è da cancellare.
 
