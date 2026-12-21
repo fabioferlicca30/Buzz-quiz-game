@@ -315,27 +315,46 @@
   // La sessione (codice stanza + nickname) va conservata nel browser: se la scheda viene
   // chiusa — per rispondere a un messaggio, per un aggiornamento, per sbaglio — al ritorno
   // il gioco deve poter chiedere da solo di rientrare, senza far ridigitare niente.
+  // La sessione (codice stanza + nickname) è salvata in DUE posti, e la differenza conta:
+  //
+  // - sessionStorage è della singola scheda e sopravvive al refresh. È la fonte principale:
+  //   ogni scheda sa chi è lei, anche se nello stesso browser ce ne sono due con giocatori
+  //   diversi (caso tipico delle prove: "Fabio" in una scheda, "Luca" nell'altra).
+  // - localStorage è condiviso da tutte le schede del browser e sopravvive alla chiusura.
+  //   È solo una riserva per chi chiude la scheda e la riapre, e il server la accetta solo se
+  //   quel posto è davvero libero: altrimenti una seconda scheda entrerebbe come un doppione
+  //   del giocatore della prima.
   const SESSION_KEY = 'quizparty:session';
+  const SESSION_MAX_AGE_MS = 6 * 60 * 60 * 1000; // dopo ore la stanza quasi certamente non c'è più
 
   function saveSession() {
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ code: currentRoomCode, nickname: myNickname, ts: Date.now() }));
-    } catch (err) { /* modalità privata o storage pieno: si continua senza */ }
+    const data = JSON.stringify({ code: currentRoomCode, nickname: myNickname, ts: Date.now() });
+    try { sessionStorage.setItem(SESSION_KEY, data); } catch (err) { /* modalità privata: si continua senza */ }
+    try { localStorage.setItem(SESSION_KEY, data); } catch (err) { /* idem */ }
   }
 
-  function loadSession() {
+  function parseSession(raw) {
     try {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return null;
-      const s = JSON.parse(raw);
+      const s = JSON.parse(raw || 'null');
       if (!s || !s.code || !s.nickname) return null;
-      // Una sessione vecchia di ore è quasi certamente una stanza che non esiste più.
-      if (Date.now() - (s.ts || 0) > 6 * 60 * 60 * 1000) return null;
+      if (Date.now() - (s.ts || 0) > SESSION_MAX_AGE_MS) return null;
       return s;
     } catch (err) { return null; }
   }
 
+  // Restituisce la sessione e da dove viene: 'tab' (questa scheda) o 'browser' (la riserva).
+  function loadSession() {
+    let tab = null;
+    let browser = null;
+    try { tab = parseSession(sessionStorage.getItem(SESSION_KEY)); } catch (err) { /* niente */ }
+    if (tab) return { ...tab, source: 'tab' };
+    try { browser = parseSession(localStorage.getItem(SESSION_KEY)); } catch (err) { /* niente */ }
+    if (browser) return { ...browser, source: 'browser' };
+    return null;
+  }
+
   function clearSession() {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (err) { /* niente da fare */ }
     try { localStorage.removeItem(SESSION_KEY); } catch (err) { /* niente da fare */ }
   }
 
@@ -1267,10 +1286,13 @@
   function tryResumeSession({ silent = false } = {}) {
     const saved = loadSession();
     if (!saved) return;
-    myNickname = saved.nickname;
-    currentRoomCode = saved.code;
-    socket.emit('lobby:reconnect', { code: saved.code, nickname: saved.nickname }, (res) => {
+    // La riserva del browser può solo riprendere un posto rimasto libero, mai crearne uno:
+    // così una seconda scheda non diventa un doppione del giocatore della prima.
+    const onlyIfFree = saved.source === 'browser';
+    socket.emit('lobby:reconnect', { code: saved.code, nickname: saved.nickname, onlyIfFree }, (res) => {
       if (res && res.ok) {
+        myNickname = saved.nickname;
+        currentRoomCode = saved.code;
         myId = res.you.id;
         // Chi rientra può essere ancora il presentatore (o non esserlo più, se nel frattempo
         // il ruolo è passato a qualcun altro): lo si legge dal riepilogo, non lo si assume.
@@ -1281,6 +1303,10 @@
         if (res.state === 'lobby') showScreen('screen-lobby');
         toast('Sei rientrato nella partita ✅');
       } else {
+        // Se il posto è occupato da un'altra scheda di questo browser, la riserva NON va
+        // cancellata: serve ancora a quella scheda. Si resta semplicemente sulla schermata
+        // iniziale, liberi di entrare con un altro nome.
+        if (res && res.reason === 'seatTaken' && onlyIfFree) return;
         // La stanza non c'è più (o il nome non corrisponde): si riparte dalla schermata
         // iniziale invece di lasciare l'utente davanti a un gioco fermo.
         clearSession();

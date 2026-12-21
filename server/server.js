@@ -107,9 +107,9 @@ io.on('connection', (socket) => {
   // Rientro dopo una caduta di connessione o dopo aver chiuso il browser: il giocatore riprende
   // la sua scheda (punteggio, eliminazione, qualificazione) invece di ripartire da capo, e il
   // server gli ridisegna davanti esattamente il momento in cui è la partita.
-  socket.on('lobby:reconnect', ({ code, nickname }, cb) => {
+  socket.on('lobby:reconnect', ({ code, nickname, onlyIfFree }, cb) => {
     const room = rooms.get((code || '').toUpperCase());
-    if (!room) return cb && cb({ error: 'Partita non più attiva' });
+    if (!room) return cb && cb({ error: 'Partita non più attiva', reason: 'roomGone' });
 
     // Un socket è "vivo" solo se il server ce l'ha ancora tra le connessioni aperte: se il
     // browser è stato chiuso di colpo, la disconnessione può non essere ancora arrivata e il
@@ -119,11 +119,17 @@ io.on('connection', (socket) => {
 
     // In lobby chi si disconnette viene tolto del tutto dall'elenco: non c'è un posto da
     // recuperare, ma non c'è neanche motivo di respingerlo. Rientra semplicemente.
-    if (!player && room.state === 'lobby' && nickname && nickname.trim()) {
+    // Non vale per la riserva condivisa del browser (onlyIfFree): quella può solo riprendere un
+    // posto libero, altrimenti una seconda scheda entrerebbe come doppione della prima.
+    if (!player && !onlyIfFree && room.state === 'lobby' && nickname && nickname.trim()) {
       room.addPlayer(socket.id, nickname.trim());
       player = room.players.get(socket.id);
     }
-    if (!player) return cb && cb({ error: 'Nessun posto da recuperare con questo nome' });
+    if (!player) {
+      const wanted = String(nickname || '').trim().toLowerCase();
+      const taken = room.playerList.some((p) => p.connected && p.nickname.trim().toLowerCase() === wanted);
+      return cb && cb({ error: 'Nessun posto da recuperare con questo nome', reason: taken ? 'seatTaken' : 'noSeat' });
+    }
 
     socketRoomCode.set(socket.id, room.code);
     socket.join(room.code);
@@ -286,8 +292,14 @@ function handleLeave(socket) {
   const room = rooms.get(code);
   if (!room) return;
   const player = room.players.get(socket.id);
-  if (player) player.connected = false;
   socketRoomCode.delete(socket.id);
+  if (player && room.state !== 'lobby') {
+    // A partita in corso non si esce per una disconnessione: parte la tolleranza, e chi
+    // rientra in tempo ritrova il suo posto. Vedi RECONNECT_GRACE_MS in GameRoom.js.
+    room.markDisconnected(player);
+  } else if (player) {
+    player.connected = false;
+  }
 
   if (room.state === 'lobby') {
     room.removePlayer(socket.id);

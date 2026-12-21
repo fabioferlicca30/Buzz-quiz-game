@@ -90,11 +90,23 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
 
-## Domanda aperta
+## Riconnessione: tolleranza e sessione per scheda (dicembre 2026)
 
-Nella fase a eliminazione chi si disconnette è dato per eliminato al round successivo. Se si
-vuole che chi esce un attimo non perda la partita, serve una finestra di tolleranza (es.
-saltare un round senza essere eliminato). Non ancora deciso.
+Bug reale trovato giocando sul sito: ricaricando durante la pausa del "Pronto" il gioco
+partiva subito con la domanda successiva e chi rientrava era spettatore. Corretto con:
+
+- **`isPresent(p)`** in `GameRoom.js`: collegato, oppure caduto da meno di
+  `RECONNECT_GRACE_MS` (60 s). Va usato per tutto ciò che decide CHI ASPETTARE e CHI È IN
+  GARA; `p.connected` resta per le AZIONI (chi preme un tasto). Nuovi punti di attesa devono
+  usare `isPresent`, non `connected`.
+- **`markDisconnected`** avvia la tolleranza; allo scadere `wakeWaiters` sveglia le attese.
+- **Sessione per scheda** in `sessionStorage`, riserva in `localStorage` usabile solo con
+  `onlyIfFree` (il server non crea posti nuovi da lì). Senza, due schede dello stesso browser
+  si scambiavano l'identità.
+- **`test/e2e_riconnessione.js`**: browser veri con Playwright, fuori da `npm test`.
+
+Sito pubblicato: https://buzz-quiz-game.onrender.com (Render, servizio "Buzz-quiz-game",
+si aggiorna da solo a ogni push su `main`). Il vecchio servizio "Buzz-quiz" è da cancellare.
 
 ## Da fare
 

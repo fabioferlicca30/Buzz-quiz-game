@@ -178,6 +178,8 @@ Quattro suite, 145 controlli, nessuna dipendenza da installare oltre a quelle de
 - `test_impostor.js` — regole della modalità impostore: parole, voto, morra, punteggio, imprevedibilità del ruolo;
 - `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti.
 
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`.
+
 ## Fase "brainfighting"
 
 Se dopo 10 round della fase a eliminazione normale restano ancora **2 o più sopravvissuti**, la partita passa a una fase finale speciale: il brainfighting. Da qui in poi:
@@ -235,7 +237,11 @@ Le parole sono in `server/data/impostorwords.json` (**400 coppie parola-indizio 
 
 ## Riconnessione e statistiche
 
-Si può chiudere il browser a metà partita — per rispondere a un messaggio, per sbaglio, per un aggiornamento — e rientrare. Codice stanza e nickname restano salvati nel browser (per sei ore), e alla riapertura il gioco chiede da solo di rientrare (evento `lobby:reconnect`). Il server riconosce il giocatore dal nickname, gli restituisce **punteggio, qualificazione e stato di eliminazione** esattamente come li aveva lasciati, e gli ridisegna davanti il momento preciso della partita:
+Si può ricaricare la pagina o chiudere il browser a metà partita — per rispondere a un messaggio, per sbaglio, per un aggiornamento — e rientrare.
+
+**Tolleranza di 60 secondi.** Chi si disconnette non esce dalla partita: per un minuto il gioco lo considera ancora presente, lo aspetta nella pausa del "Pronto" (sempre entro il tetto di 20 secondi della pausa), lo tiene tra chi riceve la domanda e non lo elimina per assenza. Se rientra in tempo ritrova il suo posto; se non torna, allo scadere del minuto la partita smette di aspettarlo. Senza questa tolleranza, ricaricando durante la pausa il gioco partiva subito con la domanda successiva e chi rientrava si ritrovava spettatore.
+
+**Sessione per scheda.** Codice stanza e nickname sono salvati nella scheda (sopravvivono al refresh) e, come riserva, nel browser (sopravvivono alla chiusura, per sei ore). La riserva del browser può solo riprendere un posto rimasto libero, mai crearne uno: così due giocatori nello stesso browser, in due schede, non si scambiano l'identità al refresh, e aprire una nuova scheda non fa entrare un doppione. Alla riapertura il gioco chiede da solo di rientrare (evento `lobby:reconnect`). Il server riconosce il giocatore dal nickname, gli restituisce **punteggio, qualificazione e stato di eliminazione** esattamente come li aveva lasciati, e gli ridisegna davanti il momento preciso della partita:
 
 - **domanda ancora aperta**: la ritrova con il tempo che resta davvero, e può rispondere;
 - **domanda chiusa**: la vede congelata, con la sua risposta se aveva fatto in tempo a darla, e il pulsante "Pronto";
@@ -244,7 +250,7 @@ Si può chiudere il browser a metà partita — per rispondere a un messaggio, p
 
 Chi era spettatore resta spettatore, a meno che nel frattempo non sia iniziata una nuova partita. Il rientro funziona anche quando il server crede ancora che il vecchio socket sia collegato, caso tipico di chi chiude di colpo e riapre subito. Uscire volontariamente dalla sessione cancella il salvataggio.
 
-**Regola di gioco da sapere**: nella fase a eliminazione chi si disconnette viene trattato come eliminato al round successivo. Se rientra mentre la domanda è ancora aperta torna in gara; se rientra dopo, resta fuori come spettatore.
+**Regola di gioco da sapere**: durante la tolleranza si è in gara a tutti gli effetti. Nella fase a eliminazione, una domanda lasciata senza risposta perché si era disconnessi conta come risposta sbagliata, come per chiunque non risponda in tempo. Chi resta assente oltre il minuto viene considerato eliminato.
 
 Dopo ogni domanda, accanto al punteggio totale compaiono i **punti guadagnati o persi in quella domanda** (`+3`, `-1`, `0`), per capire a colpo d'occhio il perché di un sorpasso in classifica.
 

@@ -9,6 +9,11 @@ const QUESTION_TIME_MS = 10000;
 const HOST_BEAT_GAP_MS = 2600; // pausa tra la prima e la seconda battuta del presentatore
 const READY_PRE_DELAY_MS = 1500; // piccola pausa fissa prima che appaia il pulsante "Pronto"
 const READY_TIMEOUT_MS = 20000; // rete di sicurezza: si va avanti comunque dopo questo tempo
+// Tolleranza sulle disconnessioni: chi cade (refresh, browser chiuso per rispondere a un
+// messaggio, rete che va e viene) resta in partita per questo tempo come se ci fosse. Il gioco
+// continua ad aspettarlo e a considerarlo in gara, così quando rientra ritrova il suo posto
+// invece di scoprire che la partita è andata avanti senza di lui.
+const RECONNECT_GRACE_MS = Number(process.env.RECONNECT_GRACE_MS) || 60000; // sovrascrivibile solo per i test
 const BIG_PAUSE_MS = 6000;
 const DIFFICULTY_ORDER = ['facile', 'medio', 'difficile', 'superdifficile', 'impossibile'];
 const SESSION_POINTS = [1000, 500, 250]; // 1°, 2°, 3° posto di ogni partita; dal 4° in poi: 0 punti sessione
@@ -218,6 +223,9 @@ class GameRoom {
     this.players.delete(oldId);
     p.id = newSocketId;
     p.connected = true;
+    p.disconnectedAt = null;
+    clearTimeout(p._graceTimer);
+    p._graceTimer = null;
     this.players.set(newSocketId, p);
     this.remapPlayerId(oldId, newSocketId);
 
@@ -364,7 +372,7 @@ class GameRoom {
       this._answerWatcher = () => {
         const stillPending = eligibleIds.filter((id) => {
           const p = this.players.get(id);
-          if (!p || !p.connected || p.leftMatch) return false;
+          if (!p || !this.isPresent(p) || p.leftMatch) return false;
           return !this.currentAnswers.has(id);
         });
         if (stillPending.length === 0) finish();
@@ -382,22 +390,53 @@ class GameRoom {
   // Uno spettatore è un giocatore collegato che in questo momento NON è in gara: ha abbandonato
   // la partita, è stato eliminato, o non partecipa alla fase in corso. Guarda e basta: non deve
   // premere "Pronto" e non deve bloccare chi sta giocando.
+  // Presente = collegato, oppure caduto da meno di RECONNECT_GRACE_MS. È la domanda giusta per
+  // tutto ciò che decide CHI ASPETTARE e CHI È IN GARA. `connected` invece resta la domanda giusta
+  // per le AZIONI: chi preme un tasto è collegato per forza.
+  isPresent(player) {
+    if (!player) return false;
+    if (player.connected) return true;
+    return Boolean(player.disconnectedAt) && Date.now() - player.disconnectedAt < RECONNECT_GRACE_MS;
+  }
+
+  // Un giocatore è caduto: parte la tolleranza. Allo scadere, se non è rientrato, le attese in
+  // corso vengono svegliate perché smettano di aspettarlo.
+  markDisconnected(player) {
+    if (!player) return;
+    player.connected = false;
+    player.disconnectedAt = Date.now();
+    clearTimeout(player._graceTimer);
+    player._graceTimer = setTimeout(() => {
+      player._graceTimer = null;
+      if (!player.connected) this.wakeWaiters();
+    }, RECONNECT_GRACE_MS + 50);
+  }
+
+  // Sveglia ogni attesa in corso perché ricontrolli chi c'è: serve quando qualcuno rientra o
+  // quando scade la sua tolleranza.
+  wakeWaiters() {
+    if (this._readyWatcher) this._readyWatcher();
+    if (this._answerWatcher) this._answerWatcher();
+    if (this._impostorWatcher) this._impostorWatcher();
+    if (this._gridWatcher) this._gridWatcher();
+  }
+
   isSpectator(player) {
-    if (!player || !player.connected) return false;
+    if (!player || !this.isPresent(player)) return false;
     if (player.leftMatch) return true;
     if (this.activeCompetitorIds && !this.activeCompetitorIds.has(player.id)) return true;
     return false;
   }
 
   get spectatorIds() {
-    return this.playerList.filter((p) => p.connected && this.isSpectator(p)).map((p) => p.id);
+    return this.playerList.filter((p) => this.isPresent(p) && this.isSpectator(p)).map((p) => p.id);
   }
 
   // Chi deve cliccare "Pronto": solo chi è ancora in gara. Gli spettatori sono esclusi, così
   // non si trovano davanti un pulsante da premere a ogni domanda per una partita che, per loro,
   // è già finita.
   get requiredReadyIds() {
-    return this.playerList.filter((p) => p.connected && !this.isSpectator(p)).map((p) => p.id);
+    return this.playerList.filter((p) => this.isPresent(p) && !this.isSpectator(p)).map((p) => p.id);
   }
 
   readyStatusPayload() {
@@ -589,7 +628,7 @@ class GameRoom {
     // Modalità "solo brainfighting": si salta fase 1 e fase a eliminazione, si va dritti ai
     // problemi col pulsante buzz tra tutti i giocatori collegati.
     if (this.mode === 'brainfight') {
-      const participants = this.playerList.filter((p) => p.connected && !p.leftMatch).map((p) => p.id);
+      const participants = this.playerList.filter((p) => this.isPresent(p) && !p.leftMatch).map((p) => p.id);
       if (participants.length < 2) {
         // Con un solo giocatore non ha senso una gara al buzz: vince direttamente.
         await this.finish(io, participants);
@@ -646,7 +685,7 @@ class GameRoom {
     this.questionStartTs = Date.now();
     this.activeCompetitorIds = activeIds ? new Set(activeIds) : null;
 
-    const eligibleIds = activeIds ? [...activeIds] : this.playerList.filter((p) => p.connected && !p.leftMatch).map((p) => p.id);
+    const eligibleIds = activeIds ? [...activeIds] : this.playerList.filter((p) => this.isPresent(p) && !p.leftMatch).map((p) => p.id);
     this.currentEligibleIds = eligibleIds; // riferimento vivo: la riconnessione lo aggiorna
 
     io.to(this.code).emit('host:say', host.say('questionIntro', {}, { category: question.category, mode: this.hostMode }));
@@ -688,7 +727,7 @@ class GameRoom {
   }
 
   resolveQuestion(scoringMode, question, activeIds) {
-    const eligibleIds = activeIds ? [...activeIds] : this.playerList.filter((p) => p.connected && !p.leftMatch).map((p) => p.id);
+    const eligibleIds = activeIds ? [...activeIds] : this.playerList.filter((p) => this.isPresent(p) && !p.leftMatch).map((p) => p.id);
 
     // Classifica PRIMA di applicare il punteggio di questa domanda: serve per rilevare un
     // cambio di leader e la "sorpresa" quando l'ultimo in classifica risponde giusto.
@@ -831,7 +870,8 @@ class GameRoom {
   }
 
   async finishPhase1AndStartElimination(io) {
-    const standings = this.scoreboard().filter((p) => p.connected);
+    // Chi ha appena ricaricato la pagina non perde la qualificazione: conta chi è presente.
+    const standings = this.scoreboard().filter((p) => this.isPresent(this.players.get(p.id)));
     const n = standings.length;
     const qualifiersCount = Math.min(n, Math.max(2, Math.ceil(n / 2)));
     const qualifiers = standings.slice(0, qualifiersCount);
@@ -923,7 +963,7 @@ class GameRoom {
       // come eliminato ora: non deve bloccare il gioco né restare "attivo" senza poter rispondere.
       const droppedOut = active.filter((id) => {
         const p = this.players.get(id);
-        return !p || !p.connected || p.leftMatch;
+        return !p || !this.isPresent(p) || p.leftMatch;
       });
       if (droppedOut.length) {
         active = active.filter((id) => !droppedOut.includes(id));
@@ -1183,7 +1223,7 @@ class GameRoom {
     while (true) {
       const eligibleToBuzz = participantIds.filter((id) => {
         const p = this.players.get(id);
-        return p && p.connected && !p.leftMatch && !failedThisProblem.has(id);
+        return p && this.isPresent(p) && !p.leftMatch && !failedThisProblem.has(id);
       });
 
       if (eligibleToBuzz.length === 0 || wrongCount >= BRAINFIGHT_MAX_WRONG_PER_PROBLEM) {
@@ -1447,7 +1487,7 @@ class GameRoom {
     while (!winnerId && problemIndex < SAFETY_MAX_PROBLEMS) {
       const connectedParticipants = participantIds.filter((id) => {
         const p = this.players.get(id);
-        return p && p.connected && !p.leftMatch;
+        return p && this.isPresent(p) && !p.leftMatch;
       });
       if (connectedParticipants.length === 0) break;
       if (connectedParticipants.length === 1) {

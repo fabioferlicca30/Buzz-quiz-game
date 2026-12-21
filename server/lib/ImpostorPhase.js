@@ -53,7 +53,7 @@ const ImpostorPhase = {
   // ---- Stato e viste --------------------------------------------------------
 
   impostorPlayers() {
-    return this.playerList.filter((p) => p.connected && !p.leftMatch).map((p) => p.id);
+    return this.playerList.filter((p) => this.isPresent(p) && !p.leftMatch).map((p) => p.id);
   },
 
   nicknameOf(id) {
@@ -232,7 +232,9 @@ const ImpostorPhase = {
 
       for (const playerId of r.order) {
         const player = this.players.get(playerId);
-        if (!player || !player.connected) continue; // chi è caduto salta il turno
+        // Chi è caduto da poco viene aspettato (il tempo del turno resta il tetto); chi è
+        // assente da oltre la tolleranza salta il turno.
+        if (!this.isPresent(player)) continue;
 
         r.currentPlayerId = playerId;
         const before = r.submissions.length;
@@ -268,7 +270,7 @@ const ImpostorPhase = {
     this.rememberStep('impostor:vote', votePayload, T(this, 'vote'));
     io.to(this.code).emit('host:say', host.say('impostorVote', {}, { mode: this.hostMode }));
 
-    const connected = () => r.players.filter((id) => this.players.get(id)?.connected).length;
+    const connected = () => r.players.filter((id) => this.isPresent(this.players.get(id))).length;
     await waitForInputs(this, '_impostorWatcher', () => r.votes.size >= connected(), T(this, 'vote'));
 
     const tally = imp.tallyVotes(r.votes);
