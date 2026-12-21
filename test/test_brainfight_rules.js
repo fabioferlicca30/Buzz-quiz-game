@@ -103,8 +103,67 @@ function nobodyCase() {
 
     const end = io.sent.find((e) => e.name === 'grid:end');
     check(end.payload.solutions.every((s) => s.length > 0), 'le soluzioni si vedono comunque: è il momento in cui si impara');
-    finale();
+    return trappola();
   });
+}
+
+function trappola() {
+  // ---- 4b. Una scelta giusta non deve poter bloccare la griglia ---------
+  // Caso segnalato giocando: "confina con Francia × confina con Andorra" ammette solo la
+  // Spagna, ma la Spagna è valida anche in un'altra casella. Chi ce la mette prima resta
+  // bloccato. Cerco una griglia vera con un nome valido in due caselle e rifaccio la scena.
+  let scena = null;
+  for (let tentativo = 0; tentativo < 400 && !scena; tentativo++) {
+    const cat = ['Geografia', 'Calcio', 'Formula 1'][tentativo % 3];
+    const grid = gridGame.generateGrid(cat);
+    if (!grid) continue;
+    const sol = grid.cells.map((c) => new Set(gridGame.solutionsFor(grid.datasetKey, c.row, c.col)));
+    for (let x = 0; x < 4 && !scena; x++) {
+      for (let y = 0; y < 4 && !scena; y++) {
+        if (x === y) continue;
+        const comune = [...sol[x]].find((n) => sol[y].has(n));
+        if (comune) scena = { grid, da: x, a: y, nome: comune };
+      }
+    }
+  }
+  check(Boolean(scena), 'trovata una griglia vera in cui un nome è valido in due caselle');
+  if (!scena) return finale();
+
+  const r = room(['ada', 'bruno']);
+  const io = fakeIo();
+  const scores = new Map([['sock-ada', 0], ['sock-bruno', 0]]);
+  const running = r.runGridChallenge(io, scena.grid, ['sock-ada', 'sock-bruno'], scores);
+  const esito = (fn) => new Promise((res) => fn(res));
+
+  return (async () => {
+    const primo = await esito((cb) => r.submitGridAnswer('sock-ada', scena.da, scena.nome, cb));
+    check(primo.ok, `"${scena.nome}" entra nella prima casella dove è valido`);
+
+    const bloccato = await esito((cb) => r.submitGridAnswer('sock-ada', scena.a, scena.nome, cb));
+    check(!bloccato.ok && bloccato.reason === 'duplicato', 'nella seconda viene rifiutato perché già usato');
+    check(bloccato.usedIn === scena.da, 'e il gioco dice in quale casella si trova, così si sa cosa liberare');
+
+    const liberata = await esito((cb) => r.clearGridCell('sock-ada', scena.da, cb));
+    check(liberata.ok && liberata.removed === scena.nome, 'la casella si può liberare');
+    check(r.gridProgress.get('sock-ada').filled.size === 0, 'e torna davvero vuota');
+
+    const spostato = await esito((cb) => r.submitGridAnswer('sock-ada', scena.a, scena.nome, cb));
+    check(spostato.ok, 'a quel punto il nome si può usare dove serviva');
+
+    const vuota = await esito((cb) => r.clearGridCell('sock-ada', scena.da, cb));
+    check(Boolean(vuota.error), 'liberare una casella già vuota non fa niente');
+
+    r.giveUpGrid('sock-ada', () => {});
+    const dopoResa = await esito((cb) => r.clearGridCell('sock-ada', scena.a, cb));
+    check(Boolean(dopoResa.error), 'chi si è arreso non può più toccare la griglia');
+    check(r.gridProgress.get('sock-ada').filled.size === 1, 'e le caselle completate prima della resa restano sue');
+
+    r.giveUpGrid('sock-bruno', () => {});
+    await running;
+    const fuori = await esito((cb) => r.clearGridCell('sock-ada', scena.a, cb));
+    check(Boolean(fuori.error), 'a griglia chiusa non si libera più niente');
+    finale();
+  })();
 }
 
 function finale() {

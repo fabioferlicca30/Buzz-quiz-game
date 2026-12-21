@@ -105,6 +105,11 @@ partiva subito con la domanda successiva e chi rientrava era spettatore. Corrett
   si scambiavano l'identità.
 - **`test/e2e_riconnessione.js`**: browser veri con Playwright, fuori da `npm test`.
 
+Griglia: una scelta giusta poteva rendere un'altra casella irrisolvibile (nome unico per
+quella casella ma valido anche altrove, già usato). Ora una casella riempita si libera
+toccandola (`clearGridCell`, evento `grid:clear`) e il rifiuto per doppione indica in quale
+casella sta il nome (`usedIn`). Test: `test_brainfight_rules.js` e `test/e2e_griglia.js`.
+
 Sito pubblicato: https://buzz-quiz-game.onrender.com (Render, servizio "Buzz-quiz-game",
 si aggiorna da solo a ogni push su `main`). Il vecchio servizio "Buzz-quiz" è da cancellare.
 

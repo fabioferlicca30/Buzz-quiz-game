@@ -652,6 +652,9 @@
   let gridSuggestions = [];
   let gridActiveCell = null;
   let gridFilled = new Set();
+  // La griglia accetta input solo mentre è in corso: a fine sfida restano a schermo le soluzioni,
+  // e toccarle non deve aprire niente.
+  let gridLive = false;
 
   function normalizeStr(s) {
     return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, '').trim();
@@ -692,10 +695,20 @@
         gridFilled.add(cellIndex);
         closeGridInput();
         document.getElementById('grid-status').textContent = `${gridFilled.size}/4 caselle completate`;
+      } else if (res.reason === 'duplicato') {
+        // Il nome è giusto ma è già in un'altra casella: la si evidenzia, perché la via
+        // d'uscita è liberarla e metterci un altro nome.
+        const other = document.getElementById('grid-cell-' + res.usedIn);
+        if (other) {
+          other.classList.add('shake', 'duplicate-source');
+          setTimeout(() => other.classList.remove('shake'), 400);
+          setTimeout(() => other.classList.remove('duplicate-source'), 2500);
+        }
+        toast(`${res.canonical} è già in un'altra casella: toccala per liberarla`);
       } else {
         cellEl.classList.add('shake');
         setTimeout(() => cellEl.classList.remove('shake'), 400);
-        toast(res.reason === 'duplicato' ? 'Nome già usato in questa griglia' : 'Non valido per questa casella');
+        toast('Non valido per questa casella');
       }
     });
   }
@@ -703,7 +716,20 @@
   document.querySelectorAll('.grid-cell').forEach((cell) => {
     cell.addEventListener('click', () => {
       const idx = parseInt(cell.dataset.cell, 10);
-      if (gridFilled.has(idx)) return;
+      if (!gridLive) return;
+      // Casella già riempita: si può liberare, per usare quel nome dove serve davvero.
+      if (gridFilled.has(idx)) {
+        const name = cell.textContent;
+        if (!confirm(`Liberare la casella? "${name}" tornerà disponibile per le altre.`)) return;
+        socket.emit('grid:clear', { cellIndex: idx }, (res) => {
+          if (!res || res.error) return toast(res && res.error ? res.error : 'Errore');
+          gridFilled.delete(idx);
+          cell.textContent = '+';
+          cell.classList.remove('filled', 'duplicate-source');
+          document.getElementById('grid-status').textContent = `${gridFilled.size}/4 caselle completate`;
+        });
+        return;
+      }
       gridActiveCell = idx;
       const rowLabel = document.getElementById('grid-row-' + Math.floor(idx / 2)).textContent;
       const colLabel = document.getElementById('grid-col-' + (idx % 2)).textContent;
@@ -719,6 +745,7 @@
   document.getElementById('grid-cancel').addEventListener('click', closeGridInput);
 
   socket.on('grid:start', (data) => {
+    gridLive = true;
     showScreen('screen-game');
     hideResultPause();
     inBrainfight = true;
@@ -771,6 +798,7 @@
   });
 
   socket.on('grid:end', (data) => {
+    gridLive = false;
     stopTimer();
     closeGridInput();
     document.getElementById('btn-grid-giveup').classList.add('hidden');
@@ -813,6 +841,7 @@
     if (gridFilled.size < 4 && !confirm('Sicuro? Tieni le caselle già completate, ma non potrai aggiungerne altre.')) return;
     btn.disabled = true;
     btn.textContent = 'Ti sei arreso 🏳️';
+    gridLive = false;
     closeGridInput();
     socket.emit('grid:giveUp', {}, (res) => {
       if (res && res.error) {

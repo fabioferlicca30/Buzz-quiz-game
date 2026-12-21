@@ -199,6 +199,13 @@ io.on('connection', (socket) => {
     room.submitGridAnswer(socket.id, cellIndex, answer, cb);
   });
 
+  // Sfida a griglia: il giocatore libera una casella già riempita, per spostarne il nome.
+  socket.on('grid:clear', ({ cellIndex } = {}, cb) => {
+    const room = rooms.get(socketRoomCode.get(socket.id));
+    if (!room) return cb && cb({ error: 'Stanza non trovata' });
+    room.clearGridCell(socket.id, cellIndex, cb);
+  });
+
   // Sfida a griglia: il giocatore getta la spugna. Tiene le caselle già completate, ma smette
   // di poterne aggiungere; se si arrendono tutti la griglia si chiude senza aspettare il tempo.
   socket.on('grid:giveUp', (_payload, cb) => {

@@ -1398,6 +1398,22 @@ class GameRoom {
     return { winnerIds };
   }
 
+  // Libera una casella già riempita, per spostarne il nome altrove. Senza questa possibilità una
+  // scelta corretta poteva rendere la griglia incompletabile: il generatore garantisce che una
+  // soluzione con quattro nomi diversi ESISTA, non che ogni scelta giusta porti a completarla.
+  // Liberare non costa punti, solo il tempo per riempirla di nuovo.
+  clearGridCell(socketId, cellIndex, cb) {
+    if (!this.currentGrid) return cb && cb({ error: 'Nessuna griglia in corso' });
+    const prog = this.gridProgress.get(socketId);
+    if (!prog || prog.done) return cb && cb({ error: 'Non stai partecipando a questa griglia' });
+    if (prog.gaveUp) return cb && cb({ error: 'Ti sei arreso su questa griglia' });
+    if (!prog.filled.has(cellIndex)) return cb && cb({ error: 'Casella già vuota' });
+
+    const removed = prog.filled.get(cellIndex);
+    prog.filled.delete(cellIndex);
+    cb && cb({ ok: true, cellIndex, removed, filled: prog.filled.size });
+  }
+
   // Un giocatore getta la spugna sulla griglia in corso: tiene le caselle già completate, ma
   // smette di poterne aggiungere. Se si arrendono tutti, la griglia si chiude subito.
   giveUpGrid(socketId, cb) {
@@ -1439,9 +1455,13 @@ class GameRoom {
       return cb && cb({ ok: false, cellIndex });
     }
 
-    // Non si può usare lo stesso nome due volte nella stessa griglia.
-    if ([...prog.filled.values()].includes(canonical)) {
-      return cb && cb({ ok: false, cellIndex, reason: 'duplicato' });
+    // Non si può usare lo stesso nome due volte nella stessa griglia. Si dice DOVE è già usato:
+    // una scelta giusta in una casella può essere l'unica possibile per un'altra (es. Spagna,
+    // valida per "confina con Francia × più grande della Svizzera" ma unica per "confina con
+    // Francia × confina con Andorra"), e chi ci casca deve poterla spostare.
+    const usedIn = [...prog.filled.entries()].find(([, name]) => name === canonical);
+    if (usedIn) {
+      return cb && cb({ ok: false, cellIndex, reason: 'duplicato', canonical, usedIn: usedIn[0] });
     }
 
     prog.filled.set(cellIndex, canonical);

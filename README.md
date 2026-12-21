@@ -178,7 +178,7 @@ Quattro suite, 145 controlli, nessuna dipendenza da installare oltre a quelle de
 - `test_impostor.js` — regole della modalità impostore: parole, voto, morra, punteggio, imprevedibilità del ruolo;
 - `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
@@ -214,7 +214,9 @@ Per alcune categorie, al posto del problema col buzzer può comparire una **grig
 - **Cinema e TV / Serie TV**: film e serie in cui si è recitato, registi, premi
 - **Geografia**: confini, continente, sbocchi sul mare, dimensione, appartenenza a UE/euro
 
-Regole della griglia: **qualunque** risposta che rispetti entrambi i criteri è valida (non c'è una sola soluzione "giusta"); si può sbagliare e riprovare all'infinito sulla stessa casella; **non si può usare lo stesso nome in due caselle diverse**. Per inserire un nome bisogna **cliccare il suggerimento** che compare digitando (evita ambiguità: scrivendo "Alonso" si conferma "Fernando Alonso"). Il generatore verifica sempre che la griglia sia completabile con 4 nomi distinti e scarta quelle banali risolvibili da un solo nome.
+Regole della griglia: **qualunque** risposta che rispetti entrambi i criteri è valida (non c'è una sola soluzione "giusta"); si può sbagliare e riprovare all'infinito sulla stessa casella; **non si può usare lo stesso nome in due caselle diverse**.
+
+Siccome un nome può essere valido in più caselle ma l'unico possibile in una sola, una scelta giusta può bloccare la griglia (es. la Spagna messa in "confina con Francia × più grande della Svizzera", quando era l'unica risposta per "confina con Francia × confina con Andorra"). Per questo **una casella già riempita si può liberare toccandola**: il nome torna disponibile e lo si sposta dove serve. Provando un nome già usato, il gioco evidenzia la casella in cui si trova. Liberare non costa punti, solo tempo. Il generatore garantisce che la griglia sia completabile con quattro nomi diversi, non che ogni scelta giusta porti a completarla. Per inserire un nome bisogna **cliccare il suggerimento** che compare digitando (evita ambiguità: scrivendo "Alonso" si conferma "Fernando Alonso"). Il generatore verifica sempre che la griglia sia completabile con 4 nomi distinti e scarta quelle banali risolvibili da un solo nome.
 
 L'archivio dei soggetti è in `server/data/griddata.json`. **È scritto a mano e quindi parziale**: una risposta corretta ma non presente in archivio verrà rifiutata. L'autocomplete mitiga il problema mostrando solo i nomi effettivamente riconosciuti. Ampliare l'archivio è semplice: basta aggiungere voci con i loro attributi.
 

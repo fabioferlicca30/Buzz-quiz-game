@@ -472,6 +472,9 @@ input:focus, select:focus { outline: none; border-color: var(--yellow); backgrou
 /* Soluzione svelata a fine tempo: si deve distinguere a colpo d'occhio da quelle indovinate. */
 .grid-cell.revealed { background: rgba(255, 255, 255, 0.04); border: 2px dashed var(--muted); color: var(--muted); font-style: italic; cursor: default; }
 .btn-giveup { margin-top: 10px; }
+/* Casella che contiene il nome appena tentato altrove: è lì che bisogna liberare. */
+.grid-cell.filled.duplicate-source { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.35); }
+.grid-cell.filled { cursor: pointer; }
 .btn-giveup:disabled { opacity: 0.5; cursor: default; }
 .grid-cell.shake { animation: shake 0.35s ease; }
 
