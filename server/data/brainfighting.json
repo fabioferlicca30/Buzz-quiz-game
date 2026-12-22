@@ -6459,5 +6459,5049 @@
       "1350 kcal"
     ],
     "correctIndex": 0
+  },
+  {
+    "id": "bf0498",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 38 + 22?",
+    "answers": [
+      "61",
+      "70",
+      "60",
+      "50"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0499",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 152 ÷ 8?",
+    "answers": [
+      "22",
+      "20",
+      "17",
+      "19"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0500",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 69 - 36?",
+    "answers": [
+      "33",
+      "43",
+      "35",
+      "23"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0501",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 9 × 12?",
+    "answers": [
+      "117",
+      "108",
+      "110",
+      "99"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0502",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 61 + 34?",
+    "answers": [
+      "105",
+      "85",
+      "95",
+      "96"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0503",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 75 ÷ 5?",
+    "answers": [
+      "18",
+      "16",
+      "13",
+      "15"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0504",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 77 - 45?",
+    "answers": [
+      "32",
+      "42",
+      "22",
+      "34"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0505",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 6 × 13?",
+    "answers": [
+      "72",
+      "78",
+      "84",
+      "80"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0506",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 184 ÷ 8?",
+    "answers": [
+      "24",
+      "21",
+      "23",
+      "26"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0507",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 95 - 47?",
+    "answers": [
+      "38",
+      "50",
+      "58",
+      "48"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0508",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 6 × 8?",
+    "answers": [
+      "48",
+      "54",
+      "50",
+      "42"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0509",
+    "category": "Matematica",
+    "difficulty": "facile",
+    "text": "Quanto fa 29 + 15?",
+    "answers": [
+      "34",
+      "44",
+      "54",
+      "45"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0510",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Quanto fa il 30% di 400?",
+    "answers": [
+      "240",
+      "140",
+      "120",
+      "110"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0511",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Quanto fa 7 × 6 + 12?",
+    "answers": [
+      "126",
+      "30",
+      "61",
+      "54"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0512",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Quanto fa 17 × 14?",
+    "answers": [
+      "238",
+      "252",
+      "221",
+      "248"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0513",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Un rettangolo misura 15 cm per 11 cm: qual è la sua area?",
+    "answers": [
+      "52 cm²",
+      "165 cm²",
+      "180 cm²",
+      "154 cm²"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0514",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Quanto fa 5 × 7 + 28?",
+    "answers": [
+      "175",
+      "7",
+      "63",
+      "68"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0515",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Quanto fa il 30% di 220?",
+    "answers": [
+      "77",
+      "132",
+      "60,5",
+      "66"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0516",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Un rettangolo misura 17 cm per 13 cm: qual è la sua area?",
+    "answers": [
+      "221 cm²",
+      "238 cm²",
+      "208 cm²",
+      "60 cm²"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0517",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Quanto fa 12 × 12?",
+    "answers": [
+      "132",
+      "144",
+      "154",
+      "156"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0518",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Quanto fa 12 × 5 + 21?",
+    "answers": [
+      "39",
+      "93",
+      "81",
+      "312"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0519",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Quanto fa il 40% di 220?",
+    "answers": [
+      "176",
+      "82,5",
+      "99",
+      "88"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0520",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Un rettangolo misura 17 cm per 8 cm: qual è la sua area?",
+    "answers": [
+      "136 cm²",
+      "153 cm²",
+      "128 cm²",
+      "50 cm²"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0521",
+    "category": "Matematica",
+    "difficulty": "medio",
+    "text": "Quanto fa 11 × 8 + 13?",
+    "answers": [
+      "112",
+      "101",
+      "231",
+      "75"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0522",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Un triangolo rettangolo ha i cateti di 18 e 24: quanto misura l'ipotenusa?",
+    "answers": [
+      "31",
+      "42",
+      "30",
+      "28"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0523",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Quanto fa 24 al quadrato?",
+    "answers": [
+      "586",
+      "600",
+      "556",
+      "576"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0524",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Un oggetto da 140 € è scontato del 45%: quanto si paga?",
+    "answers": [
+      "77 €",
+      "84 €",
+      "63 €",
+      "70 €"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0525",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Se 4x + 17 = 33, quanto vale x?",
+    "answers": [
+      "7",
+      "4",
+      "3",
+      "5"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0526",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Se 4x + 36 = 76, quanto vale x?",
+    "answers": [
+      "11",
+      "13",
+      "10",
+      "9"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0527",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Un triangolo rettangolo ha i cateti di 15 e 20: quanto misura l'ipotenusa?",
+    "answers": [
+      "35",
+      "26",
+      "23",
+      "25"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0528",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Un oggetto da 740 € è scontato del 20%: quanto si paga?",
+    "answers": [
+      "592 €",
+      "555 €",
+      "148 €",
+      "629 €"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0529",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Quanto fa 28 al quadrato?",
+    "answers": [
+      "764",
+      "784",
+      "812",
+      "794"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0530",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Se 9x + 32 = 158, quanto vale x?",
+    "answers": [
+      "17",
+      "13",
+      "14",
+      "15"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0531",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Un oggetto da 480 € è scontato del 35%: quanto si paga?",
+    "answers": [
+      "336 €",
+      "288 €",
+      "168 €",
+      "312 €"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0532",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Un triangolo rettangolo ha i cateti di 20 e 21: quanto misura l'ipotenusa?",
+    "answers": [
+      "29",
+      "41",
+      "27",
+      "30"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0533",
+    "category": "Matematica",
+    "difficulty": "difficile",
+    "text": "Quanto fa 20 al quadrato?",
+    "answers": [
+      "380",
+      "400",
+      "420",
+      "410"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0534",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "Una progressione aritmetica parte da 3 e cresce di 5 ogni volta: qual è il 18° termine?",
+    "answers": [
+      "83",
+      "93",
+      "88",
+      "98"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0535",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "In quanti modi si possono scegliere 2 persone da un gruppo di 8?",
+    "answers": [
+      "36",
+      "25",
+      "56",
+      "28"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0536",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "Quanto fa la somma dei primi 60 numeri interi positivi?",
+    "answers": [
+      "1830",
+      "1800",
+      "3660",
+      "1770"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0537",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "Quanto fa 28 × 22?",
+    "answers": [
+      "588",
+      "616",
+      "638",
+      "626"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0538",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "In quanti modi si possono scegliere 3 persone da un gruppo di 9?",
+    "answers": [
+      "504",
+      "93",
+      "84",
+      "81"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0539",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "Quanto fa 44 × 24?",
+    "answers": [
+      "1080",
+      "1012",
+      "1066",
+      "1056"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0540",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "Una progressione aritmetica parte da 2 e cresce di 6 ogni volta: qual è l'11° termine?",
+    "answers": [
+      "62",
+      "68",
+      "56",
+      "74"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0541",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "Quanto fa la somma dei primi 80 numeri interi positivi?",
+    "answers": [
+      "3200",
+      "3240",
+      "3160",
+      "6480"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0542",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "In quanti modi si possono scegliere 3 persone da un gruppo di 10?",
+    "answers": [
+      "117",
+      "720",
+      "120",
+      "130"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0543",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "Una progressione aritmetica parte da 3 e cresce di 5 ogni volta: qual è il 14° termine?",
+    "answers": [
+      "63",
+      "78",
+      "73",
+      "68"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0544",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "Quanto fa 39 × 22?",
+    "answers": [
+      "858",
+      "868",
+      "880",
+      "819"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0545",
+    "category": "Matematica",
+    "difficulty": "superdifficile",
+    "text": "In quanti modi si possono scegliere 2 persone da un gruppo di 11?",
+    "answers": [
+      "66",
+      "55",
+      "110",
+      "52"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0546",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Quanto fa 4 elevato alla 4?",
+    "answers": [
+      "248",
+      "260",
+      "256",
+      "64"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0547",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Quanto fa 181 × 14?",
+    "answers": [
+      "2634",
+      "2548",
+      "2353",
+      "2534"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0548",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Qual è la soluzione maggiore di x² - 18x + 77 = 0?",
+    "answers": [
+      "11",
+      "10",
+      "12",
+      "14"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0549",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Qual è il resto della divisione di 3^16 per 11?",
+    "answers": [
+      "6",
+      "3",
+      "5",
+      "4"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0550",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Quanto fa 167 × 18?",
+    "answers": [
+      "3106",
+      "3024",
+      "3006",
+      "2839"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0551",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Quanto fa 3 elevato alla 5?",
+    "answers": [
+      "237",
+      "246",
+      "81",
+      "243"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0552",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Qual è il resto della divisione di 2^12 per 11?",
+    "answers": [
+      "4",
+      "7",
+      "5",
+      "6"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0553",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Qual è la soluzione maggiore di x² - 6x - 40 = 0?",
+    "answers": [
+      "9",
+      "10",
+      "13",
+      "11"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0554",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Quanto fa 4 elevato alla 5?",
+    "answers": [
+      "1016",
+      "1028",
+      "1024",
+      "256"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0555",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Quanto fa 102 × 20?",
+    "answers": [
+      "1938",
+      "2060",
+      "2140",
+      "2040"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0556",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Qual è il resto della divisione di 3^17 per 11?",
+    "answers": [
+      "9",
+      "1",
+      "10",
+      "0"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0557",
+    "category": "Matematica",
+    "difficulty": "impossibile",
+    "text": "Qual è la soluzione maggiore di x² - 11x + 24 = 0?",
+    "answers": [
+      "7",
+      "8",
+      "11",
+      "9"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0558",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Quale forza serve per accelerare 7 kg a 9 m/s²?",
+    "answers": [
+      "126 N",
+      "70 N",
+      "63 N",
+      "16 N"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0559",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Quanti newton pesa un corpo di 27 kg sulla Terra (g = 10 m/s²)?",
+    "answers": [
+      "27 N",
+      "320 N",
+      "2700 N",
+      "270 N"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0560",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Un corpo viaggia a 40 m/s per 3 secondi: quanti metri percorre?",
+    "answers": [
+      "120 m",
+      "43 m",
+      "160 m",
+      "80 m"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0561",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Un motore da 20 W lavora per 8 secondi: quanta energia usa?",
+    "answers": [
+      "140 J",
+      "160 J",
+      "1600 J",
+      "180 J"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0562",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Quanti newton pesa un corpo di 25 kg sulla Terra (g = 10 m/s²)?",
+    "answers": [
+      "300 N",
+      "2500 N",
+      "250 N",
+      "25 N"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0563",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Un corpo viaggia a 20 m/s per 4 secondi: quanti metri percorre?",
+    "answers": [
+      "100 m",
+      "24 m",
+      "60 m",
+      "80 m"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0564",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Quale forza serve per accelerare 5 kg a 3 m/s²?",
+    "answers": [
+      "15 N",
+      "8 N",
+      "20 N",
+      "30 N"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0565",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Un motore da 50 W lavora per 12 secondi: quanta energia usa?",
+    "answers": [
+      "650 J",
+      "600 J",
+      "550 J",
+      "6000 J"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0566",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Quale forza serve per accelerare 9 kg a 2 m/s²?",
+    "answers": [
+      "36 N",
+      "11 N",
+      "18 N",
+      "27 N"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0567",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Quanti newton pesa un corpo di 29 kg sulla Terra (g = 10 m/s²)?",
+    "answers": [
+      "29 N",
+      "2900 N",
+      "340 N",
+      "290 N"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0568",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Un corpo viaggia a 15 m/s per 11 secondi: quanti metri percorre?",
+    "answers": [
+      "165 m",
+      "180 m",
+      "150 m",
+      "26 m"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0569",
+    "category": "Fisica",
+    "difficulty": "facile",
+    "text": "Un motore da 40 W lavora per 12 secondi: quanta energia usa?",
+    "answers": [
+      "440 J",
+      "480 J",
+      "520 J",
+      "4800 J"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0570",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Un materiale ha densità 800 kg/m³: quanto pesano 0,5 m³?",
+    "answers": [
+      "900 kg",
+      "800 kg",
+      "400 kg",
+      "80 kg"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0571",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Energia cinetica di un corpo di 6 kg a 6 m/s?",
+    "answers": [
+      "216 J",
+      "36 J",
+      "114 J",
+      "108 J"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0572",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Energia potenziale di 9 kg a 3 m di altezza (g = 10 m/s²)?",
+    "answers": [
+      "270 J",
+      "540 J",
+      "370 J",
+      "27 J"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0573",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Una resistenza da 56 Ω è percorsa da 9 A: qual è la tensione ai suoi capi?",
+    "answers": [
+      "560 V",
+      "504 V",
+      "65 V",
+      "495 V"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0574",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Energia cinetica di un corpo di 4 kg a 7 m/s?",
+    "answers": [
+      "102 J",
+      "196 J",
+      "98 J",
+      "28 J"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0575",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Una resistenza da 30 Ω è percorsa da 8 A: qual è la tensione ai suoi capi?",
+    "answers": [
+      "232 V",
+      "270 V",
+      "38 V",
+      "240 V"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0576",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Un materiale ha densità 900 kg/m³: quanto pesano 3 m³?",
+    "answers": [
+      "2700 kg",
+      "3200 kg",
+      "5400 kg",
+      "90 kg"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0577",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Energia potenziale di 26 kg a 11 m di altezza (g = 10 m/s²)?",
+    "answers": [
+      "286 J",
+      "2860 J",
+      "5720 J",
+      "2960 J"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0578",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Energia cinetica di un corpo di 8 kg a 3 m/s?",
+    "answers": [
+      "72 J",
+      "24 J",
+      "36 J",
+      "44 J"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0579",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Un materiale ha densità 1200 kg/m³: quanto pesano 3 m³?",
+    "answers": [
+      "120 kg",
+      "4100 kg",
+      "7200 kg",
+      "3600 kg"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0580",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Energia potenziale di 19 kg a 17 m di altezza (g = 10 m/s²)?",
+    "answers": [
+      "3230 J",
+      "6460 J",
+      "323 J",
+      "3330 J"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0581",
+    "category": "Fisica",
+    "difficulty": "medio",
+    "text": "Una resistenza da 53 Ω è percorsa da 7 A: qual è la tensione ai suoi capi?",
+    "answers": [
+      "364 V",
+      "371 V",
+      "424 V",
+      "60 V"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0582",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un apparecchio da 1150 W è alimentato a 230 V: quanta corrente assorbe?",
+    "answers": [
+      "6 A",
+      "2,5 A",
+      "5 A",
+      "10 A"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0583",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un corpo di 8 kg cade da 5 m (g = 10 m/s²): con quale velocità arriva al suolo?",
+    "answers": [
+      "15 m/s",
+      "20 m/s",
+      "5 m/s",
+      "10 m/s"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0584",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un corpo di 30 kg che va a 16 m/s si ferma in 10 secondi: quale forza frenante media agisce?",
+    "answers": [
+      "48 N",
+      "480 N",
+      "78 N",
+      "96 N"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0585",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Una molla con k = 400 N/m è compressa di 10 cm: quanta energia accumula?",
+    "answers": [
+      "40 J",
+      "2 J",
+      "4 J",
+      "8 J"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0586",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un apparecchio da 60 W è alimentato a 12 V: quanta corrente assorbe?",
+    "answers": [
+      "10 A",
+      "2,5 A",
+      "5 A",
+      "6 A"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0587",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un corpo di 6 kg cade da 80 m (g = 10 m/s²): con quale velocità arriva al suolo?",
+    "answers": [
+      "35 m/s",
+      "45 m/s",
+      "80 m/s",
+      "40 m/s"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0588",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Una molla con k = 400 N/m è compressa di 30 cm: quanta energia accumula?",
+    "answers": [
+      "18 J",
+      "36 J",
+      "72 J",
+      "120 J"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0589",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un corpo di 40 kg che va a 12 m/s si ferma in 5 secondi: quale forza frenante media agisce?",
+    "answers": [
+      "192 N",
+      "96 N",
+      "480 N",
+      "136 N"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0590",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un corpo di 10 kg cade da 45 m (g = 10 m/s²): con quale velocità arriva al suolo?",
+    "answers": [
+      "35 m/s",
+      "25 m/s",
+      "30 m/s",
+      "60 m/s"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0591",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un apparecchio da 690 W è alimentato a 230 V: quanta corrente assorbe?",
+    "answers": [
+      "4 A",
+      "1,5 A",
+      "6 A",
+      "3 A"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0592",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un corpo di 15 kg che va a 16 m/s si ferma in 4 secondi: quale forza frenante media agisce?",
+    "answers": [
+      "60 N",
+      "240 N",
+      "120 N",
+      "75 N"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0593",
+    "category": "Fisica",
+    "difficulty": "difficile",
+    "text": "Un corpo di 12 kg cade da 20 m (g = 10 m/s²): con quale velocità arriva al suolo?",
+    "answers": [
+      "25 m/s",
+      "20 m/s",
+      "15 m/s",
+      "40 m/s"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0594",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Quanta energia serve per scaldare 2 kg d'acqua di 50 °C (c = 4,2 kJ/kg·K)?",
+    "answers": [
+      "462 kJ",
+      "100 kJ",
+      "420 kJ",
+      "840 kJ"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0595",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Due resistenze da 6 Ω e 30 Ω in parallelo: qual è la resistenza equivalente?",
+    "answers": [
+      "36 Ω",
+      "7 Ω",
+      "18 Ω",
+      "5 Ω"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0596",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Un motore eroga 382 Nm a 3000 giri/min: quanti kW eroga (P = T × rpm ÷ 9550)?",
+    "answers": [
+      "120 kW",
+      "240 kW",
+      "60 kW",
+      "135 kW"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0597",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Quanta energia serve per scaldare 5 kg d'acqua di 50 °C (c = 4,2 kJ/kg·K)?",
+    "answers": [
+      "250 kJ",
+      "1050 kJ",
+      "1092 kJ",
+      "2100 kJ"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0598",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Due resistenze da 4 Ω e 12 Ω in parallelo: qual è la resistenza equivalente?",
+    "answers": [
+      "8 Ω",
+      "16 Ω",
+      "3 Ω",
+      "5 Ω"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0599",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Un motore eroga 191 Nm a 3000 giri/min: quanti kW eroga (P = T × rpm ÷ 9550)?",
+    "answers": [
+      "75 kW",
+      "30 kW",
+      "120 kW",
+      "60 kW"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0600",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Un carrello di 4 kg a 10 m/s urta e resta attaccato a uno fermo di 6 kg: qual è la velocità finale?",
+    "answers": [
+      "4 m/s",
+      "10 m/s",
+      "8 m/s",
+      "5 m/s"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0601",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Quanta energia serve per scaldare 5 kg d'acqua di 10 °C (c = 4,2 kJ/kg·K)?",
+    "answers": [
+      "420 kJ",
+      "210 kJ",
+      "50 kJ",
+      "252 kJ"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0602",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Un carrello di 8 kg a 10 m/s urta e resta attaccato a uno fermo di 2 kg: qual è la velocità finale?",
+    "answers": [
+      "10 m/s",
+      "9 m/s",
+      "8 m/s",
+      "16 m/s"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0603",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Due resistenze da 20 Ω e 30 Ω in parallelo: qual è la resistenza equivalente?",
+    "answers": [
+      "25 Ω",
+      "14 Ω",
+      "50 Ω",
+      "12 Ω"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0604",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Un motore eroga 382 Nm a 6000 giri/min: quanti kW eroga (P = T × rpm ÷ 9550)?",
+    "answers": [
+      "240 kW",
+      "120 kW",
+      "480 kW",
+      "255 kW"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0605",
+    "category": "Fisica",
+    "difficulty": "superdifficile",
+    "text": "Quanta energia serve per scaldare 1 kg d'acqua di 20 °C (c = 4,2 kJ/kg·K)?",
+    "answers": [
+      "168 kJ",
+      "84 kJ",
+      "126 kJ",
+      "20 kJ"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0606",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Un pendolo è lungo 3,6 m (g = 10 m/s²): qual è il periodo, in multipli di π?",
+    "answers": [
+      "0,6π s",
+      "2,4π s",
+      "1,2π s",
+      "1,5π s"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0607",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Due cariche da 3 µC e 5 µC distano 3 m (k = 9 × 10⁹): con quale forza interagiscono?",
+    "answers": [
+      "30 mN",
+      "46 mN",
+      "7,5 mN",
+      "15 mN"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0608",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Una luce ha lunghezza d'onda di 600 nm: qual è la frequenza (c = 3 × 10⁸ m/s)?",
+    "answers": [
+      "5 × 10¹⁴ Hz",
+      "2,5 × 10¹⁴ Hz",
+      "10 × 10¹⁴ Hz",
+      "6,5 × 10¹⁴ Hz"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0609",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Una macchina di Carnot lavora tra 400 K e 240 K: qual è il rendimento massimo?",
+    "answers": [
+      "55%",
+      "40%",
+      "60%",
+      "35%"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0610",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Due cariche da 5 µC e 6 µC distano 1 m (k = 9 × 10⁹): con quale forza interagiscono?",
+    "answers": [
+      "135 mN",
+      "540 mN",
+      "270 mN",
+      "271 mN"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0611",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Una macchina di Carnot lavora tra 500 K e 400 K: qual è il rendimento massimo?",
+    "answers": [
+      "35%",
+      "15%",
+      "80%",
+      "20%"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0612",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Una luce ha lunghezza d'onda di 500 nm: qual è la frequenza (c = 3 × 10⁸ m/s)?",
+    "answers": [
+      "6 × 10¹⁴ Hz",
+      "12 × 10¹⁴ Hz",
+      "3 × 10¹⁴ Hz",
+      "7,5 × 10¹⁴ Hz"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0613",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Un pendolo è lungo 0,4 m (g = 10 m/s²): qual è il periodo, in multipli di π?",
+    "answers": [
+      "0,2π s",
+      "0,4π s",
+      "0,8π s",
+      "0,7π s"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0614",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Due cariche da 6 µC e 4 µC distano 2 m (k = 9 × 10⁹): con quale forza interagiscono?",
+    "answers": [
+      "109 mN",
+      "27 mN",
+      "54 mN",
+      "108 mN"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0615",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Una luce ha lunghezza d'onda di 400 nm: qual è la frequenza (c = 3 × 10⁸ m/s)?",
+    "answers": [
+      "3,75 × 10¹⁴ Hz",
+      "9 × 10¹⁴ Hz",
+      "15 × 10¹⁴ Hz",
+      "7,5 × 10¹⁴ Hz"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0616",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Una macchina di Carnot lavora tra 200 K e 120 K: qual è il rendimento massimo?",
+    "answers": [
+      "40%",
+      "35%",
+      "60%",
+      "55%"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0617",
+    "category": "Fisica",
+    "difficulty": "impossibile",
+    "text": "Un pendolo è lungo 2,5 m (g = 10 m/s²): qual è il periodo, in multipli di π?",
+    "answers": [
+      "1,3π s",
+      "π s",
+      "0,5π s",
+      "2π s"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0618",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Un'auto viaggia a 80 km/h per 4 ore: quanti km percorre?",
+    "answers": [
+      "400 km",
+      "300 km",
+      "320 km",
+      "350 km"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0619",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Un motore ha 12 cilindri da 400 cc ciascuno: qual è la cilindrata totale?",
+    "answers": [
+      "5000 cc",
+      "5200 cc",
+      "4400 cc",
+      "4800 cc"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0620",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Quanto costano 40 litri di benzina a 1,7 €/litro?",
+    "answers": [
+      "68 €",
+      "62 €",
+      "73 €",
+      "80 €"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0621",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Un'auto consuma 5 litri ogni 100 km: quanti litri le servono per 600 km?",
+    "answers": [
+      "60 litri",
+      "30 litri",
+      "33 litri",
+      "28 litri"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0622",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Quanto costano 40 litri di benzina a 1,9 €/litro?",
+    "answers": [
+      "70 €",
+      "81 €",
+      "76 €",
+      "88 €"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0623",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Un'auto consuma 6 litri ogni 100 km: quanti litri le servono per 200 km?",
+    "answers": [
+      "15 litri",
+      "24 litri",
+      "10 litri",
+      "12 litri"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0624",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Un motore ha 12 cilindri da 450 cc ciascuno: qual è la cilindrata totale?",
+    "answers": [
+      "5400 cc",
+      "4950 cc",
+      "5600 cc",
+      "5850 cc"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0625",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Un'auto viaggia a 120 km/h per 4 ore: quanti km percorre?",
+    "answers": [
+      "510 km",
+      "480 km",
+      "460 km",
+      "600 km"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0626",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Un'auto consuma 7 litri ogni 100 km: quanti litri le servono per 400 km?",
+    "answers": [
+      "26 litri",
+      "31 litri",
+      "28 litri",
+      "56 litri"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0627",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Quanto costano 45 litri di benzina a 1,6 €/litro?",
+    "answers": [
+      "77 €",
+      "84 €",
+      "66 €",
+      "72 €"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0628",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Un'auto viaggia a 90 km/h per 2 ore: quanti km percorre?",
+    "answers": [
+      "180 km",
+      "270 km",
+      "160 km",
+      "210 km"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0629",
+    "category": "Automobili e Motori",
+    "difficulty": "facile",
+    "text": "Quanto costano 30 litri di benzina a 1,6 €/litro?",
+    "answers": [
+      "53 €",
+      "48 €",
+      "42 €",
+      "60 €"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0630",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Un motore a quattro tempi gira a 1200 giri/min: quante accensioni al minuto fa ogni cilindro?",
+    "answers": [
+      "300",
+      "1200",
+      "600",
+      "2400"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0631",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Un'elettrica ha una batteria da 60 kWh e consuma 16 kWh ogni 100 km: qual è l'autonomia teorica?",
+    "answers": [
+      "425 km",
+      "960 km",
+      "335 km",
+      "375 km"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0632",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Una colonnina da 10 kW deve dare 40 kWh: quante ore servono a potenza costante?",
+    "answers": [
+      "4 ore",
+      "2 ore",
+      "5 ore",
+      "8 ore"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0633",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Quanti kW sono 300 CV (1 CV = 0,735 kW)?",
+    "answers": [
+      "205,5 kW",
+      "220,5 kW",
+      "240,5 kW",
+      "408 kW"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0634",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Un motore a quattro tempi gira a 2400 giri/min: quante accensioni al minuto fa ogni cilindro?",
+    "answers": [
+      "2400",
+      "4800",
+      "1200",
+      "600"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0635",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Quanti kW sono 200 CV (1 CV = 0,735 kW)?",
+    "answers": [
+      "132 kW",
+      "272 kW",
+      "167 kW",
+      "147 kW"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0636",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Un'elettrica ha una batteria da 75 kWh e consuma 15 kWh ogni 100 km: qual è l'autonomia teorica?",
+    "answers": [
+      "500 km",
+      "550 km",
+      "460 km",
+      "1125 km"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0637",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Una colonnina da 50 kW deve dare 30 kWh: quante ore servono a potenza costante?",
+    "answers": [
+      "1,2 ore",
+      "0,6 ore",
+      "0,3 ore",
+      "1,6 ore"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0638",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Un'elettrica ha una batteria da 60 kWh e consuma 15 kWh ogni 100 km: qual è l'autonomia teorica?",
+    "answers": [
+      "450 km",
+      "900 km",
+      "400 km",
+      "360 km"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0639",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Un motore a quattro tempi gira a 4800 giri/min: quante accensioni al minuto fa ogni cilindro?",
+    "answers": [
+      "4800",
+      "9600",
+      "1200",
+      "2400"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0640",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Una colonnina da 10 kW deve dare 60 kWh: quante ore servono a potenza costante?",
+    "answers": [
+      "6 ore",
+      "7 ore",
+      "12 ore",
+      "3 ore"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0641",
+    "category": "Automobili e Motori",
+    "difficulty": "medio",
+    "text": "Quanti kW sono 400 CV (1 CV = 0,735 kW)?",
+    "answers": [
+      "314 kW",
+      "294 kW",
+      "544 kW",
+      "279 kW"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0642",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "Un'auto va a 72 km/h: quanti metri percorre in 6 secondi?",
+    "answers": [
+      "115 m",
+      "432 m",
+      "120 m",
+      "140 m"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0643",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "A 72 km/h, quanti metri percorre un'auto nel secondo di reazione prima di frenare?",
+    "answers": [
+      "30 m",
+      "40 m",
+      "10 m",
+      "20 m"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0644",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "Un motore dà 250 Nm e il rapporto totale è 12:1: quale coppia arriva alle ruote, senza perdite?",
+    "answers": [
+      "3000 Nm",
+      "1500 Nm",
+      "3250 Nm",
+      "262 Nm"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0645",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "Un'auto va a 36 km/h: quanti metri percorre in 3 secondi?",
+    "answers": [
+      "25 m",
+      "30 m",
+      "50 m",
+      "108 m"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0646",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "Un motore dà 250 Nm e il rapporto totale è 4:1: quale coppia arriva alle ruote, senza perdite?",
+    "answers": [
+      "500 Nm",
+      "254 Nm",
+      "1000 Nm",
+      "1250 Nm"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0647",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "A 108 km/h, quanti metri percorre un'auto nel secondo di reazione prima di frenare?",
+    "answers": [
+      "15 m",
+      "60 m",
+      "40 m",
+      "30 m"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0648",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "Un'auto va a 54 km/h: quanti metri percorre in 8 secondi?",
+    "answers": [
+      "120 m",
+      "432 m",
+      "115 m",
+      "140 m"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0649",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "Un motore dà 300 Nm e il rapporto totale è 4:1: quale coppia arriva alle ruote, senza perdite?",
+    "answers": [
+      "600 Nm",
+      "1200 Nm",
+      "304 Nm",
+      "1500 Nm"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0650",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "A 144 km/h, quanti metri percorre un'auto nel secondo di reazione prima di frenare?",
+    "answers": [
+      "50 m",
+      "80 m",
+      "40 m",
+      "20 m"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0651",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "Un motore dà 350 Nm e il rapporto totale è 3:1: quale coppia arriva alle ruote, senza perdite?",
+    "answers": [
+      "353 Nm",
+      "1400 Nm",
+      "525 Nm",
+      "1050 Nm"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0652",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "Un'auto va a 90 km/h: quanti metri percorre in 7 secondi?",
+    "answers": [
+      "175 m",
+      "630 m",
+      "195 m",
+      "170 m"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0653",
+    "category": "Automobili e Motori",
+    "difficulty": "difficile",
+    "text": "A 90 km/h, quanti metri percorre un'auto nel secondo di reazione prima di frenare?",
+    "answers": [
+      "50 m",
+      "25 m",
+      "12,5 m",
+      "35 m"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0654",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Quanta energia cinetica ha un'auto di 1800 kg a 144 km/h (40 m/s)?",
+    "answers": [
+      "1540 kJ",
+      "2880 kJ",
+      "1440 kJ",
+      "720 kJ"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0655",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Un'auto frena da 90 km/h (25 m/s) con decelerazione di 5 m/s²: in quanti metri si ferma?",
+    "answers": [
+      "31,25 m",
+      "125 m",
+      "77,5 m",
+      "62,5 m"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0656",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Cilindrata unitaria di 324 cc e rapporto di compressione 13:1: quanto misura la camera di combustione?",
+    "answers": [
+      "27 cc",
+      "21 cc",
+      "39 cc",
+      "32 cc"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0657",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Una ruota con circonferenza di 1,8 m gira a 800 giri/min: a quanti km/h va l'auto?",
+    "answers": [
+      "43,2 km/h",
+      "86,4 km/h",
+      "104,4 km/h",
+      "144 km/h"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0658",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Una ruota con circonferenza di 2,1 m gira a 1000 giri/min: a quanti km/h va l'auto?",
+    "answers": [
+      "210 km/h",
+      "63 km/h",
+      "126 km/h",
+      "144 km/h"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0659",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Cilindrata unitaria di 504 cc e rapporto di compressione 13:1: quanto misura la camera di combustione?",
+    "answers": [
+      "47 cc",
+      "54 cc",
+      "36 cc",
+      "42 cc"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0660",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Quanta energia cinetica ha un'auto di 1200 kg a 108 km/h (30 m/s)?",
+    "answers": [
+      "540 kJ",
+      "640 kJ",
+      "270 kJ",
+      "1080 kJ"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0661",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Un'auto frena da 144 km/h (40 m/s) con decelerazione di 10 m/s²: in quanti metri si ferma?",
+    "answers": [
+      "40 m",
+      "80 m",
+      "160 m",
+      "95 m"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0662",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Quanta energia cinetica ha un'auto di 1600 kg a 144 km/h (40 m/s)?",
+    "answers": [
+      "640 kJ",
+      "2560 kJ",
+      "1280 kJ",
+      "1380 kJ"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0663",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Una ruota con circonferenza di 1,5 m gira a 900 giri/min: a quanti km/h va l'auto?",
+    "answers": [
+      "135 km/h",
+      "40,5 km/h",
+      "99 km/h",
+      "81 km/h"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0664",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Un'auto frena da 108 km/h (30 m/s) con decelerazione di 10 m/s²: in quanti metri si ferma?",
+    "answers": [
+      "45 m",
+      "90 m",
+      "60 m",
+      "22,5 m"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0665",
+    "category": "Automobili e Motori",
+    "difficulty": "superdifficile",
+    "text": "Cilindrata unitaria di 279 cc e rapporto di compressione 10:1: quanto misura la camera di combustione?",
+    "answers": [
+      "25 cc",
+      "31 cc",
+      "43 cc",
+      "36 cc"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0666",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Un motore con rendimento del 35% brucia carburante per 200 kW termici: quanti kW arrivano all'albero?",
+    "answers": [
+      "130 kW",
+      "35 kW",
+      "70 kW",
+      "90 kW"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0667",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Un quattro tempi da 4 litri gira a 7000 giri/min con riempimento del 100%: quanti litri d'aria aspira al minuto?",
+    "answers": [
+      "15.500 l/min",
+      "7000 l/min",
+      "28.000 l/min",
+      "14.000 l/min"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0668",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Corsa di 100 mm a 6000 giri/min: qual è la velocità media del pistone?",
+    "answers": [
+      "20 m/s",
+      "10 m/s",
+      "23 m/s",
+      "40 m/s"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0669",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Un'auto di 1000 kg va da 0 a 108 km/h (30 m/s) in 6 s: quale potenza media serve, senza perdite?",
+    "answers": [
+      "100 kW",
+      "75 kW",
+      "37,5 kW",
+      "150 kW"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0670",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Corsa di 100 mm a 4500 giri/min: qual è la velocità media del pistone?",
+    "answers": [
+      "7,5 m/s",
+      "30 m/s",
+      "15 m/s",
+      "18 m/s"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0671",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Un quattro tempi da 2 litri gira a 7000 giri/min con riempimento del 100%: quanti litri d'aria aspira al minuto?",
+    "answers": [
+      "3500 l/min",
+      "8500 l/min",
+      "14.000 l/min",
+      "7000 l/min"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0672",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Un motore con rendimento del 35% brucia carburante per 500 kW termici: quanti kW arrivano all'albero?",
+    "answers": [
+      "175 kW",
+      "195 kW",
+      "87,5 kW",
+      "325 kW"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0673",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Un'auto di 1200 kg va da 0 a 72 km/h (20 m/s) in 8 s: quale potenza media serve, senza perdite?",
+    "answers": [
+      "60 kW",
+      "30 kW",
+      "15 kW",
+      "55 kW"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0674",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Corsa di 100 mm a 7500 giri/min: qual è la velocità media del pistone?",
+    "answers": [
+      "12,5 m/s",
+      "28 m/s",
+      "25 m/s",
+      "50 m/s"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0675",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Un motore con rendimento del 30% brucia carburante per 400 kW termici: quanti kW arrivano all'albero?",
+    "answers": [
+      "140 kW",
+      "280 kW",
+      "60 kW",
+      "120 kW"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0676",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Un quattro tempi da 4 litri gira a 8000 giri/min con riempimento del 100%: quanti litri d'aria aspira al minuto?",
+    "answers": [
+      "16.000 l/min",
+      "32.000 l/min",
+      "17.500 l/min",
+      "8000 l/min"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0677",
+    "category": "Automobili e Motori",
+    "difficulty": "impossibile",
+    "text": "Un'auto di 1200 kg va da 0 a 108 km/h (30 m/s) in 5 s: quale potenza media serve, senza perdite?",
+    "answers": [
+      "133 kW",
+      "108 kW",
+      "54 kW",
+      "216 kW"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0678",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Una gara è di 52 giri e ne sono stati fatti 12: quanti ne mancano?",
+    "answers": [
+      "41",
+      "45",
+      "40",
+      "38"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0679",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Partono in 18 e si ritirano in 7: quanti tagliano il traguardo?",
+    "answers": [
+      "12",
+      "10",
+      "14",
+      "11"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0680",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Un pilota parte 13° e recupera 5 posizioni: in che posizione è?",
+    "answers": [
+      "8°",
+      "18°",
+      "9°",
+      "7°"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0681",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Una scuderia arriva 3ª e 5ª in gara: quanti punti prende (25-18-15-12-10-8-6-4-2-1)?",
+    "answers": [
+      "30",
+      "25",
+      "22",
+      "27"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0682",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Partono in 18 e si ritirano in 5: quanti tagliano il traguardo?",
+    "answers": [
+      "14",
+      "16",
+      "13",
+      "12"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0683",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Una gara è di 57 giri e ne sono stati fatti 30: quanti ne mancano?",
+    "answers": [
+      "25",
+      "32",
+      "28",
+      "27"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0684",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Un pilota parte 12° e recupera 4 posizioni: in che posizione è?",
+    "answers": [
+      "8°",
+      "9°",
+      "7°",
+      "16°"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0685",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Una scuderia arriva 6ª e 9ª in gara: quanti punti prende (25-18-15-12-10-8-6-4-2-1)?",
+    "answers": [
+      "15",
+      "10",
+      "12",
+      "7"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0686",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Partono in 20 e si ritirano in 4: quanti tagliano il traguardo?",
+    "answers": [
+      "15",
+      "19",
+      "16",
+      "17"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0687",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Una gara è di 70 giri e ne sono stati fatti 12: quanti ne mancano?",
+    "answers": [
+      "63",
+      "59",
+      "56",
+      "58"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0688",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Un pilota parte 13° e recupera 2 posizioni: in che posizione è?",
+    "answers": [
+      "11°",
+      "12°",
+      "10°",
+      "15°"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0689",
+    "category": "Formula 1",
+    "difficulty": "facile",
+    "text": "Una scuderia arriva 6ª e 7ª in gara: quanti punti prende (25-18-15-12-10-8-6-4-2-1)?",
+    "answers": [
+      "19",
+      "14",
+      "11",
+      "16"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0690",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Una gara di 50 giri su un circuito di 5,5 km: quanti km in totale?",
+    "answers": [
+      "295 km",
+      "265 km",
+      "275 km",
+      "280,5 km"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0691",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Il transito in corsia box costa 24 secondi e la sosta ne dura 2,1: quanto si perde in tutto?",
+    "answers": [
+      "28,6 secondi",
+      "21,9 secondi",
+      "27,1 secondi",
+      "26,1 secondi"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0692",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Un pilota guadagna 0,3 secondi a giro: quanto recupera in 11 giri?",
+    "answers": [
+      "3,3 secondi",
+      "6,6 secondi",
+      "5,7 secondi",
+      "4,3 secondi"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0693",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Un pilota ha 5 vittorie (25 punti), 2 secondi posti (18) e 4 terzi (15): quanti punti ha?",
+    "answers": [
+      "231",
+      "221",
+      "211",
+      "228"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0694",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Il transito in corsia box costa 21 secondi e la sosta ne dura 2,3: quanto si perde in tutto?",
+    "answers": [
+      "24,3 secondi",
+      "18,7 secondi",
+      "23,3 secondi",
+      "25,8 secondi"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0695",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Una gara di 52 giri su un circuito di 7 km: quanti km in totale?",
+    "answers": [
+      "354 km",
+      "384 km",
+      "371 km",
+      "364 km"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0696",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Un pilota guadagna 0,4 secondi a giro: quanto recupera in 15 giri?",
+    "answers": [
+      "6 secondi",
+      "7 secondi",
+      "12 secondi",
+      "8,4 secondi"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0697",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Un pilota ha 8 vittorie (25 punti), 4 secondi posti (18) e 4 terzi (15): quanti punti ha?",
+    "answers": [
+      "339",
+      "332",
+      "322",
+      "336"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0698",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Una gara di 60 giri su un circuito di 5,5 km: quanti km in totale?",
+    "answers": [
+      "320 km",
+      "335,5 km",
+      "330 km",
+      "350 km"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0699",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Il transito in corsia box costa 18 secondi e la sosta ne dura 2,3: quanto si perde in tutto?",
+    "answers": [
+      "15,7 secondi",
+      "22,8 secondi",
+      "21,3 secondi",
+      "20,3 secondi"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0700",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Un pilota guadagna 0,4 secondi a giro: quanto recupera in 19 giri?",
+    "answers": [
+      "7,6 secondi",
+      "8,6 secondi",
+      "10 secondi",
+      "15,2 secondi"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0701",
+    "category": "Formula 1",
+    "difficulty": "medio",
+    "text": "Il transito in corsia box costa 21 secondi e la sosta ne dura 2,4: quanto si perde in tutto?",
+    "answers": [
+      "25,9 secondi",
+      "23,4 secondi",
+      "24,4 secondi",
+      "18,6 secondi"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0702",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "Un giro di 5 km dura 90 secondi: qual è la velocità media?",
+    "answers": [
+      "224 km/h",
+      "212 km/h",
+      "200 km/h",
+      "190 km/h"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0703",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "Un pilota è a 24 secondi dal leader e recupera 0,6 s al giro: in quanti giri lo raggiunge?",
+    "answers": [
+      "45 giri",
+      "20 giri",
+      "36 giri",
+      "40 giri"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0704",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "La pole è 1:22.550 e il secondo è a 0,743: qual è il suo tempo?",
+    "answers": [
+      "1:23.293",
+      "1:23.283",
+      "1:23.303",
+      "1:23.393"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0705",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "Una monoposto a 324 km/h percorre quanti metri in 2 secondi?",
+    "answers": [
+      "324 m",
+      "180 m",
+      "210 m",
+      "160 m"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0706",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "Un pilota è a 12 secondi dal leader e recupera 0,5 s al giro: in quanti giri lo raggiunge?",
+    "answers": [
+      "20 giri",
+      "12 giri",
+      "24 giri",
+      "29 giri"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0707",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "La pole è 1:36.839 e il secondo è a 0,631: qual è il suo tempo?",
+    "answers": [
+      "1:37.570",
+      "1:37.460",
+      "1:37.480",
+      "1:37.470"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0708",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "Una monoposto a 288 km/h percorre quanti metri in 5 secondi?",
+    "answers": [
+      "400 m",
+      "430 m",
+      "720 m",
+      "380 m"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0709",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "Un giro di 5,4 km dura 90 secondi: qual è la velocità media?",
+    "answers": [
+      "240 km/h",
+      "216 km/h",
+      "228 km/h",
+      "206 km/h"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0710",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "Una monoposto a 216 km/h percorre quanti metri in 5 secondi?",
+    "answers": [
+      "280 m",
+      "540 m",
+      "300 m",
+      "330 m"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0711",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "Un pilota è a 18 secondi dal leader e recupera 0,4 s al giro: in quanti giri lo raggiunge?",
+    "answers": [
+      "41 giri",
+      "22,5 giri",
+      "50 giri",
+      "45 giri"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0712",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "La pole è 1:17.567 e il secondo è a 0,690: qual è il suo tempo?",
+    "answers": [
+      "1:18.257",
+      "1:18.247",
+      "1:18.267",
+      "1:18.357"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0713",
+    "category": "Formula 1",
+    "difficulty": "difficile",
+    "text": "Un giro di 5 km dura 75 secondi: qual è la velocità media?",
+    "answers": [
+      "264 km/h",
+      "240 km/h",
+      "230 km/h",
+      "252 km/h"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0714",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Mancano 4 gare e un pilota è a -44 punti: quanti punti in media a gara deve guadagnare sul rivale per raggiungerlo?",
+    "answers": [
+      "22",
+      "13,5",
+      "11",
+      "12"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0715",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Il consumo è di 1,8 kg a giro per 50 giri: quanto carburante serve?",
+    "answers": [
+      "95 kg",
+      "102 kg",
+      "82 kg",
+      "90 kg"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0716",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Una monoposto frena da 216 km/h (60 m/s) a zero in 2,5 s: quanti g di decelerazione media (g = 10 m/s²)?",
+    "answers": [
+      "2,4 g",
+      "4,8 g",
+      "1,2 g",
+      "3,4 g"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0717",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Una sosta costa 22 secondi e con gomme nuove si va 1,5 s al giro più veloci: dopo quanti giri interi la sosta è ripagata?",
+    "answers": [
+      "12 giri",
+      "15 giri",
+      "23 giri",
+      "19 giri"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0718",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Una sosta costa 23 secondi e con gomme nuove si va 1,5 s al giro più veloci: dopo quanti giri interi la sosta è ripagata?",
+    "answers": [
+      "13 giri",
+      "20 giri",
+      "16 giri",
+      "24 giri"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0719",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Mancano 5 gare e un pilota è a -24 punti: quanti punti in media a gara deve guadagnare sul rivale per raggiungerlo?",
+    "answers": [
+      "5,8",
+      "7,3",
+      "9,6",
+      "4,8"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0720",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Il consumo è di 1,8 kg a giro per 60 giri: quanto carburante serve?",
+    "answers": [
+      "108 kg",
+      "100 kg",
+      "120 kg",
+      "113 kg"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0721",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Una monoposto frena da 288 km/h (80 m/s) a zero in 4 s: quanti g di decelerazione media (g = 10 m/s²)?",
+    "answers": [
+      "1 g",
+      "2 g",
+      "3 g",
+      "4 g"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0722",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Il consumo è di 1,7 kg a giro per 60 giri: quanto carburante serve?",
+    "answers": [
+      "114 kg",
+      "94 kg",
+      "102 kg",
+      "107 kg"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0723",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Una sosta costa 21 secondi e con gomme nuove si va 2 s al giro più veloci: dopo quanti giri interi la sosta è ripagata?",
+    "answers": [
+      "8 giri",
+      "15 giri",
+      "19 giri",
+      "11 giri"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0724",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Mancano 8 gare e un pilota è a -40 punti: quanti punti in media a gara deve guadagnare sul rivale per raggiungerlo?",
+    "answers": [
+      "5",
+      "6",
+      "10",
+      "7,5"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0725",
+    "category": "Formula 1",
+    "difficulty": "superdifficile",
+    "text": "Una monoposto frena da 216 km/h (60 m/s) a zero in 2 s: quanti g di decelerazione media (g = 10 m/s²)?",
+    "answers": [
+      "4 g",
+      "3 g",
+      "6 g",
+      "1,5 g"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0726",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "Una monoposto di 800 kg a 216 km/h (60 m/s): qual è la sua energia cinetica?",
+    "answers": [
+      "2,88 MJ",
+      "0,72 MJ",
+      "1,44 MJ",
+      "1,94 MJ"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0727",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "A 100 km/h una vettura genera 1125 N di deportanza: quanta a 200 km/h, a parità di assetto?",
+    "answers": [
+      "5625 N",
+      "9000 N",
+      "2250 N",
+      "4500 N"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0728",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "A 180 km/h (50 m/s) la resistenza aerodinamica è 12.000 N: quale potenza serve per vincerla?",
+    "answers": [
+      "600 kW",
+      "690 kW",
+      "300 kW",
+      "1200 kW"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0729",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "A 100 km/h una vettura genera 750 N di deportanza: quanta a 300 km/h, a parità di assetto?",
+    "answers": [
+      "2250 N",
+      "6750 N",
+      "20.250 N",
+      "7500 N"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0730",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "Curva di raggio 90 m percorsa a 4 g laterali (g = 10 m/s²): a quale velocità?",
+    "answers": [
+      "198 km/h",
+      "252 km/h",
+      "216 km/h",
+      "60 km/h"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0731",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "A 216 km/h (60 m/s) la resistenza aerodinamica è 5000 N: quale potenza serve per vincerla?",
+    "answers": [
+      "600 kW",
+      "390 kW",
+      "150 kW",
+      "300 kW"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0732",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "Una monoposto di 800 kg a 252 km/h (70 m/s): qual è la sua energia cinetica?",
+    "answers": [
+      "1,96 MJ",
+      "0,98 MJ",
+      "2,46 MJ",
+      "3,92 MJ"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0733",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "Curva di raggio 50 m percorsa a 5 g laterali (g = 10 m/s²): a quale velocità?",
+    "answers": [
+      "50 km/h",
+      "180 km/h",
+      "162 km/h",
+      "216 km/h"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0734",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "A 288 km/h (80 m/s) la resistenza aerodinamica è 12.000 N: quale potenza serve per vincerla?",
+    "answers": [
+      "480 kW",
+      "1920 kW",
+      "960 kW",
+      "1050 kW"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0735",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "A 100 km/h una vettura genera 750 N di deportanza: quanta a 200 km/h, a parità di assetto?",
+    "answers": [
+      "3750 N",
+      "6000 N",
+      "1500 N",
+      "3000 N"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0736",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "Curva di raggio 20 m percorsa a 2 g laterali (g = 10 m/s²): a quale velocità?",
+    "answers": [
+      "72 km/h",
+      "54 km/h",
+      "108 km/h",
+      "20 km/h"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0737",
+    "category": "Formula 1",
+    "difficulty": "impossibile",
+    "text": "A 324 km/h (90 m/s) la resistenza aerodinamica è 5000 N: quale potenza serve per vincerla?",
+    "answers": [
+      "540 kW",
+      "450 kW",
+      "225 kW",
+      "900 kW"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0738",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Un'auto di 1500 kg ha il 55% del peso davanti: quanti kg sull'asse anteriore?",
+    "answers": [
+      "885 kg",
+      "675 kg",
+      "825 kg",
+      "925 kg"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0739",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Quattro bulloni per ruota su quattro ruote, 22 g l'uno: quanto pesano in tutto?",
+    "answers": [
+      "440 g",
+      "402 g",
+      "88 g",
+      "352 g"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0740",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Un'auto pesa 1500 kg e ha 100 CV: qual è il rapporto peso/potenza?",
+    "answers": [
+      "15 kg/CV",
+      "17 kg/CV",
+      "30 kg/CV",
+      "16 kg/CV"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0741",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Una scocca da 400 kg viene alleggerita di 200 kg: quanto pesa ora?",
+    "answers": [
+      "220 kg",
+      "200 kg",
+      "170 kg",
+      "600 kg"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0742",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Una scocca da 350 kg viene alleggerita di 150 kg: quanto pesa ora?",
+    "answers": [
+      "170 kg",
+      "500 kg",
+      "200 kg",
+      "220 kg"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0743",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Un'auto di 1800 kg ha il 55% del peso davanti: quanti kg sull'asse anteriore?",
+    "answers": [
+      "1050 kg",
+      "1090 kg",
+      "810 kg",
+      "990 kg"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0744",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Un'auto pesa 1500 kg e ha 150 CV: qual è il rapporto peso/potenza?",
+    "answers": [
+      "10 kg/CV",
+      "12 kg/CV",
+      "20 kg/CV",
+      "11 kg/CV"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0745",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Quattro bulloni per ruota su quattro ruote, 25 g l'uno: quanto pesano in tutto?",
+    "answers": [
+      "500 g",
+      "400 g",
+      "100 g",
+      "450 g"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0746",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Un'auto pesa 1200 kg e ha 300 CV: qual è il rapporto peso/potenza?",
+    "answers": [
+      "6 kg/CV",
+      "8 kg/CV",
+      "4 kg/CV",
+      "5 kg/CV"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0747",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Un'auto di 2000 kg ha il 50% del peso davanti: quanti kg sull'asse anteriore?",
+    "answers": [
+      "1060 kg",
+      "850 kg",
+      "1100 kg",
+      "1000 kg"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0748",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Una scocca da 450 kg viene alleggerita di 120 kg: quanto pesa ora?",
+    "answers": [
+      "330 kg",
+      "300 kg",
+      "570 kg",
+      "350 kg"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0749",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "facile",
+    "text": "Quattro bulloni per ruota su quattro ruote, 30 g l'uno: quanto pesano in tutto?",
+    "answers": [
+      "530 g",
+      "480 g",
+      "120 g",
+      "600 g"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0750",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Un ingranaggio da 15 denti trascina uno da 60 denti: qual è il rapporto di riduzione?",
+    "answers": [
+      "5:1",
+      "4,5:1",
+      "4:1",
+      "9:1"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0751",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Una molla da 20 N/mm si comprime di 60 mm: quale forza esercita?",
+    "answers": [
+      "1400 N",
+      "120 N",
+      "2400 N",
+      "1200 N"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0752",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Una forza di 4000 N agisce su 250 mm²: qual è la tensione in MPa?",
+    "answers": [
+      "16 MPa",
+      "32 MPa",
+      "21 MPa",
+      "8 MPa"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0753",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Cx di 0,3 e area frontale di 2,2 m²: quanto vale Cx × A?",
+    "answers": [
+      "1,32 m²",
+      "0,66 m²",
+      "0,76 m²",
+      "2,5 m²"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0754",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Una forza di 5000 N agisce su 250 mm²: qual è la tensione in MPa?",
+    "answers": [
+      "10 MPa",
+      "40 MPa",
+      "20 MPa",
+      "25 MPa"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0755",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Un ingranaggio da 12 denti trascina uno da 48 denti: qual è il rapporto di riduzione?",
+    "answers": [
+      "9:1",
+      "5:1",
+      "4,5:1",
+      "4:1"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0756",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Cx di 0,35 e area frontale di 2,2 m²: quanto vale Cx × A?",
+    "answers": [
+      "0,77 m²",
+      "1,54 m²",
+      "0,87 m²",
+      "2,55 m²"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0757",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Una molla da 50 N/mm si comprime di 40 mm: quale forza esercita?",
+    "answers": [
+      "2200 N",
+      "2000 N",
+      "4000 N",
+      "200 N"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0758",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Un ingranaggio da 18 denti trascina uno da 72 denti: qual è il rapporto di riduzione?",
+    "answers": [
+      "4,5:1",
+      "9:1",
+      "4:1",
+      "5:1"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0759",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Cx di 0,35 e area frontale di 2 m²: quanto vale Cx × A?",
+    "answers": [
+      "0,8 m²",
+      "1,4 m²",
+      "2,35 m²",
+      "0,7 m²"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0760",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Una forza di 4000 N agisce su 100 mm²: qual è la tensione in MPa?",
+    "answers": [
+      "40 MPa",
+      "20 MPa",
+      "80 MPa",
+      "45 MPa"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0761",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "medio",
+    "text": "Cx di 0,28 e area frontale di 2,5 m²: quanto vale Cx × A?",
+    "answers": [
+      "0,8 m²",
+      "0,7 m²",
+      "1,4 m²",
+      "2,78 m²"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0762",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Coppia motore 200 Nm, rapporto 10:1, rendimento 80%: quale coppia arriva alle ruote?",
+    "answers": [
+      "800 Nm",
+      "1750 Nm",
+      "1600 Nm",
+      "2000 Nm"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0763",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Un alluminio con modulo E = 70 GPa si allunga dello 0,1%: qual è la tensione?",
+    "answers": [
+      "110 MPa",
+      "7 MPa",
+      "140 MPa",
+      "70 MPa"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0764",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Un'auto di 1500 kg ha aderenza 1: qual è la massima forza frenante (g = 10 m/s²)?",
+    "answers": [
+      "15.000 N",
+      "30.000 N",
+      "1500 N",
+      "16.000 N"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0765",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Un materiale snerva a 500 MPa e lavora a 100 MPa: qual è il coefficiente di sicurezza?",
+    "answers": [
+      "6",
+      "5",
+      "10",
+      "5,5"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0766",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Coppia motore 150 Nm, rapporto 12:1, rendimento 80%: quale coppia arriva alle ruote?",
+    "answers": [
+      "1590 Nm",
+      "720 Nm",
+      "1440 Nm",
+      "1800 Nm"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0767",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Un'auto di 1500 kg ha aderenza 0,9: qual è la massima forza frenante (g = 10 m/s²)?",
+    "answers": [
+      "14.500 N",
+      "1350 N",
+      "27.000 N",
+      "13.500 N"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0768",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Un alluminio con modulo E = 70 GPa si allunga dello 0,05%: qual è la tensione?",
+    "answers": [
+      "35 MPa",
+      "3,5 MPa",
+      "70 MPa",
+      "75 MPa"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0769",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Un materiale snerva a 900 MPa e lavora a 300 MPa: qual è il coefficiente di sicurezza?",
+    "answers": [
+      "6",
+      "3",
+      "3,5",
+      "4"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0770",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Coppia motore 100 Nm, rapporto 10:1, rendimento 80%: quale coppia arriva alle ruote?",
+    "answers": [
+      "1000 Nm",
+      "950 Nm",
+      "800 Nm",
+      "400 Nm"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0771",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Un alluminio con modulo E = 70 GPa si allunga dello 0,2%: qual è la tensione?",
+    "answers": [
+      "180 MPa",
+      "14 MPa",
+      "280 MPa",
+      "140 MPa"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0772",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Un materiale snerva a 900 MPa e lavora a 100 MPa: qual è il coefficiente di sicurezza?",
+    "answers": [
+      "9",
+      "10",
+      "18",
+      "9,5"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0773",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "difficile",
+    "text": "Un'auto di 1000 kg ha aderenza 0,7: qual è la massima forza frenante (g = 10 m/s²)?",
+    "answers": [
+      "700 N",
+      "7000 N",
+      "14.000 N",
+      "8000 N"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0774",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Auto di 1500 kg, baricentro alto 0,5 m, passo 2,5 m, frena a 8 m/s²: quanto carico si trasferisce davanti?",
+    "answers": [
+      "12.000 N",
+      "1200 N",
+      "2400 N",
+      "4800 N"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0775",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Un'auto percorre a 20 m/s una curva di raggio 100 m (g = 10 m/s²): quanti g laterali subisce?",
+    "answers": [
+      "0,7 g",
+      "0,2 g",
+      "0,8 g",
+      "0,4 g"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0776",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Due molle da 20 e 30 N/mm in serie: qual è la rigidezza equivalente?",
+    "answers": [
+      "12 N/mm",
+      "17 N/mm",
+      "50 N/mm",
+      "28 N/mm"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0777",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Densità 1,2 kg/m³, Cx 0,3, area 2 m², velocità 60 m/s: quanto vale la resistenza aerodinamica?",
+    "answers": [
+      "2592 N",
+      "1296 N",
+      "1416 N",
+      "648 N"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0778",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Un'auto percorre a 30 m/s una curva di raggio 100 m (g = 10 m/s²): quanti g laterali subisce?",
+    "answers": [
+      "0,45 g",
+      "1,2 g",
+      "0,9 g",
+      "1,8 g"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0779",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Auto di 1500 kg, baricentro alto 0,5 m, passo 2,5 m, frena a 10 m/s²: quanto carico si trasferisce davanti?",
+    "answers": [
+      "6000 N",
+      "15.000 N",
+      "1500 N",
+      "3000 N"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0780",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Densità 1,2 kg/m³, Cx 0,25, area 2 m², velocità 60 m/s: quanto vale la resistenza aerodinamica?",
+    "answers": [
+      "1080 N",
+      "540 N",
+      "2160 N",
+      "1200 N"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0781",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Due molle da 30 e 120 N/mm in serie: qual è la rigidezza equivalente?",
+    "answers": [
+      "78 N/mm",
+      "24 N/mm",
+      "29 N/mm",
+      "150 N/mm"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0782",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Auto di 2000 kg, baricentro alto 0,5 m, passo 2,5 m, frena a 8 m/s²: quanto carico si trasferisce davanti?",
+    "answers": [
+      "6400 N",
+      "1600 N",
+      "3200 N",
+      "16.000 N"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0783",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Un'auto percorre a 20 m/s una curva di raggio 40 m (g = 10 m/s²): quanti g laterali subisce?",
+    "answers": [
+      "0,5 g",
+      "2 g",
+      "1,3 g",
+      "1 g"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0784",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Due molle da 40 e 60 N/mm in serie: qual è la rigidezza equivalente?",
+    "answers": [
+      "24 N/mm",
+      "100 N/mm",
+      "53 N/mm",
+      "29 N/mm"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0785",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "superdifficile",
+    "text": "Densità 1,2 kg/m³, Cx 0,3, area 2 m², velocità 30 m/s: quanto vale la resistenza aerodinamica?",
+    "answers": [
+      "162 N",
+      "324 N",
+      "444 N",
+      "648 N"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0786",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Massa sospesa di 225 kg su una molla da 22.500 N/m: qual è la pulsazione naturale?",
+    "answers": [
+      "20 rad/s",
+      "15 rad/s",
+      "10 rad/s",
+      "5 rad/s"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0787",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Trave a sbalzo di 1 m con 1000 N all'estremità e modulo di resistenza 25 cm³: quale tensione massima?",
+    "answers": [
+      "80 MPa",
+      "65 MPa",
+      "20 MPa",
+      "40 MPa"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0788",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Passo 2,5 m e curva di raggio 10 m: qual è l'angolo di sterzo cinematico (δ ≈ L/R)?",
+    "answers": [
+      "0,25 rad",
+      "0,28 rad",
+      "0,5 rad",
+      "0,125 rad"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0789",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Carreggiata 1,5 m e baricentro alto 0,5 m: a quanti g laterali si ribalta un corpo rigido (t/2h)?",
+    "answers": [
+      "3 g",
+      "1,5 g",
+      "1,85 g",
+      "0,75 g"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0790",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Trave a sbalzo di 2 m con 1000 N all'estremità e modulo di resistenza 50 cm³: quale tensione massima?",
+    "answers": [
+      "65 MPa",
+      "80 MPa",
+      "40 MPa",
+      "20 MPa"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0791",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Massa sospesa di 400 kg su una molla da 14.400 N/m: qual è la pulsazione naturale?",
+    "answers": [
+      "12 rad/s",
+      "3 rad/s",
+      "11 rad/s",
+      "6 rad/s"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0792",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Carreggiata 1,6 m e baricentro alto 0,5 m: a quanti g laterali si ribalta un corpo rigido (t/2h)?",
+    "answers": [
+      "1,6 g",
+      "0,8 g",
+      "3,2 g",
+      "1,95 g"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0793",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Passo 3 m e curva di raggio 50 m: qual è l'angolo di sterzo cinematico (δ ≈ L/R)?",
+    "answers": [
+      "0,09 rad",
+      "0,06 rad",
+      "0,03 rad",
+      "0,12 rad"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0794",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Massa sospesa di 400 kg su una molla da 90.000 N/m: qual è la pulsazione naturale?",
+    "answers": [
+      "20 rad/s",
+      "30 rad/s",
+      "15 rad/s",
+      "7,5 rad/s"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0795",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Trave a sbalzo di 2 m con 1000 N all'estremità e modulo di resistenza 20 cm³: quale tensione massima?",
+    "answers": [
+      "125 MPa",
+      "50 MPa",
+      "200 MPa",
+      "100 MPa"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0796",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Carreggiata 1,2 m e baricentro alto 0,6 m: a quanti g laterali si ribalta un corpo rigido (t/2h)?",
+    "answers": [
+      "1 g",
+      "1,35 g",
+      "2 g",
+      "0,5 g"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0797",
+    "category": "Ingegneria del Veicolo",
+    "difficulty": "impossibile",
+    "text": "Passo 2,5 m e curva di raggio 50 m: qual è l'angolo di sterzo cinematico (δ ≈ L/R)?",
+    "answers": [
+      "0,08 rad",
+      "0,05 rad",
+      "0,1 rad",
+      "0,025 rad"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0798",
+    "category": "Scienza e Natura",
+    "difficulty": "facile",
+    "text": "Quante zampe hanno in tutto 4 ragni?",
+    "answers": [
+      "40",
+      "24",
+      "32",
+      "28"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0799",
+    "category": "Scienza e Natura",
+    "difficulty": "facile",
+    "text": "Un albero cresce di 19 cm l'anno: di quanto cresce in 9 anni?",
+    "answers": [
+      "190 cm",
+      "28 cm",
+      "168 cm",
+      "171 cm"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0800",
+    "category": "Scienza e Natura",
+    "difficulty": "facile",
+    "text": "Un cuore batte 70 volte al minuto: quanti battiti fa in 8 minuti?",
+    "answers": [
+      "560",
+      "520",
+      "630",
+      "660"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0801",
+    "category": "Scienza e Natura",
+    "difficulty": "facile",
+    "text": "Un albero cresce di 8 cm l'anno: di quanto cresce in 3 anni?",
+    "answers": [
+      "21 cm",
+      "24 cm",
+      "32 cm",
+      "11 cm"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0802",
+    "category": "Scienza e Natura",
+    "difficulty": "facile",
+    "text": "Un cuore batte 80 volte al minuto: quanti battiti fa in 4 minuti?",
+    "answers": [
+      "420",
+      "280",
+      "320",
+      "400"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0803",
+    "category": "Scienza e Natura",
+    "difficulty": "facile",
+    "text": "Quante zampe hanno in tutto 8 ragni?",
+    "answers": [
+      "60",
+      "48",
+      "72",
+      "64"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0804",
+    "category": "Scienza e Natura",
+    "difficulty": "facile",
+    "text": "Un cuore batte 60 volte al minuto: quanti battiti fa in 6 minuti?",
+    "answers": [
+      "360",
+      "320",
+      "460",
+      "420"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0805",
+    "category": "Scienza e Natura",
+    "difficulty": "facile",
+    "text": "Un albero cresce di 11 cm l'anno: di quanto cresce in 5 anni?",
+    "answers": [
+      "16 cm",
+      "55 cm",
+      "66 cm",
+      "52 cm"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0806",
+    "category": "Scienza e Natura",
+    "difficulty": "medio",
+    "text": "Una specie ha 40 cromosomi nelle cellule del corpo: quanti ne ha un suo gamete?",
+    "answers": [
+      "80",
+      "10",
+      "20",
+      "40"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0807",
+    "category": "Scienza e Natura",
+    "difficulty": "medio",
+    "text": "Un farmaco ha emivita di 6 ore: da 480 mg, quanti ne restano dopo 12 ore?",
+    "answers": [
+      "60 mg",
+      "240 mg",
+      "140 mg",
+      "120 mg"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0808",
+    "category": "Scienza e Natura",
+    "difficulty": "medio",
+    "text": "Quanti grammi di sale ci sono in 500 g di soluzione al 5%?",
+    "answers": [
+      "25 g",
+      "35 g",
+      "12,5 g",
+      "50 g"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0809",
+    "category": "Scienza e Natura",
+    "difficulty": "medio",
+    "text": "Una specie ha 24 cromosomi nelle cellule del corpo: quanti ne ha un suo gamete?",
+    "answers": [
+      "48",
+      "12",
+      "6",
+      "24"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0810",
+    "category": "Scienza e Natura",
+    "difficulty": "medio",
+    "text": "Quanti grammi di sale ci sono in 200 g di soluzione al 20%?",
+    "answers": [
+      "80 g",
+      "50 g",
+      "40 g",
+      "20 g"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0811",
+    "category": "Scienza e Natura",
+    "difficulty": "medio",
+    "text": "Un farmaco ha emivita di 2 ore: da 400 mg, quanti ne restano dopo 4 ore?",
+    "answers": [
+      "200 mg",
+      "120 mg",
+      "50 mg",
+      "100 mg"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0812",
+    "category": "Scienza e Natura",
+    "difficulty": "medio",
+    "text": "Quanti grammi di sale ci sono in 400 g di soluzione al 25%?",
+    "answers": [
+      "100 g",
+      "110 g",
+      "200 g",
+      "50 g"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0813",
+    "category": "Scienza e Natura",
+    "difficulty": "medio",
+    "text": "Un farmaco ha emivita di 2 ore: da 480 mg, quanti ne restano dopo 6 ore?",
+    "answers": [
+      "30 mg",
+      "60 mg",
+      "80 mg",
+      "160 mg"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0814",
+    "category": "Scienza e Natura",
+    "difficulty": "difficile",
+    "text": "Quante moli sono 18 g d'acqua (massa molare 18 g/mol)?",
+    "answers": [
+      "2 mol",
+      "3 mol",
+      "1 mol",
+      "0,5 mol"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0815",
+    "category": "Scienza e Natura",
+    "difficulty": "difficile",
+    "text": "Quante volte è più acida una soluzione a pH 5 rispetto a una a pH 9?",
+    "answers": [
+      "40 volte",
+      "2 volte",
+      "100.000 volte",
+      "10.000 volte"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0816",
+    "category": "Scienza e Natura",
+    "difficulty": "difficile",
+    "text": "Un batterio si divide ogni 30 minuti: da 1 cellula, quante dopo 3 ore?",
+    "answers": [
+      "64",
+      "12",
+      "32",
+      "128"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0817",
+    "category": "Scienza e Natura",
+    "difficulty": "difficile",
+    "text": "Quante volte è più acida una soluzione a pH 3 rispetto a una a pH 6?",
+    "answers": [
+      "30 volte",
+      "1000 volte",
+      "2 volte",
+      "10.000 volte"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0818",
+    "category": "Scienza e Natura",
+    "difficulty": "difficile",
+    "text": "Un batterio si divide ogni 20 minuti: da 1 cellula, quante dopo 2 ore?",
+    "answers": [
+      "12",
+      "32",
+      "64",
+      "128"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0819",
+    "category": "Scienza e Natura",
+    "difficulty": "difficile",
+    "text": "Quante moli sono 36 g d'acqua (massa molare 18 g/mol)?",
+    "answers": [
+      "5 mol",
+      "3 mol",
+      "1 mol",
+      "2 mol"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0820",
+    "category": "Scienza e Natura",
+    "difficulty": "difficile",
+    "text": "Quante moli sono 180 g d'acqua (massa molare 18 g/mol)?",
+    "answers": [
+      "10 mol",
+      "5 mol",
+      "11 mol",
+      "21 mol"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0821",
+    "category": "Scienza e Natura",
+    "difficulty": "difficile",
+    "text": "Quante volte è più acida una soluzione a pH 1 rispetto a una a pH 7?",
+    "answers": [
+      "2 volte",
+      "1.000.000 volte",
+      "60 volte",
+      "10.000.000 volte"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0822",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Un isotopo dimezza ogni 5 giorni: da 640 g, quanti ne restano dopo 20 giorni?",
+    "answers": [
+      "160 g",
+      "20 g",
+      "40 g",
+      "80 g"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0823",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Un gene ha una parte codificante di 600 nucleotidi, codone di stop incluso: quanti amminoacidi ha la proteina?",
+    "answers": [
+      "201",
+      "597",
+      "197",
+      "199"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0824",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Un allele recessivo ha frequenza 0,4: quale percentuale di omozigoti recessivi prevede Hardy-Weinberg?",
+    "answers": [
+      "16%",
+      "48%",
+      "24%",
+      "40%"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0825",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Con 4 basi azotate, quante sequenze diverse di 6 nucleotidi sono possibili?",
+    "answers": [
+      "1026",
+      "4096",
+      "1296",
+      "24"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0826",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Un gene ha una parte codificante di 300 nucleotidi, codone di stop incluso: quanti amminoacidi ha la proteina?",
+    "answers": [
+      "101",
+      "297",
+      "99",
+      "97"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0827",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Un allele recessivo ha frequenza 0,8: quale percentuale di omozigoti recessivi prevede Hardy-Weinberg?",
+    "answers": [
+      "32%",
+      "80%",
+      "72%",
+      "64%"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0828",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Con 4 basi azotate, quante sequenze diverse di 3 nucleotidi sono possibili?",
+    "answers": [
+      "64",
+      "12",
+      "18",
+      "81"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0829",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Un isotopo dimezza ogni 12 giorni: da 960 g, quanti ne restano dopo 36 giorni?",
+    "answers": [
+      "60 g",
+      "120 g",
+      "320 g",
+      "240 g"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0830",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Un allele recessivo ha frequenza 0,2: quale percentuale di omozigoti recessivi prevede Hardy-Weinberg?",
+    "answers": [
+      "20%",
+      "12%",
+      "4%",
+      "32%"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0831",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Un gene ha una parte codificante di 450 nucleotidi, codone di stop incluso: quanti amminoacidi ha la proteina?",
+    "answers": [
+      "151",
+      "147",
+      "447",
+      "149"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0832",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Un isotopo dimezza ogni 8 giorni: da 320 g, quanti ne restano dopo 40 giorni?",
+    "answers": [
+      "10 g",
+      "20 g",
+      "64 g",
+      "5 g"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0833",
+    "category": "Scienza e Natura",
+    "difficulty": "superdifficile",
+    "text": "Con 4 basi azotate, quante sequenze diverse di 2 nucleotidi sono possibili?",
+    "answers": [
+      "6",
+      "16",
+      "100",
+      "8"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0834",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "Un incrocio tra due eterozigoti per 3 geni indipendenti: quante combinazioni di gameti può formare ognuno?",
+    "answers": [
+      "6",
+      "27",
+      "8",
+      "16"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0835",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "In Hardy-Weinberg, se un allele ha frequenza 0,2, qual è la percentuale di eterozigoti?",
+    "answers": [
+      "4%",
+      "16%",
+      "64%",
+      "32%"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0836",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "Quante moli di gas ideale occupano 67,2 litri a 0 °C e 1 atm (22,4 l/mol)?",
+    "answers": [
+      "3 mol",
+      "6 mol",
+      "4 mol",
+      "1,5 mol"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0837",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "Quanti grammi di NaCl (58,5 g/mol) servono per 500 ml di soluzione 0,2 M?",
+    "answers": [
+      "10,85 g",
+      "5,85 g",
+      "11,7 g",
+      "2,925 g"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0838",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "Quanti atomi ci sono in 12 g di carbonio-12 (numero di Avogadro 6,022 × 10²³)?",
+    "answers": [
+      "12,044 × 10²³",
+      "3,011 × 10²³",
+      "6,022 × 10²³",
+      "9,022 × 10²³"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0839",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "In Hardy-Weinberg, se un allele ha frequenza 0,3, qual è la percentuale di eterozigoti?",
+    "answers": [
+      "21%",
+      "49%",
+      "9%",
+      "42%"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0840",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "Quanti grammi di NaCl (58,5 g/mol) servono per 200 ml di soluzione 0,1 M?",
+    "answers": [
+      "1,17 g",
+      "0,585 g",
+      "2,34 g",
+      "6,17 g"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0841",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "Quante moli di gas ideale occupano 11,2 litri a 0 °C e 1 atm (22,4 l/mol)?",
+    "answers": [
+      "1,5 mol",
+      "0,5 mol",
+      "1 mol",
+      "0,25 mol"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0842",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "Quanti atomi ci sono in 36 g di carbonio-12 (numero di Avogadro 6,022 × 10²³)?",
+    "answers": [
+      "9,033 × 10²³",
+      "21,066 × 10²³",
+      "18,066 × 10²³",
+      "36,132 × 10²³"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0843",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "Un incrocio tra due eterozigoti per 4 geni indipendenti: quante combinazioni di gameti può formare ognuno?",
+    "answers": [
+      "64",
+      "8",
+      "32",
+      "16"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0844",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "In Hardy-Weinberg, se un allele ha frequenza 0,4, qual è la percentuale di eterozigoti?",
+    "answers": [
+      "48%",
+      "16%",
+      "24%",
+      "36%"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0845",
+    "category": "Scienza e Natura",
+    "difficulty": "impossibile",
+    "text": "Quante moli di gas ideale occupano 44,8 litri a 0 °C e 1 atm (22,4 l/mol)?",
+    "answers": [
+      "1 mol",
+      "2 mol",
+      "3 mol",
+      "4 mol"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0846",
+    "category": "Cucina",
+    "difficulty": "facile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: pasta, pomodoro, basilico, aglio, olio. Procedimento: il sugo si cuoce pochi minuti e si profuma con le foglie fresche",
+    "answers": [
+      "Carbonara",
+      "Pasta al pesto",
+      "Spaghetti al pomodoro",
+      "Amatriciana"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0847",
+    "category": "Cucina",
+    "difficulty": "facile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: basilico, pinoli, aglio, parmigiano, pecorino, olio. Procedimento: si pesta tutto nel mortaio a crudo, senza cuocere",
+    "answers": [
+      "Salsa verde",
+      "Chimichurri",
+      "Guacamole",
+      "Pesto alla genovese"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0848",
+    "category": "Cucina",
+    "difficulty": "facile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: vongole, aglio, prezzemolo, vino bianco, spaghetti. Procedimento: i molluschi si aprono in padella e il loro liquido condisce la pasta",
+    "answers": [
+      "Spaghetti alle vongole",
+      "Spaghetti allo scoglio",
+      "Linguine all'astice",
+      "Pasta con le sarde"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0849",
+    "category": "Cucina",
+    "difficulty": "facile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: fetta di vitello con l'osso, uovo, pangrattato, burro. Procedimento: si impana e si frigge nel burro chiarificato",
+    "answers": [
+      "Saltimbocca",
+      "Cotoletta alla milanese",
+      "Scaloppina al limone",
+      "Bistecca alla fiorentina"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0850",
+    "category": "Cucina",
+    "difficulty": "facile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: sfoglia all'uovo, ragù, besciamella, parmigiano. Procedimento: si alternano gli strati in teglia e si gratina in forno",
+    "answers": [
+      "Cannelloni",
+      "Parmigiana di melanzane",
+      "Lasagne alla bolognese",
+      "Timballo"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0851",
+    "category": "Cucina",
+    "difficulty": "facile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: pane, pomodoro, aglio, olio, basilico. Procedimento: il pane si tosta, si strofina con l'aglio e si copre di dadolata",
+    "answers": [
+      "Panzanella",
+      "Crostini toscani",
+      "Frisella",
+      "Bruschetta"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0852",
+    "category": "Cucina",
+    "difficulty": "medio",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: melanzane, sedano, pomodoro, capperi, olive, aceto, zucchero. Procedimento: le verdure fritte si condiscono in agrodolce e si servono fredde",
+    "answers": [
+      "Caponata",
+      "Ratatouille",
+      "Peperonata",
+      "Moussaka"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0853",
+    "category": "Cucina",
+    "difficulty": "medio",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: riso, ragù, piselli, mozzarella, pangrattato. Procedimento: si forma una palla ripiena, si impana e si frigge",
+    "answers": [
+      "Supplì",
+      "Arancino",
+      "Crocchetta",
+      "Panzerotto"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0854",
+    "category": "Cucina",
+    "difficulty": "medio",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: vitello, prosciutto crudo, salvia, vino bianco. Procedimento: la fetta si ferma con uno stecchino e cuoce in padella pochi minuti",
+    "answers": [
+      "Scaloppine al marsala",
+      "Involtini alla siciliana",
+      "Saltimbocca alla romana",
+      "Vitello tonnato"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0855",
+    "category": "Cucina",
+    "difficulty": "medio",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: cozze, patate, riso, pomodoro, cipolla. Procedimento: si sistemano a strati crudi in un tegame di coccio e si cuociono in forno",
+    "answers": [
+      "Impepata di cozze",
+      "Paella",
+      "Zuppa di cozze",
+      "Tiella barese"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0856",
+    "category": "Cucina",
+    "difficulty": "medio",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: cavolo cappuccio, sale, tempo. Procedimento: le foglie tagliate fermentano per settimane nel proprio liquido",
+    "answers": [
+      "Crauti",
+      "Coleslaw",
+      "Verza in umido",
+      "Sottaceti"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0857",
+    "category": "Cucina",
+    "difficulty": "medio",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: agnello o manzo, melanzane, pomodoro, besciamella. Procedimento: piatto greco a strati cotto in forno",
+    "answers": [
+      "Pastitsio",
+      "Moussaka",
+      "Souvlaki",
+      "Dolmades"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0858",
+    "category": "Cucina",
+    "difficulty": "difficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: pasta, acciughe, cime di rapa, aglio, peperoncino. Procedimento: la verdura si lessa nella stessa acqua della pasta",
+    "answers": [
+      "Pasta alla Norma",
+      "Trofie al pesto",
+      "Orecchiette alle cime di rapa",
+      "Pasta e broccoli"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0859",
+    "category": "Cucina",
+    "difficulty": "difficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: bucatini, sarde, finocchietto selvatico, uvetta, pinoli, zafferano. Procedimento: si completa con pangrattato tostato",
+    "answers": [
+      "Pasta alla Norma",
+      "Pasta 'ncasciata",
+      "Pasta alla puttanesca",
+      "Pasta con le sarde"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0860",
+    "category": "Cucina",
+    "difficulty": "difficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: farina di grano saraceno, verza, patate, burro, aglio, Casera. Procedimento: la pasta si lessa con le verdure e si condisce a strati",
+    "answers": [
+      "Pizzoccheri",
+      "Canederli",
+      "Casoncelli",
+      "Strangolapreti"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0861",
+    "category": "Cucina",
+    "difficulty": "difficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: pane raffermo, speck, latte, uova, erba cipollina. Procedimento: si formano palle da cuocere nel brodo",
+    "answers": [
+      "Gnocchi alla romana",
+      "Canederli",
+      "Passatelli",
+      "Malloreddus"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0862",
+    "category": "Cucina",
+    "difficulty": "difficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: semolino, latte, burro, uova, parmigiano. Procedimento: l'impasto si stende, si taglia a dischi e si gratina",
+    "answers": [
+      "Gnocchi di patate",
+      "Polenta concia",
+      "Gnocchi alla romana",
+      "Canederli"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0863",
+    "category": "Cucina",
+    "difficulty": "difficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: acciughe, aglio, olio. Procedimento: si scioglie tutto a fuoco lento e ci si intingono le verdure",
+    "answers": [
+      "Fonduta valdostana",
+      "Salsa tartara",
+      "Pinzimonio",
+      "Bagna cauda"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0864",
+    "category": "Cucina",
+    "difficulty": "difficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: fegatini, milza, acciughe, capperi, vin santo. Procedimento: si trita tutto e si spalma sul pane",
+    "answers": [
+      "Crostini toscani",
+      "Lampredotto",
+      "Pâté di campagna",
+      "Bruschetta"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0865",
+    "category": "Cucina",
+    "difficulty": "difficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: pangrattato, parmigiano, uova, noce moscata. Procedimento: l'impasto si passa in uno schiacciapatate direttamente nel brodo",
+    "answers": [
+      "Stracciatella",
+      "Passatelli",
+      "Tortellini",
+      "Garganelli"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0866",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: riso, fegatini, funghi, piselli, polpettine, ragù. Procedimento: timballo napoletano a cupola, un tempo piatto della corte",
+    "answers": [
+      "Tiella",
+      "Arancino",
+      "Sartù",
+      "Bomba di riso piacentina"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0867",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: maccheroni, melanzane, ragù, uova sode, caciocavallo. Procedimento: pasta messinese ripassata in forno, il nome viene dai carboni accesi",
+    "answers": [
+      "Pasta alla Norma",
+      "Anelletti al forno",
+      "Timballo teramano",
+      "Pasta 'ncasciata"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0868",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: coda di bue, sedano, pomodoro, cacao amaro. Procedimento: cottura lunghissima, piatto del quinto quarto romano",
+    "answers": [
+      "Coda alla vaccinara",
+      "Trippa alla romana",
+      "Pajata",
+      "Coratella"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0869",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: quarto stomaco del bovino, brodo, salsa verde. Procedimento: si serve dentro un panino bagnato nel brodo nei chioschi di Firenze",
+    "answers": [
+      "Trippa alla fiorentina",
+      "Lampredotto",
+      "Peposo",
+      "Pani ca meusa"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0870",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: muscolo di manzo, vino rosso, aglio, molto pepe nero. Procedimento: lo stufato dei fornacini dell'Impruneta",
+    "answers": [
+      "Brasato al Barolo",
+      "Spezzatino alla maremmana",
+      "Peposo",
+      "Stracotto alla parmigiana"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0871",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: albumi, zucchero, farina di mandorle, crema al burro. Procedimento: dischi croccanti alternati a crema, dolce francese dal nome del Sud-Ovest",
+    "answers": [
+      "Opéra",
+      "Saint-Honoré",
+      "Paris-Brest",
+      "Dacquoise"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0872",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: pasta choux ad anello, crema pralinata alle nocciole. Procedimento: dolce che celebra una corsa ciclistica",
+    "answers": [
+      "Paris-Brest",
+      "Saint-Honoré",
+      "Croquembouche",
+      "Éclair"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0873",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: pesce sotto sale, uova sode, patate a fiammifero fritte, cipolla, olive. Procedimento: si salta tutto insieme in padella, ricetta di Lisbona",
+    "answers": [
+      "Baccalà alla vicentina",
+      "Bacalhau à Brás",
+      "Baccalà mantecato",
+      "Brandade"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0874",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: barbabietola, cavolo, carne, panna acida. Procedimento: zuppa rossa dell'Europa orientale",
+    "answers": [
+      "Goulash",
+      "Solyanka",
+      "Borscht",
+      "Żurek"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0875",
+    "category": "Cucina",
+    "difficulty": "superdifficile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: maiale marinato nell'achiote, arancia amara, foglie di banano. Procedimento: cottura lenta dello Yucatán, tradizionalmente in una buca",
+    "answers": [
+      "Carnitas",
+      "Mole poblano",
+      "Birria",
+      "Cochinita pibil"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0876",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: gallo ruspante, creste, bargigli, granelli, fegatini. Procedimento: intingolo piemontese di frattaglie amato da Cavour",
+    "answers": [
+      "Finanziera",
+      "Cibreo",
+      "Bollito misto",
+      "Coratella"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0877",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: cappone, pesce, verdure, gallette, salsa verde. Procedimento: piramide ligure a strati, piatto delle feste di magro",
+    "answers": [
+      "Buridda",
+      "Cappon magro",
+      "Ciuppin",
+      "Bagnun"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0878",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: carne di maiale, verza, cotenne, puntine, verzini. Procedimento: stufato invernale lombardo legato a sant'Antonio abate",
+    "answers": [
+      "Bagna cauda",
+      "Ribollita",
+      "Cassoeula",
+      "Jota"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0879",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: fagioli, crauti, patate, cotenne. Procedimento: minestra acida triestina e friulana",
+    "answers": [
+      "Cassoeula",
+      "Frico",
+      "Brovada",
+      "Jota"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0880",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: formaggio Montasio, patate, cipolla. Procedimento: si cuoce in padella finché diventa una frittata croccante friulana",
+    "answers": [
+      "Frico",
+      "Rösti",
+      "Tartiflette",
+      "Farinata"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0881",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: agnello, latte, uova, limone. Procedimento: stufato pasquale del Centro-Sud legato con tuorli e limone",
+    "answers": [
+      "Abbacchio alla scottadito",
+      "Agnello brodettato",
+      "Navarin",
+      "Cutturidd"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "bf0882",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: fagioli bianchi, confit d'anatra, salsiccia di Tolosa, cotenne. Procedimento: cottura di ore in un recipiente di terracotta, con la crosta rotta più volte",
+    "answers": [
+      "Pot-au-feu",
+      "Garbure",
+      "Cassoulet",
+      "Choucroute"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "bf0883",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: lepre, vino rosso, foie gras, tartufo, sangue. Procedimento: classico dell'alta cucina francese, servito a cucchiaio",
+    "answers": [
+      "Civet di cinghiale",
+      "Coq au vin",
+      "Canard à la presse",
+      "Lièvre à la royale"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "bf0884",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: manzo, scalogno, funghi, pâté, pasta sfoglia. Procedimento: si avvolge il filetto e si cuoce in crosta",
+    "answers": [
+      "Filetto alla Wellington",
+      "Tournedos Rossini",
+      "Chateaubriand",
+      "Boeuf bourguignon"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "bf0885",
+    "category": "Cucina",
+    "difficulty": "impossibile",
+    "text": "INDOVINA LA PIETANZA — Ingredienti: filetto di manzo, foie gras, tartufo nero, crostone di pane, Madeira. Procedimento: porta il nome di un compositore pesarese",
+    "answers": [
+      "Filetto alla Wellington",
+      "Tournedos Rossini",
+      "Chateaubriand",
+      "Filetto alla Stroganoff"
+    ],
+    "correctIndex": 1
   }
 ]

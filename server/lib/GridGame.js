@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { keyFor } = require('./SessionMemory');
 
 const DATA_PATH = path.join(__dirname, '..', 'data', 'griddata.json');
 
@@ -61,6 +62,7 @@ function normalize(s) {
 class GridGame {
   constructor() {
     this.data = {};
+    this.index = {};
     this.load();
   }
 
@@ -97,75 +99,125 @@ class GridGame {
     return Object.keys(subjects).filter((name) => subjects[name].includes(attrA) && subjects[name].includes(attrB));
   }
 
-  // Genera una griglia 2x2: 2 criteri per le righe, 2 per le colonne, con la garanzia che
-  // OGNI casella abbia almeno una risposta valida. Restituisce null se non ci riesce.
-  generateGrid(category) {
-    const datasetKey = CATEGORY_TO_DATASET[category];
-    if (!datasetKey || !this.data[datasetKey]) return null;
+  // Criteri utilizzabili e soluzioni di ogni coppia di criteri, calcolati una volta sola per
+  // dataset: servono a scegliere tra molte griglie senza riscorrere migliaia di nomi ogni volta.
+  indexFor(datasetKey) {
+    if (this.index[datasetKey]) return this.index[datasetKey];
     const subjects = this.data[datasetKey].subjects || {};
 
     // Raccoglie tutti gli attributi che compaiono almeno 2 volte (altrimenti è troppo difficile),
     // limitandosi ai tipi il cui dato è completo (vedi CRITERIA_TYPES: usare un tipo incompleto
     // farebbe rifiutare risposte corrette).
     const allowedTypes = CRITERIA_TYPES[datasetKey] || Object.keys(this.data[datasetKey].criteria || {});
+    const isUsable = (a) => {
+      const [tipo, valore] = a.split(':');
+      if (!allowedTypes.includes(tipo)) return false;
+      // Nel calcio, solo i club di cui abbiamo la rosa completa possono fare da criterio.
+      return !(datasetKey === 'calcio' && tipo === 'club' && !CLUB_CON_ROSTER_COMPLETO.has(valore));
+    };
     const counts = {};
-    for (const attrs of Object.values(subjects)) {
-      for (const a of attrs) {
-        const [tipo, valore] = a.split(':');
-        if (!allowedTypes.includes(tipo)) continue;
-        // Nel calcio, solo i club di cui abbiamo la rosa completa possono fare da criterio.
-        if (datasetKey === 'calcio' && tipo === 'club' && !CLUB_CON_ROSTER_COMPLETO.has(valore)) continue;
-        counts[a] = (counts[a] || 0) + 1;
+    const pairs = new Map(); // "a|b" (in ordine alfabetico) -> nomi che soddisfano entrambi
+    const partners = new Map(); // criterio -> criteri con cui ha almeno una soluzione
+    for (const [name, attrs] of Object.entries(subjects)) {
+      const mine = [...new Set(attrs)].filter(isUsable).sort();
+      mine.forEach((a) => { counts[a] = (counts[a] || 0) + 1; });
+      for (let i = 0; i < mine.length; i++) {
+        for (let j = i + 1; j < mine.length; j++) {
+          const k = `${mine[i]}|${mine[j]}`;
+          if (!pairs.has(k)) pairs.set(k, []);
+          pairs.get(k).push(name);
+        }
       }
     }
-    const usable = Object.keys(counts).filter((a) => counts[a] >= 2);
-    if (usable.length < 4) return null;
+    for (const k of [...pairs.keys()]) {
+      const [a, b] = k.split('|');
+      if (counts[a] < 2 || counts[b] < 2) { pairs.delete(k); continue; }
+      if (!partners.has(a)) partners.set(a, []);
+      if (!partners.has(b)) partners.set(b, []);
+      partners.get(a).push(b);
+      partners.get(b).push(a);
+    }
+    this.index[datasetKey] = { pairs, partners };
+    return this.index[datasetKey];
+  }
 
-    // Prova più volte una combinazione casuale valida.
-    for (let attempt = 0; attempt < 400; attempt++) {
-      const shuffled = [...usable].sort(() => Math.random() - 0.5);
-      const rows = shuffled.slice(0, 2);
-      const cols = shuffled.slice(2, 4);
+  // La chiave con cui una casella viene ricordata nella serata. "Juventus × Milan" e
+  // "Milan × Juventus" sono la stessa domanda.
+  cellKey(datasetKey, attrA, attrB) {
+    return keyFor('g', `${datasetKey}|${[attrA, attrB].sort().join('|')}`);
+  }
 
-      // Righe e colonne non devono essere dello stesso "tipo" incrociato in modo assurdo
-      // (es. due volte lo stesso attributo), e le 4 celle devono avere soluzioni.
-      const all = [...rows, ...cols];
-      if (new Set(all).size !== 4) continue;
+  // Genera una griglia 2x2: 2 criteri per le righe, 2 per le colonne, con la garanzia che
+  // OGNI casella abbia almeno una risposta valida. Restituisce null se non ci riesce.
+  //
+  // Con `memory` (la memoria della serata) evita le caselle già proposte: è la casella, non la
+  // griglia intera, la vera domanda. Se non ne esiste più una tutta nuova, tiene quella che ne
+  // ripete di meno, e a parità quella vista da più tempo.
+  generateGrid(category, memory = null) {
+    const datasetKey = CATEGORY_TO_DATASET[category];
+    if (!datasetKey || !this.data[datasetKey]) return null;
+    const { pairs, partners } = this.indexFor(datasetKey);
+    if (partners.size < 4) return null;
 
-      // Evita che riga e colonna siano lo stesso tipo con valori che si escludono a vicenda
-      // (es. "Nazionalità Italia" x "Nazionalità Francia" non ha soluzioni possibili).
-      let ok = true;
+    const key = (a, b) => this.cellKey(datasetKey, a, b);
+    const solutions = (a, b) => pairs.get(a < b ? `${a}|${b}` : `${b}|${a}`) || [];
+    const any = (list) => list[Math.floor(Math.random() * list.length)];
+
+    // Si parte da una casella mai uscita, se ce n'è ancora: le altre tre si costruiscono attorno.
+    const all = [...pairs.keys()].map((k) => k.split('|'));
+    const fresh = memory ? all.filter(([a, b]) => !memory.inSession(key(a, b))) : all;
+
+    let best = null;
+    const tries = memory ? 1500 : 400;
+    for (let attempt = 0; attempt < tries; attempt++) {
+      // Qualche casella nuova può non incastrarsi in nessuna griglia: se dopo molti tentativi non
+      // si è trovato niente di tutto nuovo, si riparte da una casella qualunque.
+      let [r1, c1] = any(fresh.length && attempt < tries * 0.6 ? fresh : all);
+      if (Math.random() < 0.5) [r1, c1] = [c1, r1];
+      const c2 = any(partners.get(r1));
+      const r2 = any(partners.get(c1));
+      const rows = [r1, r2];
+      const cols = [c1, c2];
+      if (new Set([...rows, ...cols]).size !== 4) continue;
+
       const cells = [];
-      for (const r of rows) {
-        for (const c of cols) {
-          const sols = this.solutionsFor(datasetKey, r, c);
-          if (sols.length === 0) { ok = false; break; }
-          cells.push({ row: r, col: c, solutions: sols });
-        }
-        if (!ok) break;
-      }
-      if (!ok) continue;
+      for (const r of rows) for (const c of cols) cells.push({ row: r, col: c, solutions: solutions(r, c) });
+      if (cells.some((cell) => cell.solutions.length === 0)) continue;
 
       // Scarta le griglie banali: se esiste un unico soggetto che risolve da solo tutte e 4 le
       // caselle, il gioco perde interesse (basta scriverlo quattro volte).
-      const commonToAll = cells[0].solutions.filter((name) => cells.every((cell) => cell.solutions.includes(name)));
-      if (commonToAll.length > 0) continue;
+      if (cells[0].solutions.some((name) => cells.every((cell) => cell.solutions.includes(name)))) continue;
+
+      const stamps = memory ? cells.map((cell) => key(cell.row, cell.col)).filter((k) => memory.inSession(k)).map((k) => memory.when(k)) : [];
+      const repeated = stamps.length;
+      const newest = Math.max(0, ...stamps);
+      if (best && (repeated > best.repeated || (repeated === best.repeated && newest >= best.newest))) continue;
 
       // Verifica che la griglia sia DAVVERO completabile: servono 4 nomi DISTINTI, uno per
       // casella (non si può riusare lo stesso nome). Senza questo controllo si generano griglie
       // impossibili, in cui una casella ha come unica soluzione un nome già necessario altrove.
       if (!this.hasPerfectMatching(cells)) continue;
 
-      return {
-        category,
-        datasetKey,
-        rows: rows.map((r) => ({ attr: r, label: this.labelFor(datasetKey, r) })),
-        cols: cols.map((c) => ({ attr: c, label: this.labelFor(datasetKey, c) })),
-        // Le soluzioni NON vengono mai inviate al client: restano solo lato server.
-        cells,
+      best = {
+        repeated,
+        newest,
+        grid: {
+          category,
+          datasetKey,
+          rows: rows.map((r) => ({ attr: r, label: this.labelFor(datasetKey, r) })),
+          cols: cols.map((c) => ({ attr: c, label: this.labelFor(datasetKey, c) })),
+          // Le soluzioni NON vengono mai inviate al client: restano solo lato server.
+          cells,
+        },
       };
+      if (repeated === 0) break;
     }
-    return null;
+    return best ? best.grid : null;
+  }
+
+  // Le chiavi delle caselle di una griglia, da ricordare quando viene proposta.
+  keysOf(grid) {
+    return grid.cells.map((cell) => this.cellKey(grid.datasetKey, cell.row, cell.col));
   }
 
   // Verifica (con backtracking, sono solo 4 caselle) che si possa assegnare a ciascuna casella

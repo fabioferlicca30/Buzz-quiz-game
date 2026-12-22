@@ -32,7 +32,7 @@ Ho dovuto decidere alcuni dettagli che non avevi specificato — sono facilmente
 - **Punti modalità Classica**: 2 punti per risposta corretta, 0 per sbagliata/nessuna risposta. Modificabile in `server/lib/GameRoom.js`, funzione `resolveQuestion`.
 - **Nessuna risposta data (Rush)**: vale 0 punti, non -1 (la penalità si applica solo a una risposta sbagliata data attivamente). Durante la fase a eliminazione, invece, non rispondere in tempo conta come "sbagliare" ai fini dell'eliminazione (coerente con lo spirito "chi non risponge giusto è fuori").
 - **Piazzamento oltre il vincitore**: chi viene eliminato più tardi nella fase a eliminazione piazza meglio di chi è uscito prima; a parità di round di eliminazione, si usa come spareggio il punteggio di Fase 1. Chi non si è nemmeno qualificato per la fase a eliminazione piazza sotto tutti i qualificati, ordinato per punteggio di Fase 1.
-- **Nessuna domanda ripetuta nella sessione**: torneo ed eliminazione attingono allo stesso registro di domande già uscite, che non viene azzerato tra una partita e l'altra. Una domanda vista nel torneo non può ricomparire all'eliminazione, né in una partita successiva della stessa stanza. Solo se il mazzo si esaurisce davvero (fase a eliminazione lunghissima su una categoria di nicchia) si ricicla, ripartendo comunque dalle domande non ancora viste in quella fase.
+- **Niente si ripete nella stessa serata**: domande, problemi del Brainfighting, caselle delle griglie e parole dell'Impostore hanno una memoria unica (`server/lib/SessionMemory.js`). Vale tra torneo ed eliminazione, tra una partita e l'altra e anche **creando una stanza nuova** o dopo un riavvio del server, perché la memoria la portano i telefoni: ognuno annota i codici di ciò che ha visto e li consegna entrando in stanza (valgono quelli di tutti, non solo di chi la crea). Una serata dura 12 ore. Se il livello richiesto finisce si passa al più vicino; solo quando è finito **tutto** il mazzo delle discipline scelte si ricomincia, da ciò che è uscito da più tempo. A parità, si preferisce ciò che non è mai uscito nemmeno le altre sere.
 - **Classifica di sessione per nickname**: il punteggio cumulativo di sessione è associato al nickname scelto dal giocatore (non al socket/dispositivo), così regge anche se qualcuno si riconnette con una scheda diversa. Di conseguenza, due giocatori con lo stesso identico nickname nella stessa sessione condividerebbero il punteggio cumulativo: è un'ipotesi ragionevole per un gioco tra amici, ma tienilo a mente se il tuo gruppo ama i nomi doppi.
 - **Battute "a sorpresa" sulla classifica**: circa una volta ogni tre domande della Fase 1, con più di 2 giocatori in gioco, il presentatore ha una probabilità di prendere in giro chi è ultimo in classifica invece del commento standard. È volutamente casuale, per non essere ripetitivo.
 - **Codice partita**: 5 caratteri alfanumerici (senza caratteri ambigui tipo 0/O o 1/I).
@@ -87,7 +87,7 @@ Alternative equivalenti: **Railway.app**, **Fly.io**, oppure un piccolo VPS. Evi
 
 ## Come arrivare a 2000+ domande
 
-Il gioco parte con **1728 domande** scritte a mano nel mazzo principale, divise in 18 categorie e **5 livelli di difficoltà** (facile, medio, difficile, super difficile, impossibile). 14 categorie sono incluse nella modalità "Tutte" (Storia, Geografia, Scienza e Natura, Sport, Cinema e TV, Serie TV, Musica, Cucina, Letteratura, Arte, Tecnologia, Fisica, Matematica, Cultura generale). Altre 4 sono **categorie di nicchia** — Automobili e Motori, Formula 1, Ingegneria del Veicolo, Calcio — pensate per gruppi di appassionati: **non compaiono mai nella modalità "Tutte"**, vanno selezionate esplicitamente (anche più di una insieme) dai tasti categoria quando si crea la partita. Il progetto può comunque continuare a crescere ulteriormente in due modi:
+Il gioco parte con **2631 domande** nel mazzo principale, divise in 18 categorie e **5 livelli di difficoltà** (facile, medio, difficile, super difficile, impossibile). 14 categorie sono incluse nella modalità "Tutte" (Storia, Geografia, Scienza e Natura, Sport, Cinema e TV, Serie TV, Musica, Cucina, Letteratura, Arte, Tecnologia, Fisica, Matematica, Cultura generale). Altre 4 sono **categorie di nicchia** — Automobili e Motori, Formula 1, Ingegneria del Veicolo, Calcio — pensate per gruppi di appassionati: **non compaiono mai nella modalità "Tutte"**, vanno selezionate esplicitamente (anche più di una insieme) dai tasti categoria quando si crea la partita. Il progetto può comunque continuare a crescere ulteriormente in due modi:
 
 1. **Dall'interno del gioco**: c'è una schermata "Aggiungi una domanda" per inserirne di nuove una alla volta (utile per far contribuire tutto il gruppo di amici).
 2. **In blocco via CSV**: usa lo script di importazione.
@@ -146,14 +146,15 @@ quiz-party/
 │   ├── server.js            # Express + Socket.io, gestione lobby/matchmaking/sessione
 │   ├── lib/
 │   │   ├── GameRoom.js      # Stato di gioco: fase 1, eliminazione a oltranza, brainfighting, punteggio di sessione
+│   │   ├── SessionMemory.js # Memoria della serata: cosa è già uscito, e cosa pescare dopo
 │   │   ├── QuestionBank.js  # Caricamento/filtro/aggiunta domande del mazzo principale
 │   │   ├── BrainfightingBank.js  # Caricamento/filtro dei problemi della fase brainfighting
 │   │   ├── GridGame.js      # Generazione e validazione delle sfide a griglia 2x2
 │   │   ├── ImpostorGame.js  # Regole pure della modalità impostore (voto, morra, punteggio)
 │   │   ├── ImpostorPhase.js # Svolgimento della modalità impostore dentro la stanza
 │   │   └── Host.js          # Battute (e "umori") del presentatore virtuale
-│   ├── data/questions.json  # Le 1728 domande del mazzo principale (+ quelle aggiunte)
-│   ├── data/brainfighting.json  # I 497 problemi della fase brainfighting
+│   ├── data/questions.json  # Le 2631 domande del mazzo principale (+ quelle aggiunte)
+│   ├── data/brainfighting.json  # Gli 885 problemi della fase brainfighting
 │   ├── data/griddata.json   # Archivio soggetti/attributi per le sfide a griglia
 │   ├── data/impostorwords.json  # 400 coppie parola-indizio per la modalità impostore
 │   ├── data/rosters/        # Rose complete dei 24 club usati nella griglia del calcio
@@ -173,14 +174,15 @@ quiz-party/
 npm test
 ```
 
-Quattro suite, 163 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Cinque suite, 194 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
 - `test_impostor.js` — regole della modalità impostore: parole, voto, morra, punteggio, imprevedibilità del ruolo;
-- `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti.
+- `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti;
+- `test_ripetizioni.js` — niente torna nella stessa serata (domande, problemi, griglie, parole, stanze diverse) e il mazzo non contiene doppioni.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
@@ -196,7 +198,7 @@ Se dopo 10 round della fase a eliminazione normale restano ancora **2 o più sop
 - Se **3 tentativi falliscono** sullo stesso problema, si passa comunque a uno nuovo, senza assegnare punti a nessuno: evita che qualcuno vinca un punto "per esclusione" sull'unica opzione rimasta, senza vero merito.
 - **Vince l'intera partita** chi arriva per primo al traguardo, che si sceglie alla creazione della stanza (**1, 2, 3, 5 o 7 punti**; 3 di default). Se due giocatori ci arrivano appaiati — possibile, perché una griglia può premiare più giocatori insieme — si continua a oltranza finché uno non stacca l'altro: nessun campione sorteggiato.
 
-Il mazzo dedicato (`server/data/brainfighting.json`, 497 problemi) non si ripete mai nella stessa sessione, con lo stesso criterio del mazzo principale.
+Il mazzo dedicato (`server/data/brainfighting.json`, 885 problemi) non si ripete mai nella stessa serata, con lo stesso criterio del mazzo principale. Lo stesso vale per le caselle delle griglie: una coppia di criteri già proposta non torna finché ce n'è una nuova.
 
 ### Modalità "Solo Brainfighting"
 

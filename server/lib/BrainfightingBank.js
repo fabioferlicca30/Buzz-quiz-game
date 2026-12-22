@@ -34,25 +34,11 @@ class BrainfightingBank {
   // category: stringa singola, array di categorie, o assente/vuoto (= tutte quelle disponibili
   // per il brainfighting). Se le categorie richieste non hanno contenuto brainfighting,
   // si ricade automaticamente su tutte quelle disponibili.
-  pickQuestion({ difficulty, category, excludeIds = new Set() }) {
-    const available = this.getCategories();
-    let categoryList = null;
-    if (Array.isArray(category)) {
-      categoryList = category.filter((c) => available.includes(c));
-      if (categoryList.length === 0) categoryList = null;
-    } else if (category && available.includes(category)) {
-      categoryList = [category];
-    }
-
-    let pool = this.problems.filter((p) => !excludeIds.has(p.id) && (!categoryList || categoryList.includes(p.category)));
-
-    if (difficulty && difficulty !== 'misto') {
-      const byDiff = pool.filter((p) => p.difficulty === difficulty);
-      if (byDiff.length > 0) pool = byDiff;
-    }
-
-    if (pool.length === 0) return null;
-    return pool[Math.floor(Math.random() * pool.length)];
+  // La scelta (mai due volte lo stesso problema nella serata) la fa SessionMemory.
+  pickQuestion({ difficulty, category, memory }) {
+    const wanted = Array.isArray(category) ? category : [category];
+    const inCategory = this.problems.filter((p) => wanted.includes(p.category));
+    return memory.pick(inCategory.length ? inCategory : this.problems, { difficulty });
   }
 }
 

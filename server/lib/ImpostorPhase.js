@@ -167,9 +167,11 @@ const ImpostorPhase = {
 
   async runImpostorManche(io, manche, totalManches) {
     const players = this.impostorPlayers();
-    const { pair, recycled } = imp.words.pick(this.impostorUsedWords);
+    const { pair, recycled } = imp.words.pick(this.memory);
     if (!pair) return null;
-    this.impostorUsedWords.add(pair.word);
+    // La stanza la ricorda subito; ai telefoni lo si dice solo a parola svelata (vedi sotto).
+    const wordKey = imp.words.keyOf(pair);
+    this.memory.mark(wordKey);
 
     const impostorId = imp.pickImpostor(players, this.impostorTimesAsImpostor, this.lastImpostorId);
     this.lastImpostorId = impostorId;
@@ -193,6 +195,7 @@ const ImpostorPhase = {
       guess: null,
       phase: 'words',
       recycled,
+      wordKey,
     };
 
     // Ruolo e parola: uno per uno, mai alla stanza.
@@ -396,6 +399,7 @@ const ImpostorPhase = {
     };
     io.to(this.code).emit('impostor:mancheResult', resultPayload);
     this.rememberStep('impostor:mancheResult', resultPayload);
+    this.markSeen(io, [r.wordKey]); // prima di qui sarebbe stato un aiuto all'impostore
 
     const line = outcome === 'impostorGuessed' ? 'impostorGuessed'
       : outcome === 'impostorCaught' ? 'impostorCaught' : 'impostorEscaped';

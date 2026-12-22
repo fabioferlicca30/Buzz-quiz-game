@@ -609,6 +609,40 @@
     try { localStorage.removeItem(SESSION_KEY); } catch (err) { /* niente da fare */ }
   }
 
+  // ---- Memoria della serata -----------------------------------------------
+  // Il telefono ricorda i codici di tutto ciò che è stato chiesto mentre giocava (domande,
+  // problemi, caselle delle griglie, parole dell'Impostore) e li porta nella stanza successiva:
+  // è così che niente si ripete anche se si crea una stanza nuova o il server si riavvia.
+  const SEEN_KEY = 'quizparty:seen';
+  const SEEN_MAX = 6000; // ben oltre il mazzo intero
+  const SEEN_MAX_AGE_MS = 60 * 24 * 60 * 60 * 1000; // dopo due mesi si può dimenticare
+
+  function loadSeen() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}');
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    } catch (err) { return {}; }
+  }
+
+  function rememberSeen(keys) {
+    if (!Array.isArray(keys) || !keys.length) return;
+    // Si rilegge ogni volta: con due schede aperte ognuna aggiunge le sue senza cancellare.
+    const seen = loadSeen();
+    const now = Date.now();
+    keys.forEach((k) => { seen[k] = now; });
+    let entries = Object.entries(seen).filter(([, ts]) => now - ts < SEEN_MAX_AGE_MS);
+    if (entries.length > SEEN_MAX) entries = entries.sort((a, b) => b[1] - a[1]).slice(0, SEEN_MAX);
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(Object.fromEntries(entries))); } catch (err) { /* modalità privata: resta la memoria della stanza */ }
+  }
+
+  // Si mandano i minuti trascorsi e non l'ora: gli orologi dei telefoni non vanno d'accordo.
+  function seenForServer() {
+    const now = Date.now();
+    return Object.fromEntries(Object.entries(loadSeen()).map(([k, ts]) => [k, Math.max(0, Math.round((now - ts) / 60000))]));
+  }
+
+  socket.on('session:seen', ({ keys }) => rememberSeen(keys));
+
   function enterRoom() {
     document.getElementById('exit-menu-wrap').classList.remove('hidden');
     saveSession();
@@ -617,7 +651,7 @@
   document.getElementById('btn-create-confirm').addEventListener('click', () => {
     socket.emit(
       'lobby:create',
-      { nickname: myNickname, visibility: createSettings.visibility, mode: createSettings.mode, difficulty: createSettings.difficulty, categories: createSettings.categories, hostMode: createSettings.hostMode, winningScore: createSettings.winningScore, impostorManches: createSettings.impostorManches },
+      { nickname: myNickname, visibility: createSettings.visibility, mode: createSettings.mode, difficulty: createSettings.difficulty, categories: createSettings.categories, hostMode: createSettings.hostMode, winningScore: createSettings.winningScore, impostorManches: createSettings.impostorManches, seen: seenForServer() },
       (res) => {
         if (res.error) return setError('create-error', res.error);
         currentRoomCode = res.code;
@@ -633,7 +667,7 @@
   document.getElementById('btn-join-confirm').addEventListener('click', () => {
     const code = document.getElementById('input-code').value.trim().toUpperCase();
     if (!code) return setError('join-error', 'Inserisci un codice valido');
-    socket.emit('lobby:join', { code, nickname: myNickname }, (res) => {
+    socket.emit('lobby:join', { code, nickname: myNickname, seen: seenForServer() }, (res) => {
       if (res.error) return setError('join-error', res.error);
       currentRoomCode = res.code;
       isHost = false;
@@ -664,7 +698,7 @@
       const btn = document.createElement('button');
       btn.textContent = 'Unisciti';
       btn.addEventListener('click', () => {
-        socket.emit('lobby:join', { code: l.code, nickname: myNickname }, (res) => {
+        socket.emit('lobby:join', { code: l.code, nickname: myNickname, seen: seenForServer() }, (res) => {
           if (res.error) return toast(res.error);
           currentRoomCode = res.code;
           isHost = false;
@@ -1581,7 +1615,7 @@
     // La riserva del browser può solo riprendere un posto rimasto libero, mai crearne uno:
     // così una seconda scheda non diventa un doppione del giocatore della prima.
     const onlyIfFree = saved.source === 'browser';
-    socket.emit('lobby:reconnect', { code: saved.code, nickname: saved.nickname, onlyIfFree }, (res) => {
+    socket.emit('lobby:reconnect', { code: saved.code, nickname: saved.nickname, onlyIfFree, seen: seenForServer() }, (res) => {
       if (res && res.ok) {
         myNickname = saved.nickname;
         currentRoomCode = saved.code;

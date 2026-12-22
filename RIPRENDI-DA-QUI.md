@@ -22,14 +22,14 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 
 | Cosa | Numeri |
 |---|---|
-| Domande | 1728 (18 categorie × 96) |
-| Problemi brainfighting | 497 (7 categorie) |
+| Domande | 2631 (18 categorie, da 134 a 157 l'una) |
+| Problemi brainfighting | 885 (7 categorie) |
 | Coppie parola-indizio (Impostore) | 400 (20 temi) |
 | Calciatori nella griglia | 2582, da **24 club** con roster completo |
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, quattro suite in `test/`, 163 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, cinque suite in `test/`, 194 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -90,6 +90,24 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
 
+## Memoria della serata e mazzo ampliato (22 dicembre 2026, versione 1.4.0)
+
+- **Prima** la memoria viveva nella stanza: creandone una nuova si ricominciava da capo, e le
+  griglie non ne avevano nessuna. **Ora** c'è `SessionMemory`, una sola per tutto. Ogni volta che
+  esce qualcosa il server manda `session:seen` con i codici; `public/app.js` li tiene in
+  `localStorage` (`quizparty:seen`) e li rimanda in `lobby:create/join/reconnect` come minuti
+  trascorsi, non come orario (gli orologi dei telefoni non vanno d'accordo).
+- Il codice della parola dell'Impostore parte **solo dopo** che la parola è stata svelata.
+- Per le griglie si ricorda la singola casella (coppia di criteri), non la griglia intera. Prima
+  ripetizione inevitabile, misurata: Cinema/Serie TV intorno alla 17ª griglia, Geografia alla
+  23ª, Calcio oltre la 50ª, Formula 1 oltre la 150ª.
+- Mazzo: 1028 domande nuove, 125 tolte (quasi tutte seconde copie della stessa domanda scritta in
+  altro modo, che nessuna memoria può riconoscere). `addQuestion` ora rifiuta i doppioni esatti.
+- Brainfighting: 348 problemi nuovi generati da formule (testo e risposta escono dallo stesso
+  conto) e 40 pietanze scritte a mano.
+- Le domande sono scritte da Claude: quelle nuove sono state rilette e controllate a campione,
+  non una per una su una fonte.
+
 ## Riconnessione: tolleranza e sessione per scheda (dicembre 2026)
 
 Bug reale trovato giocando sul sito: ricaricando durante la pausa del "Pronto" il gioco
@@ -137,7 +155,7 @@ si aggiorna da solo a ogni push su `main`). Il vecchio servizio "Buzz-quiz" è d
 - **Saudi Pro League**: Al-Hilal, Al-Nassr, Al-Ittihad
   *(aspettativa realistica: pochi incroci nuovi, perché i loro nomi noti hanno spesso un solo
   club europeo alle spalle)*
-- Verificare le 1728 domande: sono state scritte da Claude e alcuni errori sono già emersi
+- Verificare le 2631 domande: sono state scritte da Claude e alcuni errori sono già emersi
   giocando. Utile un pulsante "segnala domanda sbagliata" in partita.
 - Categoria musica e arte: rimandate, servono contenuti che Claude non può generare in modo
   affidabile (testi protetti da copyright, immagini).
@@ -192,7 +210,7 @@ server/lib/ImpostorGame.js      regole pure della modalità Impostore
 server/lib/ImpostorPhase.js     svolgimento della modalità Impostore (innestato su GameRoom)
 server/data/impostorwords.json  400 coppie parola-indizio
 test/                           le quattro suite di `npm test`
-server/data/questions.json      1728 domande
+server/data/questions.json      2631 domande
 server/data/griddata.json       soggetti e attributi delle griglie
 server/data/f1stints.js         piloti F1 con scuderie e anni (da qui si calcolano i compagni)
 server/data/rosters/*.txt       i 24 roster grezzi

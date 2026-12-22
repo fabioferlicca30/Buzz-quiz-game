@@ -7,6 +7,10 @@ const DATA_PATH = path.join(__dirname, '..', 'data', 'questions.json');
 // vanno selezionate esplicitamente dal menu categoria.
 const NICHE_CATEGORIES = new Set(['Automobili e Motori', 'Formula 1', 'Ingegneria del Veicolo', 'Calcio']);
 
+function normalizeText(s) {
+  return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
 class QuestionBank {
   constructor() {
     this.questions = [];
@@ -53,6 +57,12 @@ class QuestionBank {
     if (typeof correctIndex !== 'number' || correctIndex < 0 || correctIndex > 3) {
       throw new Error('Indice risposta corretta non valido');
     }
+    // Una domanda già presente nel mazzo, anche scritta con altre maiuscole o punteggiatura,
+    // sarebbe una ripetizione che nessuna memoria può riconoscere: si rifiuta qui.
+    const wanted = normalizeText(text);
+    if (this.questions.some((q) => normalizeText(q.text) === wanted)) {
+      throw new Error('Questa domanda c\'è già nel mazzo');
+    }
     const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const question = { id, category, difficulty, text: text.trim(), answers: answers.map((a) => a.trim()), correctIndex };
     this.questions.push(question);
@@ -60,45 +70,25 @@ class QuestionBank {
     return question;
   }
 
-  // Estrae `count` domande casuali che rispettano i filtri, senza ripetere gli id già usati.
-  // `category` può essere: 'tutte'/assente (default: tutte le categorie non di nicchia),
-  // una stringa singola (quella categoria esatta), oppure un array di categorie (unione:
-  // qualunque domanda che appartenga a una di quelle categorie, incluse quelle di nicchia).
-  pickQuestions({ count, difficulty, category, excludeIds = new Set() }) {
-    let categoryList = null; // null = "tutte" (default, esclude le categorie di nicchia)
+  // Le domande che appartengono alle discipline scelte.
+  // `category` può essere: 'tutte'/assente (tutte le categorie non di nicchia), una stringa
+  // singola, oppure un array di categorie (unione, incluse quelle di nicchia se indicate).
+  poolFor(category) {
+    let list = null; // null = "tutte" (esclude le categorie di nicchia)
     if (Array.isArray(category)) {
-      categoryList = category.filter(Boolean);
-      if (categoryList.length === 0) categoryList = null;
+      list = category.filter(Boolean);
+      if (list.length === 0) list = null;
     } else if (category && category !== 'tutte') {
-      categoryList = [category];
+      list = [category];
     }
-
-    // basePool rispetta SEMPRE le categorie esplicite (se presenti) e l'esclusione delle
-    // categorie di nicchia quando nessuna categoria esplicita è stata scelta. Ogni ulteriore
-    // allargamento del pool (sotto) riguarda solo la difficoltà: non fa mai "uscire" né dalle
-    // categorie scelte né dal divieto di nicchia in "tutte".
-    const basePool = this.questions.filter((q) => {
-      if (excludeIds.has(q.id)) return false;
-      if (categoryList) return categoryList.includes(q.category);
-      return !NICHE_CATEGORIES.has(q.category);
-    });
-
-    let pool = basePool;
-    if (difficulty && difficulty !== 'misto') pool = pool.filter((q) => q.difficulty === difficulty);
-
-    // Se il pool filtrato per difficoltà non basta, allarghiamo ignorando la difficoltà,
-    // ma restando dentro a basePool (categorie/niche corrette).
-    if (pool.length < count) {
-      pool = basePool;
-    }
-
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, count);
+    return this.questions.filter((q) => (list ? list.includes(q.category) : !NICHE_CATEGORIES.has(q.category)));
   }
 
-  pickOneByDifficulty(difficulty, excludeIds = new Set()) {
-    const list = this.pickQuestions({ count: 1, difficulty, excludeIds });
-    return list[0] || null;
+  // Pesca una domanda mai uscita nella serata. Le regole di scelta (livello più vicino se quello
+  // richiesto è finito, ripartenza dalle più vecchie solo a mazzo esaurito) stanno in
+  // SessionMemory. Non si esce mai dalle discipline scelte.
+  pickQuestion({ difficulty, category, memory }) {
+    return memory.pick(this.poolFor(category), { difficulty });
   }
 }
 

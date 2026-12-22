@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { keyFor } = require('./SessionMemory');
 
 const ROUNDS_PER_MATCH = 3; // giri di parole prima del voto
 const MIN_PLAYERS = 5; // sotto questa soglia il voto è un lancio di dado
@@ -25,15 +26,19 @@ class ImpostorWords {
     return [...new Set(this.pairs.map((p) => p.theme))];
   }
 
-  // Pesca una coppia parola/indizio mai uscita nella sessione. Con 400 coppie il caso non si
-  // presenta quasi mai, ma se davvero finiscono si ricomincia da capo: meglio una ripetizione
-  // dopo centinaia di manche che una partita che si pianta.
-  pick(usedWords = new Set(), themes = []) {
+  // La chiave con cui una parola viene ricordata nella serata.
+  keyOf(pair) {
+    return keyFor('w', normalize(pair.word));
+  }
+
+  // Pesca una coppia parola/indizio mai uscita nella serata. Con 400 coppie il caso non si
+  // presenta quasi mai, ma se davvero finiscono si ricomincia dalle più vecchie: meglio una
+  // ripetizione dopo centinaia di manche che una partita che si pianta.
+  pick(memory, themes = []) {
     const pool = themes.length ? this.pairs.filter((p) => themes.includes(p.theme)) : this.pairs;
-    const source = pool.length ? pool : this.pairs;
-    const fresh = source.filter((p) => !usedWords.has(p.word));
-    const from = fresh.length ? fresh : source;
-    return { pair: from[Math.floor(Math.random() * from.length)] || null, recycled: fresh.length === 0 };
+    const key = (p) => this.keyOf(p);
+    const pair = memory.pick(pool.length ? pool : this.pairs, { key });
+    return { pair, recycled: Boolean(pair) && memory.inSession(key(pair)) };
   }
 }
 

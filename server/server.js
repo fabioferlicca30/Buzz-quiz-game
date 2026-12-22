@@ -74,11 +74,12 @@ function broadcastLobbyState(room) {
 }
 
 io.on('connection', (socket) => {
-  socket.on('lobby:create', ({ nickname, visibility, mode, difficulty, categories, hostMode, winningScore, impostorManches }, cb) => {
+  socket.on('lobby:create', ({ nickname, visibility, mode, difficulty, categories, hostMode, winningScore, impostorManches, seen }, cb) => {
     if (!nickname || !nickname.trim()) return cb && cb({ error: 'Nickname mancante' });
     const code = generateCode();
     const room = new GameRoom(code, socket.id, { visibility, mode, difficulty, categories, hostMode, winningScore, impostorManches });
     room.addPlayer(socket.id, nickname.trim());
+    room.learnFrom(seen); // ciò che questo telefono ha già visto, anche in altre stanze
     rooms.set(code, room);
     socketRoomCode.set(socket.id, code);
     socket.join(code);
@@ -86,23 +87,25 @@ io.on('connection', (socket) => {
     broadcastLobbyState(room);
   });
 
-  socket.on('lobby:join', ({ code, nickname }, cb) => {
+  socket.on('lobby:join', ({ code, nickname, seen }, cb) => {
     const room = rooms.get((code || '').toUpperCase());
     if (!room) return cb && cb({ error: 'Codice partita non trovato' });
     if (room.state !== 'lobby') return cb && cb({ error: 'La partita è già iniziata' });
     if (!nickname || !nickname.trim()) return cb && cb({ error: 'Nickname mancante' });
     room.addPlayer(socket.id, nickname.trim());
+    room.learnFrom(seen);
     socketRoomCode.set(socket.id, room.code);
     socket.join(room.code);
     cb && cb({ ok: true, code: room.code, summary: room.publicSummary() });
     broadcastLobbyState(room);
   });
 
-  socket.on('lobby:joinPublic', ({ nickname }, cb) => {
+  socket.on('lobby:joinPublic', ({ nickname, seen }, cb) => {
     const open = [...rooms.values()].find((r) => r.visibility === 'public' && r.state === 'lobby');
     if (!open) return cb && cb({ error: 'Nessuna partita pubblica disponibile al momento, creane una tu!' });
     if (!nickname || !nickname.trim()) return cb && cb({ error: 'Nickname mancante' });
     open.addPlayer(socket.id, nickname.trim());
+    open.learnFrom(seen);
     socketRoomCode.set(socket.id, open.code);
     socket.join(open.code);
     cb && cb({ ok: true, code: open.code, summary: open.publicSummary() });
@@ -116,7 +119,7 @@ io.on('connection', (socket) => {
   // Rientro dopo una caduta di connessione o dopo aver chiuso il browser: il giocatore riprende
   // la sua scheda (punteggio, eliminazione, qualificazione) invece di ripartire da capo, e il
   // server gli ridisegna davanti esattamente il momento in cui è la partita.
-  socket.on('lobby:reconnect', ({ code, nickname, onlyIfFree }, cb) => {
+  socket.on('lobby:reconnect', ({ code, nickname, onlyIfFree, seen }, cb) => {
     const room = rooms.get((code || '').toUpperCase());
     if (!room) return cb && cb({ error: 'Partita non più attiva', reason: 'roomGone' });
 
@@ -140,6 +143,7 @@ io.on('connection', (socket) => {
       return cb && cb({ error: 'Nessun posto da recuperare con questo nome', reason: taken ? 'seatTaken' : 'noSeat' });
     }
 
+    room.learnFrom(seen);
     socketRoomCode.set(socket.id, room.code);
     socket.join(room.code);
     cb && cb({

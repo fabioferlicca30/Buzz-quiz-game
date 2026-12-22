@@ -1,6 +1,7 @@
 // Regole della modalità impostore: parole consegnate, rotazione dei turni, voto con spareggio
 // e assegnazione del punto. Tutte funzioni pure: nessun socket, nessuna partita da avviare.
 const imp = require('../server/lib/ImpostorGame');
+const { SessionMemory } = require('../server/lib/SessionMemory');
 
 let failed = 0;
 const check = (cond, msg) => {
@@ -16,18 +17,21 @@ const check = (cond, msg) => {
   check(all.every((p) => p.word && p.clue), 'ogni coppia ha parola e indizio');
   check(all.every((p) => !imp.sameWord(p.word, p.clue)), 'nessun indizio coincide con la sua parola');
 
-  const used = new Set(all.map((p) => p.word));
-  const esaurito = imp.words.pick(used);
+  const finita = new SessionMemory();
+  all.forEach((p) => finita.mark(imp.words.keyOf(p)));
+  const esaurito = imp.words.pick(finita);
   check(Boolean(esaurito.pair) && esaurito.recycled === true, 'a mazzo esaurito si ricomincia, e lo si sa');
 
   // Il divieto di ripetizione in sessione deve reggere fino all'ultima coppia.
+  const memoria = new SessionMemory();
   const viste = new Set();
   let ripetizioni = 0;
   for (let i = 0; i < all.length; i++) {
-    const { pair, recycled } = imp.words.pick(viste);
+    const { pair, recycled } = imp.words.pick(memoria);
     if (recycled) break;
     if (viste.has(pair.word)) ripetizioni++;
     viste.add(pair.word);
+    memoria.mark(imp.words.keyOf(pair));
   }
   check(ripetizioni === 0, `${viste.size} manche di fila senza mai ripetere una parola`);
   check(viste.size === all.length, 'e si arriva a usarle tutte prima di ricominciare');

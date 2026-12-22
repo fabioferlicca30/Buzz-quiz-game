@@ -140,7 +140,7 @@ async function playManche(room, io, { strategy = 'accusaImpostore', guess = null
       uscite.push(round.word);
     }
     check(new Set(uscite).size === uscite.length, `${uscite.length} manche di seguito senza mai ripetere una parola`);
-    check(room.impostorUsedWords.size === uscite.length, 'la stanza tiene memoria di tutte quelle già uscite');
+    check(room.memory.seen.size === uscite.length, 'la stanza tiene memoria di tutte quelle già uscite');
 
     // E il ruolo gira, senza però diventare prevedibile: in 12 manche su 5 giocatori nessuno
     // deve essere rimasto a zero, e nessuno deve averlo fatto troppe volte.

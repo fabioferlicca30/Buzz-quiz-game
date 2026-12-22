@@ -2,6 +2,7 @@ const questionBank = require('./QuestionBank');
 const brainfightingBank = require('./BrainfightingBank');
 const gridGame = require('./GridGame');
 const { ImpostorPhase } = require('./ImpostorPhase');
+const { SessionMemory } = require('./SessionMemory');
 const host = require('./Host');
 
 const PHASE1_QUESTIONS = 10;
@@ -89,16 +90,16 @@ class GameRoom {
     // Modalità impostore: quante manche prima di chiudere. 0 = una a testa, così tutti fanno
     // l'impostore lo stesso numero di volte.
     this.impostorManches = clampManches(settings.impostorManches);
-    // Parole già uscite: non si ripetono per tutta la SESSIONE, non solo nella partita.
-    this.impostorUsedWords = new Set();
     this.impostorTimesAsImpostor = new Map();
     this.impostorRound = null;
     this._impostorWatcher = null;
     this.hostSocketId = hostSocketId;
     this.players = new Map(); // socketId -> player
     this.state = 'lobby'; // lobby | phase1 | elimination | finished
-    this.usedQuestionIds = new Set(); // tutte le domande già uscite nella sessione (torneo + eliminazione)
-    this.eliminationUsedIds = new Set(); // solo la fase a eliminazione in corso, per il riciclo del mazzo
+    // Tutto ciò che è già uscito nella serata: domande, problemi, caselle, parole. Comprende
+    // quello che i giocatori hanno visto in ALTRE stanze (vedi SessionMemory e learnFrom) e non
+    // viene mai azzerato tra una partita e l'altra.
+    this.memory = new SessionMemory();
     this.currentQuestion = null;
     this.acceptingAnswers = false;
     this.currentAnswers = new Map(); // socketId -> {answerIndex, elapsedMs}
@@ -121,8 +122,7 @@ class GameRoom {
     this.readyPlayers = new Set();
     this._readyWatcher = null;
 
-    // Fase "brainfighting": mazzo usato (non si ripete in sessione) e stato del pulsante buzz.
-    this.brainfightingUsedIds = new Set();
+    // Fase "brainfighting": stato del pulsante buzz.
     this.acceptingBuzz = false;
     this.buzzedPlayerId = null;
     this._buzzWatcher = null;
@@ -151,6 +151,19 @@ class GameRoom {
     // griglia, attesa del buzz).
     this.resumeContext = null;
     this.resumeStep = []; // lista: es. domanda + esito, per ricostruire la pausa per intero
+  }
+
+  // Un giocatore entra e porta con sé ciò che ha già visto nella serata, magari in un'altra
+  // stanza: da qui in poi non si ripete nemmeno quello.
+  learnFrom(seen) {
+    return this.memory.merge(seen);
+  }
+
+  // Segna qualcosa come uscito e lo dice ai telefoni, che lo ricorderanno nella prossima stanza.
+  // Si mandano solo codici: né testi né risposte.
+  markSeen(io, keys) {
+    keys.forEach((k) => this.memory.mark(k));
+    io.to(this.code).emit('session:seen', { keys });
   }
 
   addPlayer(socketId, nickname) {
@@ -666,25 +679,9 @@ class GameRoom {
   }
 
   async askQuestion(io, { index, total, difficulty, category, scoringMode, phase, activeIds = null }) {
-    let question = questionBank.pickQuestions({
-      count: 1,
-      difficulty,
-      category,
-      excludeIds: this.usedQuestionIds,
-    })[0];
-    if (!question) {
-      // Mazzo esaurito per questa sessione (categoria/difficoltà scelte troppo di nicchia
-      // per il numero di domande già fatte): ricicla e riprova, piuttosto che bloccare la partita.
-      this.usedQuestionIds = new Set();
-      question = questionBank.pickQuestions({
-        count: 1,
-        difficulty,
-        category,
-        excludeIds: this.usedQuestionIds,
-      })[0];
-    }
+    const question = questionBank.pickQuestion({ difficulty, category, memory: this.memory });
     if (!question) return null; // davvero nessuna domanda disponibile per questa categoria
-    this.usedQuestionIds.add(question.id);
+    this.markSeen(io, [question.id]);
     this.currentQuestion = question;
     this.currentAnswers = new Map();
     this.acceptingAnswers = true;
@@ -916,48 +913,10 @@ class GameRoom {
     await this.finish(io, finalOrder);
   }
 
-  // Pesca una domanda per la fase a eliminazione. Esclude TUTTE le domande già uscite nella
-  // sessione (usedQuestionIds), torneo compreso: una domanda vista nel torneo non deve
-  // ricomparire all'eliminazione della stessa partita. Il pool si "ricicla" se esaurito, così la
-  // fase può proseguire teoricamente all'infinito finché non resta un solo sopravvissuto.
-  pickEliminationQuestion(difficulty) {
-    const pick = () => questionBank.pickQuestions({
-      count: 1,
-      difficulty,
-      category: this.categories,
-      excludeIds: this.usedQuestionIds,
-    })[0];
-
-    let question = pick();
-    if (!question) {
-      // Mazzo di sessione esaurito: riparto dalle sole domande già fatte in QUESTA fase a
-      // eliminazione, così almeno il round in corso non si ripete su sé stesso.
-      this.usedQuestionIds = new Set(this.eliminationUsedIds);
-      question = pick();
-    }
-    if (!question) {
-      // Esaurito anche così (categoria molto di nicchia e fase lunghissima): azzero tutto.
-      this.usedQuestionIds = new Set();
-      this.eliminationUsedIds = new Set();
-      question = pick();
-    }
-    if (question) {
-      this.usedQuestionIds.add(question.id);
-      this.eliminationUsedIds.add(question.id);
-    }
-    return question;
-  }
-
   // Fase a eliminazione "ad oltranza": stessa domanda per tutti i sopravvissuti, chi sbaglia è
   // eliminato. Se sbagliano tutti, nessuno viene eliminato e si continua. Dura finché non resta
   // un solo giocatore che non ha mai sbagliato in questa fase.
   async runElimination(io, qualifierIdsOrdered) {
-    // La memoria "vera" delle domande già uscite è usedQuestionIds, che NON viene mai azzerato
-    // tra una partita e l'altra: le domande non si ripetono nella sessione, non solo nella
-    // singola partita. eliminationUsedIds tiene invece traccia della sola fase in corso e serve
-    // unicamente come rete di sicurezza per il riciclo del mazzo (vedi pickEliminationQuestion),
-    // quindi qui riparte da zero.
-    this.eliminationUsedIds = new Set();
     let active = qualifierIdsOrdered.slice();
     const eliminatedRounds = []; // array di array di id, un elemento per round in cui è avvenuta un'eliminazione
     let roundIndex = 0;
@@ -985,8 +944,9 @@ class GameRoom {
       }
 
       const difficulty = roundDifficulty(this.difficulty, roundIndex);
-      const question = this.pickEliminationQuestion(difficulty);
+      const question = questionBank.pickQuestion({ difficulty, category: this.categories, memory: this.memory });
       if (!question) break;
+      this.markSeen(io, [question.id]);
 
       this.currentQuestion = question;
       this.currentAnswers = new Map();
@@ -1141,28 +1101,6 @@ class GameRoom {
     }
 
     return finalOrder;
-  }
-
-  // Pesca un problema di brainfighting. Se le categorie scelte per la stanza non hanno
-  // contenuto brainfighting, si ricade sulle categorie disponibili (gestito da BrainfightingBank).
-  // Come per il resto del gioco, non si ripete mai nella stessa sessione finché il mazzo non
-  // si esaurisce davvero.
-  pickBrainfightingQuestion(difficulty) {
-    let question = brainfightingBank.pickQuestion({
-      difficulty,
-      category: this.categories,
-      excludeIds: this.brainfightingUsedIds,
-    });
-    if (!question) {
-      this.brainfightingUsedIds = new Set();
-      question = brainfightingBank.pickQuestion({
-        difficulty,
-        category: this.categories,
-        excludeIds: this.brainfightingUsedIds,
-      });
-    }
-    if (question) this.brainfightingUsedIds.add(question.id);
-    return question;
   }
 
   // Aspetta che uno dei giocatori idonei prema il pulsante "buzz", oppure che scada `timeoutMs`.
@@ -1551,15 +1489,18 @@ class GameRoom {
       let result = null;
       if (gridCats.length > 0 && (!hasBuzzProblems || Math.random() < GRID_CHANCE)) {
         const cat = gridCats[Math.floor(Math.random() * gridCats.length)];
-        const grid = gridGame.generateGrid(cat);
+        const grid = gridGame.generateGrid(cat, this.memory);
         if (grid) {
+          this.markSeen(io, gridGame.keysOf(grid));
           result = await this.runGridChallenge(io, grid, connectedParticipants, scores);
         }
       }
 
       if (!result) {
-        const question = this.pickBrainfightingQuestion(difficulty);
+        // Se le categorie scelte non hanno problemi loro, BrainfightingBank ricade sulle altre.
+        const question = brainfightingBank.pickQuestion({ difficulty, category: this.categories, memory: this.memory });
         if (!question) break;
+        this.markSeen(io, [question.id]);
         result = await this.runBrainfightProblem(io, question, connectedParticipants, scores);
       }
 
@@ -1634,8 +1575,7 @@ class GameRoom {
   }
 
   // Avvia una nuova partita nella stessa stanza, mantenendo la classifica di sessione accumulata.
-  // NOTA: usedQuestionIds/eliminationUsedIds NON vengono azzerati qui apposta: le domande non
-  // devono ripetersi mai nella stessa sessione, solo tra partite diverse della stessa stanza.
+  // NOTA: this.memory NON viene azzerata qui apposta: niente deve ripetersi nella stessa serata.
   startNextMatch(io) {
     if (this.state !== 'finished') return false;
     this.matchNumber += 1;
