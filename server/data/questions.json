@@ -586,12 +586,12 @@
     "id": "q0044",
     "category": "Geografia",
     "difficulty": "difficile",
-    "text": "Quale paese confina con il maggior numero di stati?",
+    "text": "Con quanti stati confina la Cina, che ha tra i maggiori numeri di vicini al mondo?",
     "answers": [
-      "Cina e Russia ex aequo",
-      "Cina",
-      "Russia",
-      "Brasile"
+      "14",
+      "9",
+      "11",
+      "17"
     ],
     "correctIndex": 0
   },
@@ -1313,12 +1313,12 @@
     "id": "q0098",
     "category": "Cinema e TV",
     "difficulty": "facile",
-    "text": "In quale film compare il personaggio di Harry Potter?",
+    "text": "In quale casa di Hogwarts viene smistato Harry Potter?",
     "answers": [
-      "Percy Jackson",
-      "Il Signore degli Anelli",
-      "Le Cronache di Narnia",
-      "Harry Potter e la pietra filosofale"
+      "Serpeverde",
+      "Corvonero",
+      "Tassorosso",
+      "Grifondoro"
     ],
     "correctIndex": 3
   },
@@ -1326,12 +1326,12 @@
     "id": "q0099",
     "category": "Cinema e TV",
     "difficulty": "facile",
-    "text": "Quale animale è il protagonista de \"Il Re Leone\"?",
+    "text": "Come si chiama il facocero amico di Timon ne \"Il Re Leone\"?",
     "answers": [
-      "Leone",
-      "Ghepardo",
-      "Leopardo",
-      "Tigre"
+      "Pumbaa",
+      "Rafiki",
+      "Zazu",
+      "Scar"
     ],
     "correctIndex": 0
   },
@@ -1605,12 +1605,12 @@
     "id": "q0120",
     "category": "Cinema e TV",
     "difficulty": "difficile",
-    "text": "In quale studio è nato il primo lungometraggio Disney \"Biancaneve e i sette nani\"?",
+    "text": "Quale fu il primo lungometraggio animato di Walt Disney, uscito nel 1937?",
     "answers": [
-      "Warner Bros",
-      "Walt Disney Animation Studios",
-      "DreamWorks",
-      "Pixar"
+      "Pinocchio",
+      "Biancaneve e i sette nani",
+      "Fantasia",
+      "Dumbo"
     ],
     "correctIndex": 1
   },
@@ -1692,12 +1692,12 @@
     "id": "q0126",
     "category": "Musica",
     "difficulty": "facile",
-    "text": "Quanti sono generalmente gli archi in un'orchestra sinfonica per sezione principale?",
+    "text": "Quale sezione è la più numerosa in un'orchestra sinfonica?",
     "answers": [
-      "Non è fisso, dipende dall'orchestra",
-      "Sempre 50",
-      "Sempre 20",
-      "Sempre 10"
+      "Archi",
+      "Ottoni",
+      "Percussioni",
+      "Legni"
     ],
     "correctIndex": 0
   },
@@ -1718,12 +1718,12 @@
     "id": "q0128",
     "category": "Musica",
     "difficulty": "facile",
-    "text": "Quale festival musicale italiano si tiene ogni anno a febbraio a Sanremo?",
+    "text": "In quale città si tiene ogni inverno il Festival della canzone italiana?",
     "answers": [
-      "Festivalbar",
-      "Festival di Sanremo",
-      "MTV Awards",
-      "Zecchino d'Oro"
+      "Rimini",
+      "Sanremo",
+      "Viareggio",
+      "Napoli"
     ],
     "correctIndex": 1
   },
@@ -1770,12 +1770,12 @@
     "id": "q0132",
     "category": "Musica",
     "difficulty": "medio",
-    "text": "In quale città è nato il genere musicale del blues?",
+    "text": "In quale stato americano nacque il blues del Delta?",
     "answers": [
-      "New York",
-      "New Orleans",
-      "Delta del Mississippi",
-      "Chicago"
+      "Louisiana",
+      "Texas",
+      "Mississippi",
+      "Tennessee"
     ],
     "correctIndex": 2
   },
@@ -1874,12 +1874,12 @@
     "id": "q0140",
     "category": "Musica",
     "difficulty": "difficile",
-    "text": "Chi ha diretto l'orchestra alla prima esecuzione della Nona Sinfonia di Beethoven?",
+    "text": "In quale città fu eseguita per la prima volta la Nona Sinfonia di Beethoven?",
     "answers": [
-      "Carl Czerny",
-      "Johann Strauss",
-      "Beethoven stesso (co-diretta)",
-      "Michael Umlauf da solo"
+      "Bonn",
+      "Lipsia",
+      "Vienna",
+      "Berlino"
     ],
     "correctIndex": 2
   },
@@ -1900,12 +1900,12 @@
     "id": "q0142",
     "category": "Musica",
     "difficulty": "difficile",
-    "text": "Quale disco dei Pink Floyd contiene il brano \"Wish You Were Here\"?",
+    "text": "A quale ex componente i Pink Floyd dedicarono \"Shine On You Crazy Diamond\"?",
     "answers": [
-      "The Wall",
-      "Wish You Were Here",
-      "Meddle",
-      "Animals"
+      "Roger Waters",
+      "Syd Barrett",
+      "Nick Mason",
+      "Richard Wright"
     ],
     "correctIndex": 1
   },
@@ -2051,7 +2051,7 @@
     "difficulty": "medio",
     "text": "Da quale regione italiana ha origine il Parmigiano Reggiano DOP?",
     "answers": [
-      "Emilia-Romagna e limitrofi",
+      "Emilia-Romagna",
       "Toscana",
       "Piemonte",
       "Sicilia"
@@ -2221,12 +2221,12 @@
     "id": "q0166",
     "category": "Cucina",
     "difficulty": "difficile",
-    "text": "Da quale regione francese ha origine il formaggio Roquefort?",
+    "text": "Con il latte di quale animale si produce il Roquefort?",
     "answers": [
-      "Provenza",
-      "Aveyron (Roquefort-sur-Soulzon)",
-      "Normandia",
-      "Bretagna"
+      "Mucca",
+      "Pecora",
+      "Capra",
+      "Bufala"
     ],
     "correctIndex": 1
   },
@@ -2386,7 +2386,7 @@
     "id": "q0178",
     "category": "Letteratura",
     "difficulty": "medio",
-    "text": "Quale opera di Italo Calvino narra le città immaginarie descritte a Kublai Khan?",
+    "text": "Quale opera di Calvino è costruita sui racconti di Marco Polo a Kublai Khan?",
     "answers": [
       "Il sentiero dei nidi di ragno",
       "Le cosmicomiche",
@@ -2490,12 +2490,12 @@
     "id": "q0186",
     "category": "Letteratura",
     "difficulty": "difficile",
-    "text": "In quale opera Italo Svevo racconta la storia di Zeno Cosini?",
+    "text": "In quale romanzo di Svevo il protagonista racconta al suo psicoanalista le \"ultime sigarette\"?",
     "answers": [
       "Una vita",
       "La coscienza di Zeno",
-      "Il vecchio e la fanciulla",
-      "Senilità"
+      "Senilità",
+      "Il vecchio e la fanciulla"
     ],
     "correctIndex": 1
   },
@@ -2678,12 +2678,12 @@
     "id": "q0200",
     "category": "Arte",
     "difficulty": "facile",
-    "text": "In quale città si trova la Cappella Sistina?",
+    "text": "Accanto a quale basilica si trova la Cappella Sistina?",
     "answers": [
-      "Roma (Città del Vaticano)",
-      "Firenze",
-      "Milano",
-      "Venezia"
+      "San Pietro",
+      "San Giovanni in Laterano",
+      "Santa Maria Maggiore",
+      "San Paolo fuori le Mura"
     ],
     "correctIndex": 0
   },
@@ -2782,12 +2782,12 @@
     "id": "q0208",
     "category": "Arte",
     "difficulty": "medio",
-    "text": "Quale corrente artistica usava puntini di colore puro (pointillisme)?",
+    "text": "Quale pittore divisionista italiano dipinse \"Le due madri\"?",
     "answers": [
-      "Cubismo",
-      "Puntinismo/Neoimpressionismo",
-      "Fauvismo",
-      "Dadaismo"
+      "Gaetano Previati",
+      "Giovanni Segantini",
+      "Angelo Morbelli",
+      "Giacomo Balla"
     ],
     "correctIndex": 1
   },
@@ -2957,7 +2957,7 @@
     "text": "Quale social network è associato al logo di un uccellino azzurro (nome storico)?",
     "answers": [
       "Instagram",
-      "Twitter (poi X)",
+      "Twitter",
       "LinkedIn",
       "Facebook"
     ],
@@ -3174,12 +3174,12 @@
     "id": "q0237",
     "category": "Tecnologia",
     "difficulty": "difficile",
-    "text": "Quale azienda ha sviluppato il primo microprocessore commerciale, l'Intel 4004?",
+    "text": "Quale azienda di Cambridge progetta l'architettura dei processori di quasi tutti gli smartphone?",
     "answers": [
-      "Texas Instruments",
-      "Motorola",
-      "IBM",
-      "Intel"
+      "AMD",
+      "Intel",
+      "Qualcomm",
+      "ARM"
     ],
     "correctIndex": 3
   },
@@ -3765,12 +3765,12 @@
     "id": "q0283",
     "category": "Matematica",
     "difficulty": "difficile",
-    "text": "Come si chiama il numero irrazionale legato alla sezione aurea?",
+    "text": "Quanto vale, circa, il rapporto aureo?",
     "answers": [
-      "Numero di Nepero",
-      "Pi greco",
-      "Unità immaginaria",
-      "Numero aureo (phi)"
+      "3,142",
+      "2,718",
+      "1,414",
+      "1,618"
     ],
     "correctIndex": 3
   },
@@ -3781,9 +3781,9 @@
     "text": "Cosa rappresenta l'unità immaginaria \"i\"?",
     "answers": [
       "La radice quadrata di -1",
-      "Lo zero",
-      "Il numero 1",
-      "L'infinito"
+      "La radice quadrata di 2",
+      "Il logaritmo di 1",
+      "L'inverso di zero"
     ],
     "correctIndex": 0
   },
@@ -3796,7 +3796,7 @@
       "Statistica",
       "Algebra",
       "Geometria",
-      "Analisi matematica"
+      "Analisi"
     ],
     "correctIndex": 3
   },
@@ -3998,12 +3998,12 @@
     "id": "q0300",
     "category": "Cultura generale",
     "difficulty": "medio",
-    "text": "Quale organizzazione assegna il Premio Nobel per la Pace?",
+    "text": "In quale città viene consegnato il premio Nobel per la Pace?",
     "answers": [
-      "La Croce Rossa",
-      "L'Unione Europea",
-      "L'ONU",
-      "Il Comitato Nobel norvegese"
+      "Stoccolma",
+      "Ginevra",
+      "Copenaghen",
+      "Oslo"
     ],
     "correctIndex": 3
   },
@@ -4089,12 +4089,12 @@
     "id": "q0307",
     "category": "Cultura generale",
     "difficulty": "difficile",
-    "text": "Come si chiama la linea immaginaria, vicina al meridiano 180°, che segna il cambio di data sulla Terra?",
+    "text": "Lungo quale meridiano, all'incirca, si passa da un giorno del calendario al successivo?",
     "answers": [
-      "Meridiano di Greenwich",
-      "Tropico del Cancro",
-      "Linea internazionale del cambiamento di data",
-      "Equatore"
+      "0°",
+      "90° Est",
+      "180°",
+      "120° Ovest"
     ],
     "correctIndex": 2
   },
@@ -4221,10 +4221,10 @@
     "difficulty": "facile",
     "text": "Come si chiama il liquido che lubrifica le parti in movimento del motore?",
     "answers": [
-      "Benzina verde",
+      "Benzina",
       "Acqua distillata",
-      "Liquido antigelo",
-      "Olio motore"
+      "Antigelo",
+      "Olio"
     ],
     "correctIndex": 3
   },
@@ -4560,7 +4560,7 @@
     "id": "q0344",
     "category": "Formula 1",
     "difficulty": "facile",
-    "text": "Cosa indica la bandiera rossa esposta durante una sessione di Formula 1?",
+    "text": "Cosa indica la bandiera rossa in Formula 1?",
     "answers": [
       "Un pit stop obbligatorio",
       "Un doppiaggio in corso",
@@ -4862,7 +4862,7 @@
     "id": "q0369",
     "category": "Ingegneria del Veicolo",
     "difficulty": "medio",
-    "text": "Come si chiama il ramo dell'ingegneria che studia il comportamento aerodinamico dei veicoli?",
+    "text": "Quale ramo dell'ingegneria studia come l'aria scorre intorno a un'auto?",
     "answers": [
       "Termodinamica",
       "Cinematica",
@@ -4901,11 +4901,11 @@
     "id": "q0372",
     "category": "Ingegneria del Veicolo",
     "difficulty": "medio",
-    "text": "Quale tipo di scocca, oggi la più diffusa nelle auto di serie, integra telaio e carrozzeria in un unico elemento?",
+    "text": "Come si chiama la struttura, oggi la più diffusa, in cui telaio e carrozzeria sono un pezzo unico?",
     "answers": [
       "Telaio a traliccio",
-      "Telaio a longheroni separato",
-      "Scocca portante (monoscocca)",
+      "Telaio a longheroni",
+      "Monoscocca",
       "Telaio tubolare"
     ],
     "correctIndex": 2
@@ -4929,10 +4929,10 @@
     "difficulty": "medio",
     "text": "Come si chiama il sistema elettronico che evita il pattinamento delle ruote in accelerazione?",
     "answers": [
-      "ESP",
-      "Servosterzo",
+      "Ripartitore di frenata",
+      "Servosterzo elettrico",
       "Controllo di trazione",
-      "ABS"
+      "Cruise control"
     ],
     "correctIndex": 2
   },
@@ -4940,12 +4940,12 @@
     "id": "q0375",
     "category": "Ingegneria del Veicolo",
     "difficulty": "medio",
-    "text": "Come si chiama il coefficiente che misura la resistenza aerodinamica di un veicolo?",
+    "text": "Quale coefficiente indica quanto facilmente un'auto fende l'aria?",
     "answers": [
-      "Coefficiente di attrito statico",
-      "Modulo di elasticità",
-      "Coefficiente di smorzamento",
-      "Coefficiente di resistenza (Cx)"
+      "Cv",
+      "Nm",
+      "Rc",
+      "Cx"
     ],
     "correctIndex": 3
   },
@@ -4966,12 +4966,12 @@
     "id": "q0377",
     "category": "Ingegneria del Veicolo",
     "difficulty": "difficile",
-    "text": "Come si chiama lo studio del comportamento di un veicolo in relazione alle forze che agiscono su di esso durante la marcia?",
+    "text": "Come si chiama lo studio di come un'auto si muove sotto l'azione delle forze?",
     "answers": [
       "Dinamica del veicolo",
+      "Statica dei materiali",
       "Fluidodinamica",
-      "Termodinamica applicata",
-      "Statica dei materiali"
+      "Termodinamica"
     ],
     "correctIndex": 0
   },
@@ -4979,12 +4979,12 @@
     "id": "q0378",
     "category": "Ingegneria del Veicolo",
     "difficulty": "difficile",
-    "text": "Cosa indica il termine \"baricentro\" in ingegneria del veicolo?",
+    "text": "Cosa si intende per \"baricentro\" di un'auto?",
     "answers": [
-      "Il punto di sterzata massima",
       "Il punto più alto della carrozzeria",
-      "Il punto in cui si considera concentrato il peso del veicolo",
-      "Il centro del motore"
+      "Il centro del vano motore",
+      "Il punto in cui si immagina concentrato il peso",
+      "Il punto di sterzata massima"
     ],
     "correctIndex": 2
   },
@@ -5044,12 +5044,12 @@
     "id": "q0383",
     "category": "Ingegneria del Veicolo",
     "difficulty": "difficile",
-    "text": "Quale schema sospensivo utilizza un braccio triangolare superiore e uno inferiore per un controllo preciso della ruota?",
+    "text": "Quale sospensione guida la ruota con un triangolo superiore e uno inferiore?",
     "answers": [
-      "Sospensione pneumatica",
-      "Sospensione a quadrilatero (doppi bracci)",
-      "Sospensione McPherson",
-      "Sospensione ad assale rigido"
+      "McPherson",
+      "Quadrilatero",
+      "Ponte torcente",
+      "Assale rigido"
     ],
     "correctIndex": 1
   },
@@ -5219,12 +5219,12 @@
     "id": "q0396",
     "category": "Calcio",
     "difficulty": "medio",
-    "text": "Quale ruolo occupa tipicamente il giocatore più arretrato tra i difensori, davanti al portiere?",
+    "text": "Chi gioca di solito davanti al portiere e marca il centravanti avversario?",
     "answers": [
-      "Centrocampista offensivo",
       "Trequartista",
+      "Ala",
       "Difensore centrale",
-      "Ala"
+      "Regista"
     ],
     "correctIndex": 2
   },
@@ -5365,12 +5365,12 @@
     "id": "q0407",
     "category": "Calcio",
     "difficulty": "difficile",
-    "text": "Come si chiama la manovra difensiva in cui più giocatori si dispongono in linea per neutralizzare il fuorigioco avversario?",
+    "text": "Come si chiama la mossa dei difensori che salgono tutti insieme per lasciare l'attaccante oltre la linea?",
     "answers": [
       "Trappola del fuorigioco",
-      "Zona mista",
       "Pressing alto",
-      "Catenaccio"
+      "Catenaccio",
+      "Zona mista"
     ],
     "correctIndex": 0
   },
@@ -5690,7 +5690,7 @@
     "id": "q0432",
     "category": "Scienza e Natura",
     "difficulty": "impossibile",
-    "text": "Come si chiama l'enzima che \"srotola\" la doppia elica del DNA durante la replicazione?",
+    "text": "Quale enzima separa i due filamenti del DNA durante la replicazione?",
     "answers": [
       "Topoisomerasi",
       "Polimerasi",
@@ -6158,7 +6158,7 @@
     "id": "q0472",
     "category": "Letteratura",
     "difficulty": "impossibile",
-    "text": "Come si chiama il protagonista narrante del romanzo \"Il giovane Holden\"?",
+    "text": "Come si chiama il ragazzo espulso da scuola che racconta in prima persona il romanzo più famoso di Salinger?",
     "answers": [
       "Jay Gatsby",
       "Holden Caulfield",
@@ -6210,11 +6210,11 @@
     "id": "q0476",
     "category": "Arte",
     "difficulty": "superdifficile",
-    "text": "Come si chiama la tecnica pittorica che utilizza pigmenti mescolati con tuorlo d'uovo?",
+    "text": "Quale tecnica pittorica mescola i pigmenti con il tuorlo?",
     "answers": [
       "Acquerello",
       "Olio",
-      "Tempera all'uovo",
+      "Tempera",
       "Affresco"
     ],
     "correctIndex": 2
@@ -6483,11 +6483,11 @@
     "id": "q0505",
     "category": "Cultura generale",
     "difficulty": "superdifficile",
-    "text": "Quale organizzazione internazionale con sede a L'Aia si occupa di crimini di guerra e crimini contro l'umanità?",
+    "text": "Quale tribunale dell'Aia processa i singoli accusati di genocidio e crimini di guerra?",
     "answers": [
-      "Consiglio d'Europa",
-      "Tribunale Europeo",
       "Corte Internazionale di Giustizia",
+      "Corte Europea dei Diritti dell'Uomo",
+      "Corte Permanente di Arbitrato",
       "Corte Penale Internazionale"
     ],
     "correctIndex": 3
@@ -6548,11 +6548,11 @@
     "id": "q0510",
     "category": "Cultura generale",
     "difficulty": "impossibile",
-    "text": "Come si chiama il principio giuridico secondo cui una persona è considerata innocente fino a prova contraria?",
+    "text": "Quale principio vieta di considerare colpevole qualcuno prima della condanna definitiva?",
     "answers": [
       "Habeas corpus",
       "Presunzione di innocenza",
-      "Nullum crimen sine lege",
+      "Ne bis in idem",
       "Onere della prova"
     ],
     "correctIndex": 1
@@ -6561,25 +6561,25 @@
     "id": "q0511",
     "category": "Cultura generale",
     "difficulty": "impossibile",
-    "text": "Quale organizzazione internazionale gestisce le regole del commercio mondiale tra gli stati membri?",
+    "text": "Quale organizzazione con sede a Ginevra ha preso il posto del GATT nel 1995?",
     "answers": [
       "Organizzazione Mondiale del Commercio",
-      "Banca Mondiale",
       "Fondo Monetario Internazionale",
-      "ONU"
+      "Organizzazione Internazionale del Lavoro",
+      "Banca Mondiale"
     ],
     "correctIndex": 0
   },
   {
     "id": "q0512",
     "category": "Cultura generale",
-    "difficulty": "impossibile",
-    "text": "Come si chiama l'accordo del 2015 sottoscritto da quasi tutti i paesi del mondo per contrastare i cambiamenti climatici?",
+    "difficulty": "superdifficile",
+    "text": "In quale città fu raggiunta nel dicembre 2015 l'intesa mondiale per limitare il riscaldamento globale?",
     "answers": [
-      "Trattato di Rio",
-      "Accordo di Parigi",
-      "Accordo di Copenaghen",
-      "Protocollo di Kyoto"
+      "Kyoto",
+      "Parigi",
+      "Copenaghen",
+      "Rio de Janeiro"
     ],
     "correctIndex": 1
   },
@@ -6602,7 +6602,7 @@
     "difficulty": "superdifficile",
     "text": "Quale sistema regola l'anticipo di accensione in un motore a benzina moderno?",
     "answers": [
-      "Centralina elettronica (ECU)",
+      "Centralina elettronica",
       "Carburatore",
       "Distributore meccanico",
       "Puntine platinate"
@@ -6704,12 +6704,12 @@
     "id": "q0522",
     "category": "Formula 1",
     "difficulty": "superdifficile",
-    "text": "Come si chiama il regolamento che stabilisce peso minimo, dimensioni e specifiche tecniche delle monoposto?",
+    "text": "Quanto potevano essere larghe al massimo le monoposto di Formula 1 dal 2017 al 2025?",
     "answers": [
-      "Parco chiuso",
-      "Regolamento sportivo",
-      "Regolamento tecnico FIA",
-      "Codice sportivo"
+      "1,8 metri",
+      "2,2 metri",
+      "2 metri",
+      "1,6 metri"
     ],
     "correctIndex": 2
   },
@@ -6964,12 +6964,12 @@
     "id": "q0543",
     "category": "Calcio",
     "difficulty": "impossibile",
-    "text": "Come si chiama il torneo calcistico femminile più prestigioso a livello di nazionali, organizzato dalla FIFA?",
+    "text": "Quale calciatrice ha segnato 17 gol nei Mondiali femminili?",
     "answers": [
-      "Coppa del Mondo femminile FIFA",
-      "Algarve Cup",
-      "Copa América Femenina",
-      "UEFA Women's Euro"
+      "Marta",
+      "Birgit Prinz",
+      "Abby Wambach",
+      "Christine Sinclair"
     ],
     "correctIndex": 0
   },
@@ -7132,13 +7132,13 @@
   {
     "id": "q0556",
     "category": "Storia",
-    "difficulty": "facile",
-    "text": "Quale muro divideva Berlino Est da Berlino Ovest durante la Guerra Fredda?",
+    "difficulty": "medio",
+    "text": "Quale città fu rifornita dal ponte aereo alleato del 1948-49?",
     "answers": [
-      "la Cortina di Ferro",
-      "il Vallo Atlantico",
-      "il Muro di Berlino",
-      "la Linea Maginot"
+      "Vienna",
+      "Praga",
+      "Berlino",
+      "Varsavia"
     ],
     "correctIndex": 2
   },
@@ -7250,12 +7250,12 @@
     "id": "q0566",
     "category": "Storia",
     "difficulty": "medio",
-    "text": "Come si chiamava il movimento di resistenza francese contro l'occupazione nazista?",
+    "text": "Con quale nome erano noti i partigiani francesi che combattevano i nazisti alla macchia?",
     "answers": [
-      "Vichy",
-      "Falange",
-      "Resistenza",
-      "Comitato di Liberazione"
+      "Ustascia",
+      "Falangisti",
+      "Maquis",
+      "Cetnici"
     ],
     "correctIndex": 2
   },
@@ -7341,12 +7341,12 @@
     "id": "q0573",
     "category": "Storia",
     "difficulty": "medio",
-    "text": "Come si chiamava il piano statunitense per la ricostruzione economica dell'Europa dopo la Seconda Guerra Mondiale?",
+    "text": "Quale segretario di Stato americano diede il nome agli aiuti per ricostruire l'Europa nel dopoguerra?",
     "answers": [
-      "New Deal",
-      "Patto Atlantico",
-      "Piano Marshall",
-      "Piano Truman"
+      "Dean Acheson",
+      "John Foster Dulles",
+      "George Marshall",
+      "Henry Kissinger"
     ],
     "correctIndex": 2
   },
@@ -7444,13 +7444,13 @@
   {
     "id": "q0581",
     "category": "Storia",
-    "difficulty": "difficile",
-    "text": "Come si chiamava la crisi diplomatica del 1962 tra USA e URSS legata a missili a Cuba?",
+    "difficulty": "medio",
+    "text": "Su quale isola l'URSS installò i missili che nel 1962 portarono il mondo sull'orlo della guerra?",
     "answers": [
-      "Crisi di Berlino",
-      "Baia dei Porci",
-      "Crisi dei missili di Cuba",
-      "Guerra Fredda"
+      "Giamaica",
+      "Haiti",
+      "Cuba",
+      "Porto Rico"
     ],
     "correctIndex": 2
   },
@@ -7783,12 +7783,12 @@
     "id": "q0607",
     "category": "Storia",
     "difficulty": "impossibile",
-    "text": "Come si chiama la guerra civile inglese tra realisti e parlamentaristi (1642-1651)?",
+    "text": "Come erano soprannominati i sostenitori del Parlamento nella guerra civile inglese?",
     "answers": [
-      "Guerra delle Due Rose",
-      "Rivoluzione Gloriosa",
-      "Guerra civile inglese",
-      "Ribellione giacobita"
+      "Cavalieri",
+      "Giacobiti",
+      "Teste rotonde",
+      "Lollardi"
     ],
     "correctIndex": 2
   },
@@ -8056,12 +8056,12 @@
     "id": "q0629",
     "category": "Geografia",
     "difficulty": "medio",
-    "text": "Qual è la capitale del Messico?",
+    "text": "Qual è la capitale della Colombia?",
     "answers": [
-      "Monterrey",
-      "Città del Messico",
-      "Cancún",
-      "Guadalajara"
+      "Medellín",
+      "Bogotá",
+      "Cali",
+      "Cartagena"
     ],
     "correctIndex": 1
   },
@@ -8549,13 +8549,13 @@
   {
     "id": "q0668",
     "category": "Geografia",
-    "difficulty": "impossibile",
-    "text": "In quale nazione si trova il deserto del Namib?",
+    "difficulty": "superdifficile",
+    "text": "Quale deserto si affaccia sull'Atlantico nell'Africa sud-occidentale?",
     "answers": [
-      "Botswana",
-      "Sudafrica",
-      "Angola",
-      "Namibia"
+      "Kalahari",
+      "Karoo",
+      "Danakil",
+      "Namib"
     ],
     "correctIndex": 3
   },
@@ -9278,12 +9278,12 @@
     "id": "q0727",
     "category": "Scienza e Natura",
     "difficulty": "superdifficile",
-    "text": "Come si chiama la teoria secondo cui tutte le specie discendono da un antenato comune?",
+    "text": "Con quale sigla si indica l'ultimo antenato di tutti gli esseri viventi attuali?",
     "answers": [
-      "Panspermia",
-      "Creazionismo",
-      "Ortogenesi",
-      "Discendenza comune"
+      "LUCY",
+      "EVA",
+      "ADAM",
+      "LUCA"
     ],
     "correctIndex": 3
   },
@@ -9343,12 +9343,12 @@
     "id": "q0733",
     "category": "Scienza e Natura",
     "difficulty": "impossibile",
-    "text": "Come si chiama la teoria che descrive il movimento delle placche litosferiche nel tempo geologico?",
+    "text": "Quale supercontinente si formò circa un miliardo di anni fa, molto prima della Pangea?",
     "answers": [
-      "Deriva stellare",
-      "Isostasia",
-      "Tettonica a placche",
-      "Orogenesi"
+      "Gondwana",
+      "Laurasia",
+      "Rodinia",
+      "Avalonia"
     ],
     "correctIndex": 2
   },
@@ -9434,12 +9434,12 @@
     "id": "q0740",
     "category": "Sport",
     "difficulty": "facile",
-    "text": "Quale sport si gioca sul ghiaccio con una mazza e un disco?",
+    "text": "Che cosa si colpisce con la mazza nell'hockey su ghiaccio?",
     "answers": [
-      "Hockey su ghiaccio",
-      "Bob",
-      "Pattinaggio",
-      "Curling"
+      "Un disco",
+      "Una pallina di feltro",
+      "Una pietra di granito",
+      "Un volano"
     ],
     "correctIndex": 0
   },
@@ -9537,13 +9537,13 @@
   {
     "id": "q0748",
     "category": "Sport",
-    "difficulty": "facile",
-    "text": "Quale sport si gioca con una racchetta su un tavolo con una rete bassa?",
+    "difficulty": "medio",
+    "text": "Quale paese ha vinto più ori olimpici nel ping pong?",
     "answers": [
-      "Padel",
-      "Squash",
-      "Badminton",
-      "Tennis da tavolo"
+      "Giappone",
+      "Svezia",
+      "Germania",
+      "Cina"
     ],
     "correctIndex": 3
   },
@@ -9577,12 +9577,12 @@
     "id": "q0751",
     "category": "Sport",
     "difficulty": "facile",
-    "text": "Quale disciplina dell'atletica prevede la corsa superando ostacoli?",
+    "text": "In quale gara di atletica si superano dieci barriere?",
     "answers": [
-      "Marcia",
-      "Corsa a ostacoli",
-      "Salto triplo",
-      "Salto in alto"
+      "100 metri piani",
+      "110 ostacoli",
+      "Staffetta 4x100",
+      "Marcia"
     ],
     "correctIndex": 1
   },
@@ -9993,11 +9993,11 @@
     "id": "q0789",
     "category": "Sport",
     "difficulty": "superdifficile",
-    "text": "In quale città si sono svolte le Olimpiadi estive del 1968, note per il record di salto in lungo di Bob Beamon?",
+    "text": "Quale sede olimpica, a oltre 2200 metri di quota, ospitò i Giochi del 1968?",
     "answers": [
       "Tokyo",
       "Monaco di Baviera",
-      "Montreal",
+      "Montréal",
       "Città del Messico"
     ],
     "correctIndex": 3
@@ -10188,12 +10188,12 @@
     "id": "q0805",
     "category": "Cinema e TV",
     "difficulty": "facile",
-    "text": "Come si chiama il protagonista del film \"Forrest Gump\"?",
+    "text": "A che cosa somiglia la vita, secondo la mamma di Forrest Gump?",
     "answers": [
-      "Bubba",
-      "Jenny Curran",
-      "Forrest Gump",
-      "Lieutenant Dan"
+      "Una corsa senza traguardo",
+      "Una partita a ping pong",
+      "Una scatola di cioccolatini",
+      "Una barca di gamberi"
     ],
     "correctIndex": 2
   },
@@ -10318,12 +10318,12 @@
     "id": "q0815",
     "category": "Cinema e TV",
     "difficulty": "facile",
-    "text": "Come si chiama il pesce pagliaccio protagonista di \"Alla ricerca di Nemo\"?",
+    "text": "Dove finisce Nemo dopo essere stato catturato da un sub?",
     "answers": [
-      "Marlin",
-      "Nemo",
-      "Dory",
-      "Bruce"
+      "In un ristorante di pesce",
+      "Nell'acquario di un dentista",
+      "In un parco acquatico",
+      "In un negozio di animali"
     ],
     "correctIndex": 1
   },
@@ -10460,13 +10460,13 @@
   {
     "id": "q0826",
     "category": "Cinema e TV",
-    "difficulty": "medio",
-    "text": "Come si chiama il protagonista della serie animata \"I Simpson\"?",
+    "difficulty": "facile",
+    "text": "Come si chiama la moglie di Homer Simpson?",
     "answers": [
-      "Ned Flanders",
-      "Krusty il Clown",
-      "Homer Simpson",
-      "Bart Simpson"
+      "Lisa",
+      "Maggie",
+      "Marge",
+      "Edna"
     ],
     "correctIndex": 2
   },
@@ -10838,9 +10838,9 @@
     "id": "q0857",
     "category": "Cinema e TV",
     "difficulty": "impossibile",
-    "text": "Chi ha diretto \"Andrej Rublëv\", capolavoro del cinema sovietico?",
+    "text": "Quale regista sovietico ha diretto \"Stalker\" e \"Lo specchio\"?",
     "answers": [
-      "Sergej Ejzenstejn",
+      "Sergej Ejzenštejn",
       "Andrej Tarkovskij",
       "Aleksandr Sokurov",
       "Nikita Michalkov"
@@ -11228,12 +11228,12 @@
     "id": "q0891",
     "category": "Musica",
     "difficulty": "medio",
-    "text": "Come si chiama il movimento musicale punk nato a Londra negli anni '70 con i Sex Pistols?",
+    "text": "Quale gruppo londinese incise \"Anarchy in the U.K.\"?",
     "answers": [
-      "Punk rock",
-      "Britpop",
-      "Glam rock",
-      "New wave"
+      "Sex Pistols",
+      "The Clash",
+      "The Damned",
+      "The Jam"
     ],
     "correctIndex": 0
   },
@@ -11540,11 +11540,11 @@
     "id": "q0917",
     "category": "Musica",
     "difficulty": "superdifficile",
-    "text": "Come si chiama la forma musicale in tre parti (esposizione, sviluppo, ripresa) tipica del classicismo?",
+    "text": "Come si chiama lo schema con esposizione, sviluppo e ripresa, tipico di Haydn e Mozart?",
     "answers": [
       "Rondò",
-      "Tema con variazioni",
       "Fuga",
+      "Tema con variazioni",
       "Forma sonata"
     ],
     "correctIndex": 3
@@ -11696,12 +11696,12 @@
     "id": "q0929",
     "category": "Cucina",
     "difficulty": "facile",
-    "text": "Da quale animale proviene il latte usato per la mozzarella di bufala?",
+    "text": "Di quale regione è tipica la mozzarella di bufala?",
     "answers": [
-      "Capra",
-      "Bufala",
-      "Mucca",
-      "Pecora"
+      "Lombardia",
+      "Campania",
+      "Piemonte",
+      "Veneto"
     ],
     "correctIndex": 1
   },
@@ -11735,12 +11735,12 @@
     "id": "q0932",
     "category": "Cucina",
     "difficulty": "facile",
-    "text": "Come si chiama la salsa a base di pomodoro tipica della cucina italiana?",
+    "text": "Quale salsa fredda si monta con tuorlo e olio?",
     "answers": [
-      "Pesto",
-      "Salsa di pomodoro",
       "Besciamella",
-      "Maionese"
+      "Maionese",
+      "Pesto",
+      "Ragù"
     ],
     "correctIndex": 1
   },
@@ -11748,12 +11748,12 @@
     "id": "q0933",
     "category": "Cucina",
     "difficulty": "facile",
-    "text": "Da quale pianta si ricava lo zucchero comunemente usato in Europa?",
+    "text": "Da quale ortaggio si ricava gran parte dello zucchero prodotto in Europa?",
     "answers": [
-      "Frumento",
-      "Canna da zucchero",
-      "Mais",
-      "Barbabietola da zucchero"
+      "Carota",
+      "Patata",
+      "Zucca",
+      "Barbabietola"
     ],
     "correctIndex": 3
   },
@@ -11917,12 +11917,12 @@
     "id": "q0946",
     "category": "Cucina",
     "difficulty": "medio",
-    "text": "Quale ingrediente conferisce il sapore piccante al wasabi giapponese?",
+    "text": "Con che cosa viene spesso imitato il wasabi nei ristoranti, perché costa meno?",
     "answers": [
-      "Senape",
-      "Zenzero",
-      "Rafano giapponese",
-      "Peperoncino"
+      "Avocado e peperoncino",
+      "Zenzero e lime",
+      "Rafano colorato di verde",
+      "Senape e spinaci"
     ],
     "correctIndex": 2
   },
@@ -12021,12 +12021,12 @@
     "id": "q0955",
     "category": "Cucina",
     "difficulty": "medio",
-    "text": "Come si chiama il condimento giapponese a base di soia fermentata?",
+    "text": "Quale condimento scuro giapponese nasce da fagioli fermentati con grano e sale?",
     "answers": [
-      "Salsa hoisin",
+      "Salsa teriyaki",
       "Salsa di soia",
       "Mirin",
-      "Salsa teriyaki"
+      "Dashi"
     ],
     "correctIndex": 1
   },
@@ -12034,12 +12034,12 @@
     "id": "q0957",
     "category": "Cucina",
     "difficulty": "medio",
-    "text": "Come si chiama la cottura in forno a calore secco senza liquidi aggiunti?",
+    "text": "Come si chiamano le uova cotte senza guscio in acqua quasi bollente?",
     "answers": [
-      "Frittura",
-      "Cottura a vapore",
-      "Cottura al forno",
-      "Bollitura"
+      "Strapazzate",
+      "Alla coque",
+      "In camicia",
+      "Al tegamino"
     ],
     "correctIndex": 2
   },
@@ -12099,12 +12099,12 @@
     "id": "q0962",
     "category": "Cucina",
     "difficulty": "difficile",
-    "text": "Come si chiama il fondo di cottura ottenuto da ossa e ritagli di carne, base per molte salse?",
+    "text": "Quale base delle salse classiche si ottiene da ossa e ritagli di carne ben rosolati?",
     "answers": [
       "Court-bouillon",
       "Fondo bruno",
       "Roux",
-      "Consommé"
+      "Fumetto"
     ],
     "correctIndex": 1
   },
@@ -12128,7 +12128,7 @@
     "text": "Quale tipo di farina, ad alto contenuto proteico, è ideale per impasti a lunga lievitazione come la pizza napoletana?",
     "answers": [
       "Farina 00 debole",
-      "Farina di forza (Manitoba)",
+      "Farina di forza",
       "Farina di riso",
       "Farina integrale"
     ],
@@ -12190,12 +12190,12 @@
     "id": "q0969",
     "category": "Cucina",
     "difficulty": "difficile",
-    "text": "Come si chiama il procedimento di conservazione della carne tramite salatura e stagionatura, usato per il prosciutto crudo?",
+    "text": "Da quale parte del maiale si ricava il culatello?",
     "answers": [
-      "Marinatura",
-      "Affumicatura",
-      "Stagionatura",
-      "Salamoia"
+      "Spalla",
+      "Collo",
+      "Coscia",
+      "Pancia"
     ],
     "correctIndex": 2
   },
@@ -12450,12 +12450,12 @@
     "id": "q0989",
     "category": "Cucina",
     "difficulty": "impossibile",
-    "text": "Come si chiama il processo di autolisi dei lieviti che conferisce aromi complessi allo champagne durante l'affinamento?",
+    "text": "Come si chiama il ruotare le bottiglie di champagne per portare i lieviti verso il tappo?",
     "answers": [
-      "Malolattica",
-      "Autolisi (sur lie)",
-      "Decantazione",
-      "Chaptalizzazione"
+      "Dégorgement",
+      "Remuage",
+      "Dosage",
+      "Tirage"
     ],
     "correctIndex": 1
   },
@@ -12476,12 +12476,12 @@
     "id": "q0991",
     "category": "Cucina",
     "difficulty": "impossibile",
-    "text": "Come si chiama la tecnica di sterilizzazione degli alimenti ad altissima pressione, senza uso di calore?",
+    "text": "Quale sigla indica la conservazione dei cibi a freddo, schiacciandoli a migliaia di atmosfere?",
     "answers": [
-      "Pastorizzazione",
-      "Liofilizzazione",
-      "Irradiazione",
-      "Alta Pressione Idrostatica (HPP)"
+      "UHT",
+      "HTST",
+      "MAP",
+      "HPP"
     ],
     "correctIndex": 3
   },
@@ -12502,12 +12502,12 @@
     "id": "q0994",
     "category": "Letteratura",
     "difficulty": "facile",
-    "text": "Come si chiama il protagonista del romanzo \"Pinocchio\" di Collodi?",
+    "text": "Che mestiere fa Geppetto?",
     "answers": [
-      "Geppetto",
-      "Pinocchio",
-      "Lucignolo",
-      "Il Grillo Parlante"
+      "Fabbro",
+      "Falegname",
+      "Calzolaio",
+      "Sarto"
     ],
     "correctIndex": 1
   },
@@ -12996,7 +12996,7 @@
     "id": "q1040",
     "category": "Letteratura",
     "difficulty": "difficile",
-    "text": "Come si chiama il romanzo di García Márquez ambientato durante un'epidemia di colera?",
+    "text": "In quale romanzo di García Márquez Florentino Ariza aspetta Fermina Daza per oltre cinquant'anni?",
     "answers": [
       "L'amore ai tempi del colera",
       "Cent'anni di solitudine",
@@ -13282,12 +13282,12 @@
     "id": "q1063",
     "category": "Arte",
     "difficulty": "facile",
-    "text": "Come si chiama il celebre museo di Amsterdam dedicato a Van Gogh?",
+    "text": "In quale città si trova il museo dedicato a Van Gogh?",
     "answers": [
-      "Stedelijk Museum",
-      "Museo Mauritshuis",
-      "Museo Van Gogh",
-      "Rijksmuseum"
+      "Bruxelles",
+      "Parigi",
+      "Amsterdam",
+      "L'Aia"
     ],
     "correctIndex": 2
   },
@@ -13581,12 +13581,12 @@
     "id": "q1090",
     "category": "Arte",
     "difficulty": "difficile",
-    "text": "Come si chiama la tecnica scultorea a cera persa, usata per la fusione del bronzo?",
+    "text": "Come si chiama la tecnica di fusione del bronzo in cui il modello si scioglie e lascia il posto al metallo?",
     "answers": [
+      "Sbalzo",
+      "Cera persa",
       "Cesello",
-      "Fusione a cera persa",
-      "Fusione a stampo",
-      "Sbalzo"
+      "Niello"
     ],
     "correctIndex": 1
   },
@@ -13698,12 +13698,12 @@
     "id": "q1099",
     "category": "Arte",
     "difficulty": "difficile",
-    "text": "Come si chiama il calco preparatorio in gesso usato prima della fusione in bronzo di una scultura?",
+    "text": "In quale materiale Canova preparava i modelli a grandezza naturale delle sue statue?",
     "answers": [
-      "Stampo in sabbia",
-      "Matrice in creta",
-      "Bozzetto in cera",
-      "Modello in gesso"
+      "Cera",
+      "Legno",
+      "Bronzo",
+      "Gesso"
     ],
     "correctIndex": 3
   },
@@ -13724,12 +13724,12 @@
     "id": "q1101",
     "category": "Arte",
     "difficulty": "difficile",
-    "text": "Come si chiama la pittura fiamminga e olandese del '600 nota per nature morte e scene di genere dettagliate?",
+    "text": "A quale genere si dedicarono gli olandesi Pieter Claesz e Willem Claesz. Heda?",
     "answers": [
-      "Pittura fiamminga primitiva",
-      "Scuola di Delft",
-      "Scuola di Anversa",
-      "Pittura del Secolo d'Oro olandese"
+      "Ritratto",
+      "Marina",
+      "Pittura di battaglia",
+      "Natura morta"
     ],
     "correctIndex": 3
   },
@@ -13789,12 +13789,12 @@
     "id": "q1107",
     "category": "Arte",
     "difficulty": "superdifficile",
-    "text": "Come si chiama il gruppo di artisti Preraffaelliti fondato in Inghilterra nel 1848?",
+    "text": "Quale gruppo fondarono Rossetti, Millais e Hunt a Londra nel 1848?",
     "answers": [
-      "Aesthetic Movement",
+      "Arts and Crafts",
       "Confraternita dei Preraffaelliti",
       "Gruppo di Bloomsbury",
-      "Arts and Crafts Movement"
+      "Camden Town Group"
     ],
     "correctIndex": 1
   },
@@ -13815,12 +13815,12 @@
     "id": "q1109",
     "category": "Arte",
     "difficulty": "superdifficile",
-    "text": "Come si chiama la tecnica scultorea del \"non finito\" usata da Michelangelo in alcune opere incompiute?",
+    "text": "Come si chiamano le statue incompiute di Michelangelo esposte all'Accademia di Firenze?",
     "answers": [
-      "Bozzetto",
-      "Abbozzo",
-      "Non finito",
-      "Sbozzatura"
+      "Profeti",
+      "Sibille",
+      "Prigioni",
+      "Titani"
     ],
     "correctIndex": 2
   },
@@ -13906,12 +13906,12 @@
     "id": "q1118",
     "category": "Arte",
     "difficulty": "impossibile",
-    "text": "Come si chiama la tecnica di doratura su tavola usata nella pittura bizantina e gotica, con foglia d'oro sul fondo?",
+    "text": "Come si chiama l'argilla rossa stesa sotto la foglia d'oro nelle tavole medievali?",
     "answers": [
-      "Fondo oro",
-      "Graffito dorato",
-      "Punzonatura",
-      "Chiaroscuro dorato"
+      "Bolo",
+      "Sinopia",
+      "Arriccio",
+      "Cinabro"
     ],
     "correctIndex": 0
   },
@@ -13970,13 +13970,13 @@
   {
     "id": "q1123",
     "category": "Tecnologia",
-    "difficulty": "facile",
-    "text": "Quale azienda ha creato il motore di ricerca Google?",
+    "difficulty": "medio",
+    "text": "Come si chiama l'azienda madre di Google dal 2015?",
     "answers": [
-      "Apple",
-      "Yahoo",
-      "Microsoft",
-      "Google"
+      "Meta",
+      "Amazon",
+      "Oracle",
+      "Alphabet"
     ],
     "correctIndex": 3
   },
@@ -14010,12 +14010,12 @@
     "id": "q1127",
     "category": "Tecnologia",
     "difficulty": "facile",
-    "text": "Quale azienda produce la console Nintendo Switch?",
+    "text": "Per quale azienda è nato il personaggio di Super Mario?",
     "answers": [
       "Nintendo",
-      "Microsoft",
       "Sega",
-      "Sony"
+      "Sony",
+      "Atari"
     ],
     "correctIndex": 0
   },
@@ -14039,7 +14039,7 @@
     "text": "Quale tasto della tastiera si usa per andare a capo in un testo?",
     "answers": [
       "Shift",
-      "Invio (Enter)",
+      "Invio",
       "Spazio",
       "Tab"
     ],
@@ -14269,13 +14269,13 @@
   {
     "id": "q1147",
     "category": "Tecnologia",
-    "difficulty": "medio",
-    "text": "Quale azienda ha creato il sistema operativo Linux?",
+    "difficulty": "difficile",
+    "text": "Con quale licenza è distribuito il kernel Linux?",
     "answers": [
-      "Microsoft",
-      "nessuna singola azienda (progetto open source)",
-      "Red Hat",
-      "IBM"
+      "MIT",
+      "GPL",
+      "BSD",
+      "Apache"
     ],
     "correctIndex": 1
   },
@@ -14439,12 +14439,12 @@
     "id": "q1163",
     "category": "Tecnologia",
     "difficulty": "difficile",
-    "text": "Quale azienda ha sviluppato il linguaggio di programmazione Python?",
+    "text": "Chi ha creato il linguaggio Python?",
     "answers": [
-      "Microsoft",
-      "nessuna azienda: creato da Guido van Rossum",
-      "Google",
-      "IBM"
+      "James Gosling",
+      "Guido van Rossum",
+      "Bjarne Stroustrup",
+      "Rasmus Lerdorf"
     ],
     "correctIndex": 1
   },
@@ -14465,12 +14465,12 @@
     "id": "q1165",
     "category": "Tecnologia",
     "difficulty": "difficile",
-    "text": "Cosa significa l'acronimo FTP, usato per il trasferimento di file?",
+    "text": "Cosa significa l'acronimo FTP?",
     "answers": [
-      "Fast Transfer Protocol",
+      "Fast Text Program",
       "File Transfer Protocol",
-      "Format Transfer Protocol",
-      "File Transmission Program"
+      "Formal Transmission Process",
+      "File Tracking Platform"
     ],
     "correctIndex": 1
   },
@@ -14478,12 +14478,12 @@
     "id": "q1166",
     "category": "Tecnologia",
     "difficulty": "difficile",
-    "text": "Quale azienda ha creato il social network Instagram, poi acquisito da Facebook?",
+    "text": "Chi fondò Instagram insieme a Mike Krieger?",
     "answers": [
-      "fondato da Kevin Systrom e Mike Krieger",
-      "Twitter",
-      "Snapchat Inc.",
-      "Google"
+      "Kevin Systrom",
+      "Evan Spiegel",
+      "Jack Dorsey",
+      "Jan Koum"
     ],
     "correctIndex": 0
   },
@@ -14907,11 +14907,11 @@
     "id": "q1203",
     "category": "Fisica",
     "difficulty": "medio",
-    "text": "Come si chiama il principio secondo cui l'energia non si crea né si distrugge, ma si trasforma?",
+    "text": "Quale principio rende impossibile una macchina che lavora all'infinito senza essere alimentata?",
     "answers": [
-      "Principio di relatività",
-      "Principio di causalità",
       "Principio di indeterminazione",
+      "Principio di relatività",
+      "Principio di equivalenza",
       "Principio di conservazione dell'energia"
     ],
     "correctIndex": 3
@@ -14920,11 +14920,11 @@
     "id": "q1205",
     "category": "Fisica",
     "difficulty": "medio",
-    "text": "Come si chiama la proprietà di un materiale di opporsi al passaggio della corrente elettrica?",
+    "text": "Come si chiama la proprietà di un materiale di opporsi al passaggio della corrente?",
     "answers": [
       "Capacità",
       "Induttanza",
-      "Resistenza elettrica",
+      "Resistenza",
       "Conduttanza"
     ],
     "correctIndex": 2
@@ -14959,12 +14959,12 @@
     "id": "q1209",
     "category": "Fisica",
     "difficulty": "medio",
-    "text": "Come si chiama la grandezza fisica che misura la quantità di moto di un corpo?",
+    "text": "Quale grandezza si ottiene moltiplicando la massa di un corpo per la sua velocità?",
     "answers": [
       "Energia cinetica",
-      "Impulso",
-      "Quantità di moto (momento lineare)",
-      "Forza"
+      "Forza",
+      "Quantità di moto",
+      "Potenza"
     ],
     "correctIndex": 2
   },
@@ -14972,12 +14972,12 @@
     "id": "q1211",
     "category": "Fisica",
     "difficulty": "medio",
-    "text": "Come si chiama il fenomeno per cui un'onda si riflette completamente all'interno di un mezzo, alla base della fibra ottica?",
+    "text": "Quale fenomeno tiene la luce intrappolata dentro una fibra ottica?",
     "answers": [
-      "Riflessione totale interna",
-      "Dispersione completa",
-      "Rifrazione totale",
-      "Diffrazione totale"
+      "Riflessione totale",
+      "Rifrazione",
+      "Diffrazione",
+      "Dispersione"
     ],
     "correctIndex": 0
   },
@@ -15050,12 +15050,12 @@
     "id": "q1217",
     "category": "Fisica",
     "difficulty": "difficile",
-    "text": "Come si chiama il principio secondo cui la velocità della luce nel vuoto è costante per tutti gli osservatori, alla base della relatività ristretta?",
+    "text": "Quale grandezza è uguale per tutti gli osservatori, secondo la relatività ristretta?",
     "answers": [
-      "Principio di equivalenza",
-      "Principio di relatività ristretta",
-      "Principio di indeterminazione",
-      "Principio di sovrapposizione"
+      "Il tempo trascorso",
+      "La velocità della luce",
+      "La lunghezza degli oggetti",
+      "La simultaneità"
     ],
     "correctIndex": 1
   },
@@ -15115,12 +15115,12 @@
     "id": "q1222",
     "category": "Fisica",
     "difficulty": "difficile",
-    "text": "Quale legge descrive la relazione tra pressione, volume e temperatura di un gas ideale?",
+    "text": "Quale equazione lega pressione, volume, temperatura e moli di un gas ideale?",
     "answers": [
-      "Legge di Gay-Lussac (singola)",
-      "Legge dei gas ideali",
-      "Legge di Boyle",
-      "Legge di Charles"
+      "PV = k",
+      "PV = nRT",
+      "F = ma",
+      "V = RI"
     ],
     "correctIndex": 1
   },
@@ -15180,12 +15180,12 @@
     "id": "q1227",
     "category": "Fisica",
     "difficulty": "difficile",
-    "text": "Come si chiama il fenomeno per cui un corpo emette radiazione elettromagnetica solo per effetto della sua temperatura?",
+    "text": "Come si chiama un oggetto ideale che assorbe tutta la radiazione che riceve?",
     "answers": [
-      "Effetto Compton",
-      "Effetto fotoelettrico",
-      "Radiazione di corpo nero",
-      "Radiazione di sincrotrone"
+      "Corpo grigio",
+      "Corpo rigido",
+      "Corpo nero",
+      "Gas perfetto"
     ],
     "correctIndex": 2
   },
@@ -15335,13 +15335,13 @@
   {
     "id": "q1241",
     "category": "Fisica",
-    "difficulty": "impossibile",
-    "text": "Come si chiama la particella teorizzata da Majorana, che sarebbe la propria antiparticella?",
+    "difficulty": "superdifficile",
+    "text": "Quale fisico siciliano, scomparso nel 1938, ipotizzò particelle uguali alla propria antiparticella?",
     "answers": [
-      "Fermione di Majorana",
-      "Neutrino sterile",
-      "Bosone di Higgs",
-      "Assione"
+      "Ettore Majorana",
+      "Enrico Fermi",
+      "Emilio Segrè",
+      "Edoardo Amaldi"
     ],
     "correctIndex": 0
   },
@@ -15349,11 +15349,11 @@
     "id": "q1242",
     "category": "Fisica",
     "difficulty": "impossibile",
-    "text": "Quale teoria tenta di unificare tutte le forze fondamentali descrivendo le particelle come vibrazioni di oggetti unidimensionali?",
+    "text": "Quale teoria descrive le particelle come minuscoli filamenti che vibrano?",
     "answers": [
-      "Supersimmetria",
+      "Teoria dei twistori",
       "Gravità quantistica a loop",
-      "Teoria della grande unificazione",
+      "Supersimmetria",
       "Teoria delle stringhe"
     ],
     "correctIndex": 3
@@ -15375,12 +15375,12 @@
     "id": "q1245",
     "category": "Fisica",
     "difficulty": "impossibile",
-    "text": "Come si chiama la particella ipotetica che spiegherebbe la materia oscura, con interazione debolissima?",
+    "text": "Quale sigla indica le ipotetiche particelle pesanti che formerebbero la materia oscura?",
     "answers": [
-      "Neutrino elettronico",
-      "Bosone di Higgs",
-      "Fotone",
-      "WIMP (particella massiva debolmente interagente)"
+      "QCD",
+      "CMB",
+      "AGN",
+      "WIMP"
     ],
     "correctIndex": 3
   },
@@ -15401,12 +15401,12 @@
     "id": "q1247",
     "category": "Fisica",
     "difficulty": "impossibile",
-    "text": "Come si chiama il fenomeno per cui la frequenza della luce diminuisce allontanandosi da un campo gravitazionale intenso?",
+    "text": "Che cosa succede alla luce che si allontana da un campo gravitazionale intenso?",
     "answers": [
-      "Effetto Doppler relativistico",
-      "Redshift gravitazionale",
-      "Precessione del perielio",
-      "Lente gravitazionale"
+      "Si sposta verso il blu",
+      "Si sposta verso il rosso",
+      "Rallenta",
+      "Si polarizza"
     ],
     "correctIndex": 1
   },
@@ -15687,12 +15687,12 @@
     "id": "q1271",
     "category": "Matematica",
     "difficulty": "medio",
-    "text": "Come si chiama l'operazione inversa dell'elevamento a potenza?",
+    "text": "Qual è l'operazione inversa dell'elevare al quadrato?",
     "answers": [
-      "Logaritmo",
+      "Fattoriale",
       "Derivata",
-      "Radice (estrazione di radice)",
-      "Fattoriale"
+      "Radice quadrata",
+      "Valore assoluto"
     ],
     "correctIndex": 2
   },
@@ -15791,12 +15791,12 @@
     "id": "q1279",
     "category": "Matematica",
     "difficulty": "medio",
-    "text": "Come si chiama la branca della matematica che studia le probabilità di eventi casuali?",
+    "text": "Quale ramo della matematica nacque dalle lettere tra Pascal e Fermat sui giochi d'azzardo?",
     "answers": [
       "Calcolo delle probabilità",
-      "Combinatoria",
-      "Statistica descrittiva",
-      "Analisi numerica"
+      "Calcolo infinitesimale",
+      "Calcolo matriciale",
+      "Calcolo differenziale"
     ],
     "correctIndex": 0
   },
@@ -15908,11 +15908,11 @@
     "id": "q1289",
     "category": "Matematica",
     "difficulty": "difficile",
-    "text": "Come si chiama la branca della matematica che studia i numeri interi e le loro proprietà?",
+    "text": "Quale ramo della matematica si occupa di primi, divisibilità ed equazioni diofantee?",
     "answers": [
-      "Algebra",
+      "Teoria dei grafi",
       "Teoria dei numeri",
-      "Statistica",
+      "Topologia",
       "Analisi"
     ],
     "correctIndex": 1
@@ -15988,7 +15988,7 @@
     "difficulty": "difficile",
     "text": "Quale matematico scozzese sviluppo i logaritmi all'inizio del '600?",
     "answers": [
-      "John Napier (Nepero)",
+      "John Napier",
       "James Gregory",
       "Henry Briggs",
       "William Oughtred"
@@ -16050,13 +16050,13 @@
   {
     "id": "q1301",
     "category": "Matematica",
-    "difficulty": "superdifficile",
-    "text": "Come si chiama la congettura, dimostrata nel 1976 con l'aiuto di un computer, secondo cui quattro colori bastano per colorare qualsiasi mappa piana?",
+    "difficulty": "difficile",
+    "text": "Quanti colori bastano sempre per una carta geografica senza stati confinanti dello stesso colore?",
     "answers": [
-      "Teorema dei quattro colori",
-      "Teorema di Jordan",
-      "Congettura di Kepler",
-      "Teorema di Eulero sui poliedri"
+      "4",
+      "3",
+      "5",
+      "6"
     ],
     "correctIndex": 0
   },
@@ -16090,7 +16090,7 @@
     "id": "q1304",
     "category": "Matematica",
     "difficulty": "superdifficile",
-    "text": "Quale matematico ungherese è noto per il \"numero di Erdős\", che misura la distanza collaborativa tra matematici?",
+    "text": "Quale matematico ungherese, senza casa fissa, firmò circa 1500 articoli con centinaia di coautori?",
     "answers": [
       "George Pólya",
       "John von Neumann",
@@ -16219,13 +16219,13 @@
   {
     "id": "q1318",
     "category": "Cultura generale",
-    "difficulty": "facile",
-    "text": "Come si chiama l'inno nazionale italiano?",
+    "difficulty": "medio",
+    "text": "Chi scrisse le parole dell'inno nazionale italiano?",
     "answers": [
-      "Il Canto degli Italiani",
-      "God Save the King",
-      "Va, pensiero",
-      "La Marsigliese"
+      "Goffredo Mameli",
+      "Michele Novaro",
+      "Giosuè Carducci",
+      "Alessandro Manzoni"
     ],
     "correctIndex": 0
   },
@@ -16284,26 +16284,26 @@
   {
     "id": "q1323",
     "category": "Cultura generale",
-    "difficulty": "facile",
-    "text": "Quale organizzazione internazionale organizza le Olimpiadi?",
+    "difficulty": "medio",
+    "text": "In quale città ha sede il Comitato Olimpico Internazionale?",
     "answers": [
-      "ONU",
-      "UNESCO",
-      "CIO (Comitato Olimpico Internazionale)",
-      "FIFA"
+      "Ginevra",
+      "Atene",
+      "Losanna",
+      "Parigi"
     ],
     "correctIndex": 2
   },
   {
     "id": "q1324",
     "category": "Cultura generale",
-    "difficulty": "facile",
-    "text": "Come si chiama il capo dello Stato in una repubblica come l'Italia?",
+    "difficulty": "medio",
+    "text": "Quanti anni dura il mandato del Presidente della Repubblica italiana?",
     "answers": [
-      "Primo Ministro",
-      "Re",
-      "Presidente della Repubblica",
-      "Cancelliere"
+      "5",
+      "4",
+      "7",
+      "6"
     ],
     "correctIndex": 2
   },
@@ -16402,12 +16402,12 @@
     "id": "q1333",
     "category": "Cultura generale",
     "difficulty": "medio",
-    "text": "Quale documento del 1948 elenca i diritti fondamentali di ogni essere umano?",
+    "text": "Quale organizzazione adottò nel 1948 la Dichiarazione Universale dei Diritti Umani?",
     "answers": [
-      "Magna Carta",
-      "Dichiarazione Universale dei Diritti Umani",
-      "Bill of Rights",
-      "Carta di Nizza"
+      "NATO",
+      "ONU",
+      "Consiglio d'Europa",
+      "Croce Rossa"
     ],
     "correctIndex": 1
   },
@@ -16480,12 +16480,12 @@
     "id": "q1340",
     "category": "Cultura generale",
     "difficulty": "medio",
-    "text": "Come si chiama l'accordo che elimina i controlli alle frontiere interne di molti paesi europei?",
+    "text": "Quale villaggio del Lussemburgo ha dato il nome all'intesa per viaggiare in Europa senza controlli alle frontiere?",
     "answers": [
-      "Accordo di Schengen",
-      "Trattato di Lisbona",
-      "Trattato di Maastricht",
-      "Patto di stabilità"
+      "Schengen",
+      "Echternach",
+      "Vianden",
+      "Clervaux"
     ],
     "correctIndex": 0
   },
@@ -16493,12 +16493,12 @@
     "id": "q1341",
     "category": "Cultura generale",
     "difficulty": "medio",
-    "text": "Quale organizzazione raggruppa le sette principali economie industrializzate, nota come G7?",
+    "text": "Quale di questi paesi non fa parte del G7?",
     "answers": [
-      "Club di Parigi",
-      "Gruppo dei Sette",
-      "Gruppo dei Venti",
-      "OCSE"
+      "Italia",
+      "Spagna",
+      "Canada",
+      "Giappone"
     ],
     "correctIndex": 1
   },
@@ -16518,26 +16518,26 @@
   {
     "id": "q1343",
     "category": "Cultura generale",
-    "difficulty": "medio",
-    "text": "Quale festività italiana ricorda la Liberazione dal nazifascismo, il 25 aprile?",
+    "difficulty": "facile",
+    "text": "In quale data si festeggia la Liberazione in Italia?",
     "answers": [
-      "Festa della Repubblica",
-      "Festa dei Lavoratori",
-      "Festa della Liberazione",
-      "Festa dell'Unità Nazionale"
+      "2 giugno",
+      "1° maggio",
+      "25 aprile",
+      "4 novembre"
     ],
     "correctIndex": 2
   },
   {
     "id": "q1344",
     "category": "Cultura generale",
-    "difficulty": "medio",
-    "text": "Come si chiama il principio per cui i tre poteri dello Stato devono essere separati?",
+    "difficulty": "difficile",
+    "text": "Quale filosofo teorizzò la divisione dei poteri ne \"Lo spirito delle leggi\"?",
     "answers": [
-      "Separazione dei poteri",
-      "Federalismo",
-      "Bicameralismo",
-      "Sussidiarietà"
+      "Montesquieu",
+      "Jean-Jacques Rousseau",
+      "Voltaire",
+      "Denis Diderot"
     ],
     "correctIndex": 0
   },
@@ -16571,12 +16571,12 @@
     "id": "q1347",
     "category": "Cultura generale",
     "difficulty": "difficile",
-    "text": "Quale organizzazione internazionale con sede all'Aia giudica le controversie tra Stati?",
+    "text": "Quale organo dell'ONU, con sede all'Aia, decide le controversie tra Stati?",
     "answers": [
       "Corte Internazionale di Giustizia",
-      "Tribunale Permanente di Arbitrato",
-      "Corte Europea dei Diritti dell'Uomo",
-      "Corte Penale Internazionale"
+      "Corte Penale Internazionale",
+      "Consiglio di Sicurezza",
+      "Corte Europea dei Diritti dell'Uomo"
     ],
     "correctIndex": 0
   },
@@ -16831,12 +16831,12 @@
     "id": "q1368",
     "category": "Cultura generale",
     "difficulty": "superdifficile",
-    "text": "Quale trattato multilaterale del 1968 mira a prevenire la diffusione delle armi nucleari?",
+    "text": "Con quale sigla inglese è noto il trattato del 1968 contro la diffusione delle armi atomiche?",
     "answers": [
-      "Trattato di non proliferazione nucleare",
-      "Trattato SALT",
-      "Trattato di Bangkok",
-      "Trattato START"
+      "NPT",
+      "SALT",
+      "START",
+      "INF"
     ],
     "correctIndex": 0
   },
@@ -16857,12 +16857,12 @@
     "id": "q1370",
     "category": "Cultura generale",
     "difficulty": "impossibile",
-    "text": "Quale organizzazione internazionale gestisce l'assegnazione delle frequenze radio e degli standard globali delle telecomunicazioni?",
+    "text": "Con quale sigla è nota l'agenzia ONU che coordina frequenze radio e orbite dei satelliti?",
     "answers": [
-      "Unione Postale Universale",
-      "Organizzazione Mondiale della Proprietà Intellettuale",
-      "ICANN",
-      "Unione Internazionale delle Telecomunicazioni"
+      "UPU",
+      "ICAO",
+      "WIPO",
+      "ITU"
     ],
     "correctIndex": 3
   },
@@ -16883,12 +16883,12 @@
     "id": "q1372",
     "category": "Cultura generale",
     "difficulty": "impossibile",
-    "text": "Quale accordo del 1944 istituì il sistema monetario internazionale basato sul dollaro convertibile in oro?",
+    "text": "In quale località, nel 1944, si decise di ancorare le valute al dollaro convertibile in oro?",
     "answers": [
-      "Trattato di Versailles",
-      "Accordi del Plaza",
-      "Accordi di Bretton Woods",
-      "Piano Marshall"
+      "Dumbarton Oaks",
+      "Jalta",
+      "Bretton Woods",
+      "Potsdam"
     ],
     "correctIndex": 2
   },
@@ -16908,13 +16908,13 @@
   {
     "id": "q1374",
     "category": "Cultura generale",
-    "difficulty": "impossibile",
-    "text": "Quale organizzazione regionale africana, fondata nel 2002, succedette all'Organizzazione dell'Unità Africana?",
+    "difficulty": "superdifficile",
+    "text": "In quale città ha sede l'Unione Africana?",
     "answers": [
-      "Unione Africana",
-      "ECOWAS",
-      "Unione del Maghreb Arabo",
-      "SADC"
+      "Addis Abeba",
+      "Nairobi",
+      "Il Cairo",
+      "Johannesburg"
     ],
     "correctIndex": 0
   },
@@ -16922,12 +16922,12 @@
     "id": "q1375",
     "category": "Cultura generale",
     "difficulty": "impossibile",
-    "text": "Come si chiama il divieto di applicare le leggi penali per analogia a sfavore dell'imputato?",
+    "text": "Quale espressione latina indica l'interpretazione della legge penale a sfavore dell'imputato?",
     "answers": [
+      "In dubio pro reo",
       "Ne bis in idem",
-      "Principio del favor rei",
-      "Nullum crimen sine lege",
-      "Divieto di analogia in malam partem"
+      "Nulla poena sine lege",
+      "In malam partem"
     ],
     "correctIndex": 3
   },
@@ -17052,12 +17052,12 @@
     "id": "q1386",
     "category": "Automobili e Motori",
     "difficulty": "facile",
-    "text": "Quale liquido serve a raffreddare il motore?",
+    "text": "Che cosa si rischia guidando con la lancetta della temperatura sul rosso?",
     "answers": [
-      "Olio motore",
-      "Benzina",
-      "Liquido refrigerante",
-      "Liquido dei freni"
+      "Scaricare la batteria",
+      "Forare una gomma",
+      "Fondere il motore",
+      "Finire la benzina"
     ],
     "correctIndex": 2
   },
@@ -17091,12 +17091,12 @@
     "id": "q1389",
     "category": "Automobili e Motori",
     "difficulty": "facile",
-    "text": "Come si chiama il serbatoio che contiene il carburante?",
+    "text": "Quale strumento del cruscotto ha una zona rossa da non superare quando si accelera?",
     "answers": [
-      "Carter",
-      "Radiatore",
-      "Collettore",
-      "Serbatoio"
+      "Tachimetro",
+      "Contachilometri",
+      "Orologio",
+      "Contagiri"
     ],
     "correctIndex": 3
   },
@@ -17158,7 +17158,7 @@
     "difficulty": "medio",
     "text": "Quale componente trasforma il moto rettilineo dei pistoni in moto rotatorio?",
     "answers": [
-      "Albero motore (a gomiti)",
+      "Albero motore",
       "Albero a camme",
       "Volano",
       "Distribuzione"
@@ -17194,13 +17194,13 @@
   {
     "id": "q1400",
     "category": "Automobili e Motori",
-    "difficulty": "medio",
-    "text": "Quale liquido serve a lubrificare gli ingranaggi del cambio?",
+    "difficulty": "facile",
+    "text": "In quale posizione si mette la leva del cambio automatico quando si parcheggia?",
     "answers": [
-      "Olio motore",
-      "Liquido refrigerante",
-      "Liquido freni",
-      "Olio cambio"
+      "D",
+      "N",
+      "S",
+      "P"
     ],
     "correctIndex": 3
   },
@@ -17301,7 +17301,7 @@
     "difficulty": "difficile",
     "text": "Come si chiama il sistema che regola elettronicamente l'apertura delle valvole con maggiore precisione rispetto a un sistema meccanico fisso?",
     "answers": [
-      "Distribuzione variabile (VVT)",
+      "Distribuzione variabile",
       "Distribuzione a camme fisse",
       "Common rail",
       "Iniezione diretta"
@@ -17338,12 +17338,12 @@
     "id": "q1415",
     "category": "Automobili e Motori",
     "difficulty": "difficile",
-    "text": "Come si chiama il sistema che permette a un motore diesel di funzionare senza candele di accensione tradizionali, sfruttando la compressione?",
+    "text": "Che cosa fa accendere il gasolio in un motore diesel, che non ha candele di accensione?",
     "answers": [
-      "Accensione ad induzione",
-      "Autoaccensione per compressione",
-      "Accensione a scintilla",
-      "Accensione comandata"
+      "Una scintilla della batteria",
+      "Il calore dell'aria compressa",
+      "Una fiamma pilota",
+      "I gas di scarico"
     ],
     "correctIndex": 1
   },
@@ -17356,7 +17356,7 @@
       "Verniciatura",
       "Anodizzazione",
       "Zincatura",
-      "Cromatura (o rivestimento al nichel-silicio)"
+      "Cromatura"
     ],
     "correctIndex": 3
   },
@@ -17381,7 +17381,7 @@
     "answers": [
       "Filtro antiparticolato",
       "Catalizzatore a tre vie",
-      "Sistema SCR (AdBlue)",
+      "Sistema SCR",
       "Sistema EGR"
     ],
     "correctIndex": 2
@@ -17395,7 +17395,7 @@
       "Filtro del carburante",
       "Catalizzatore",
       "Filtro dell'aria",
-      "Filtro antiparticolato (FAP/DPF)"
+      "Filtro antiparticolato"
     ],
     "correctIndex": 3
   },
@@ -17403,12 +17403,12 @@
     "id": "q1420",
     "category": "Automobili e Motori",
     "difficulty": "difficile",
-    "text": "Quale tipo di cambio utilizza due frizioni separate per marce pari e dispari, permettendo cambiate rapidissime?",
+    "text": "Con quale sigla Volkswagen chiama il suo cambio a doppia frizione?",
     "answers": [
-      "Cambio automatico idraulico",
-      "Cambio doppia frizione (DSG/DCT)",
-      "Cambio a variazione continua (CVT)",
-      "Cambio manuale sequenziale"
+      "CVT",
+      "DSG",
+      "PDK",
+      "AMT"
     ],
     "correctIndex": 1
   },
@@ -17428,13 +17428,13 @@
   {
     "id": "q1423",
     "category": "Automobili e Motori",
-    "difficulty": "difficile",
-    "text": "Come si chiama il sistema che disattiva alcuni cilindri in condizioni di basso carico per risparmiare carburante?",
+    "difficulty": "medio",
+    "text": "Perché alcuni V8 moderni spengono metà dei cilindri in autostrada?",
     "answers": [
-      "Iniezione multipla",
-      "Disattivazione cilindri",
-      "Turbocompressione a geometria variabile",
-      "Distribuzione variabile"
+      "Per avere più potenza",
+      "Per consumare meno",
+      "Per scaldare l'abitacolo",
+      "Per ricaricare la batteria"
     ],
     "correctIndex": 1
   },
@@ -17455,12 +17455,12 @@
     "id": "q1426",
     "category": "Automobili e Motori",
     "difficulty": "superdifficile",
-    "text": "Quale tecnologia permette a un motore di variare il rapporto di compressione in tempo reale in base alle condizioni di guida?",
+    "text": "Quale marchio portò in serie il VC-Turbo, primo motore a rapporto di compressione variabile?",
     "answers": [
-      "Iniezione diretta stratificata",
-      "Distribuzione variabile",
-      "Turbocompressione elettrica",
-      "Rapporto di compressione variabile (VCR)"
+      "Lexus",
+      "Acura",
+      "Mazda",
+      "Infiniti"
     ],
     "correctIndex": 3
   },
@@ -17494,12 +17494,12 @@
     "id": "q1429",
     "category": "Automobili e Motori",
     "difficulty": "superdifficile",
-    "text": "Come si chiama il fenomeno per cui il turbo impiega del tempo a raggiungere il regime ottimale dopo una richiesta improvvisa di potenza?",
+    "text": "Come si chiama il ritardo tra acceleratore e spinta in un motore sovralimentato?",
     "answers": [
-      "Turbo boost",
+      "Overboost",
       "Turbo lag",
-      "Wastegate delay",
-      "Overboost"
+      "Downsizing",
+      "Kickdown"
     ],
     "correctIndex": 1
   },
@@ -17598,12 +17598,12 @@
     "id": "q1437",
     "category": "Automobili e Motori",
     "difficulty": "impossibile",
-    "text": "Come si chiama il fenomeno per cui le gomme perdono progressivamente aderenza per surriscaldamento durante l'uso intensivo?",
+    "text": "Come si chiama la comparsa di bolle sulla gomma per il troppo calore?",
     "answers": [
-      "Degrado termico dello pneumatico (graining/blistering)",
-      "Aquaplaning",
-      "Sottosterzo termico",
-      "Isteresi elastomerica"
+      "Blistering",
+      "Graining",
+      "Flat spot",
+      "Aquaplaning"
     ],
     "correctIndex": 0
   },
@@ -17628,7 +17628,7 @@
     "answers": [
       "Diffusore posteriore isolato",
       "Effetto Venturi puro",
-      "Effetto suolo (ground effect)",
+      "Effetto suolo",
       "Splitter anteriore"
     ],
     "correctIndex": 2
@@ -17640,7 +17640,7 @@
     "text": "Quale tecnologia permette ai motori a combustione di funzionare temporaneamente con un ciclo termodinamico diverso (Atkinson) per aumentare l'efficienza a scapito della potenza di picco?",
     "answers": [
       "Ciclo Wankel",
-      "Ciclo Atkinson (o Miller)",
+      "Ciclo Atkinson",
       "Ciclo Otto standard",
       "Ciclo Diesel"
     ],
@@ -17650,11 +17650,11 @@
     "id": "q1442",
     "category": "Formula 1",
     "difficulty": "facile",
-    "text": "Come si chiama il team principal, il capo di una scuderia di Formula 1?",
+    "text": "Chi comanda una scuderia di Formula 1 dal muretto dei box?",
     "answers": [
       "Ingegnere di pista",
+      "Direttore di gara",
       "Capo meccanico",
-      "Direttore tecnico",
       "Team principal"
     ],
     "correctIndex": 3
@@ -17675,13 +17675,13 @@
   {
     "id": "q1444",
     "category": "Formula 1",
-    "difficulty": "facile",
-    "text": "Come si chiama il casco che protegge la testa del pilota?",
+    "difficulty": "medio",
+    "text": "Come si chiama il collare rigido che protegge il collo del pilota in caso d'urto?",
     "answers": [
       "Halo",
-      "Casco",
+      "HANS",
       "Roll bar",
-      "Cockpit"
+      "Airbag"
     ],
     "correctIndex": 1
   },
@@ -17767,12 +17767,12 @@
     "id": "q1452",
     "category": "Formula 1",
     "difficulty": "facile",
-    "text": "Come si chiama il momento in cui le vetture si allineano prima della partenza?",
+    "text": "Come sono disposte le monoposto alla partenza di un Gran Premio?",
     "answers": [
-      "Formation lap",
-      "Griglia di partenza",
-      "Parco chiuso",
-      "Warm up"
+      "In fila indiana",
+      "In due file sfalsate",
+      "Tutte affiancate",
+      "In tre file parallele"
     ],
     "correctIndex": 1
   },
@@ -17806,12 +17806,12 @@
     "id": "q1455",
     "category": "Formula 1",
     "difficulty": "facile",
-    "text": "Quale colore ha la bandiera verde in Formula 1?",
+    "text": "Cosa segnala la bandiera verde in Formula 1?",
     "answers": [
-      "Giallo",
-      "Bianco",
-      "Verde (via libera)",
-      "Rosso"
+      "Pericolo in pista",
+      "Fine della gara",
+      "Pista di nuovo libera",
+      "Pioggia in arrivo"
     ],
     "correctIndex": 2
   },
@@ -17914,7 +17914,7 @@
     "answers": [
       "Zona DRS",
       "Zona di sorpasso",
-      "Zona di rilevamento (detection point)",
+      "Zona di rilevamento",
       "Zona di frenata"
     ],
     "correctIndex": 2
@@ -17949,12 +17949,12 @@
     "id": "q1467",
     "category": "Formula 1",
     "difficulty": "medio",
-    "text": "Come si chiama la sessione di prove libere che si svolge tipicamente il venerdì di un weekend di gara?",
+    "text": "In quale giorno si gira in pista per la prima volta in un normale weekend di Gran Premio?",
     "answers": [
-      "Prove libere (FP1/FP2)",
-      "Qualifica",
-      "Shakedown",
-      "Warm up"
+      "Venerdì",
+      "Giovedì",
+      "Sabato",
+      "Domenica"
     ],
     "correctIndex": 0
   },
@@ -17975,12 +17975,12 @@
     "id": "q1469",
     "category": "Formula 1",
     "difficulty": "medio",
-    "text": "Come si chiama la classifica separata per i costruttori (team), distinta da quella piloti?",
+    "text": "Quale titolo si assegna sommando i punti di entrambe le vetture di una squadra?",
     "answers": [
-      "Campionato Costruttori",
-      "Coppa Costruttori",
-      "Campionato Team",
-      "Trofeo Scuderie"
+      "Mondiale Costruttori",
+      "Mondiale Piloti",
+      "Coppa Sprint",
+      "Trofeo Pole Position"
     ],
     "correctIndex": 0
   },
@@ -18001,12 +18001,12 @@
     "id": "q1471",
     "category": "Formula 1",
     "difficulty": "medio",
-    "text": "Come si chiama la procedura in cui i commissari rivedono un episodio dubbio dopo la gara, potendo assegnare penalità?",
+    "text": "Chi decide le penalità per un incidente in un Gran Premio?",
     "answers": [
-      "Protesta formale",
-      "Reclamo ufficiale",
-      "Revisione tecnica",
-      "Investigazione post-gara"
+      "I capi delle scuderie",
+      "Il pilota danneggiato",
+      "I meccanici di pista",
+      "I commissari sportivi"
     ],
     "correctIndex": 3
   },
@@ -18053,12 +18053,12 @@
     "id": "q1475",
     "category": "Formula 1",
     "difficulty": "difficile",
-    "text": "Come si chiama il sistema che nel 2014 ha sostituito i motori V8 aspirati con power unit turbo-ibride V6?",
+    "text": "Quale tipo di motore montano le Formula 1 dal 2014?",
     "answers": [
-      "Era normalmente aspirata",
-      "Era Cosworth",
-      "Era Concorde",
-      "Nuova era turbo-ibrida"
+      "V8 aspirato",
+      "V10 aspirato",
+      "4 cilindri turbo",
+      "V6 turbo ibrido"
     ],
     "correctIndex": 3
   },
@@ -18066,12 +18066,12 @@
     "id": "q1476",
     "category": "Formula 1",
     "difficulty": "difficile",
-    "text": "Quale scuderia inglese, storica rivale della Ferrari, fu fondata da Frank Williams nel 1977?",
+    "text": "Con quale scuderia vinsero il mondiale Alan Jones, Keke Rosberg e Nigel Mansell?",
     "answers": [
       "Williams",
-      "Tyrrell",
       "McLaren",
-      "Brabham"
+      "Brabham",
+      "Lotus"
     ],
     "correctIndex": 0
   },
@@ -18118,12 +18118,12 @@
     "id": "q1480",
     "category": "Formula 1",
     "difficulty": "difficile",
-    "text": "Come si chiama la clausola contrattuale che vincola un pilota a rimanere in una scuderia per un certo periodo?",
+    "text": "Chi vinse il Gran Premio d'Ungheria 2021 con l'Alpine?",
     "answers": [
-      "Clausola di rescissione unilaterale",
-      "Clausola di opzione (o contratto pluriennale)",
-      "Clausola di scudetto",
-      "Clausola di prelazione"
+      "Fernando Alonso",
+      "Esteban Ocon",
+      "Pierre Gasly",
+      "Sergio Pérez"
     ],
     "correctIndex": 1
   },
@@ -18196,12 +18196,12 @@
     "id": "q1486",
     "category": "Formula 1",
     "difficulty": "difficile",
-    "text": "Come si chiama il format di gara sprint introdotto nel 2021, che precede la gara principale della domenica?",
+    "text": "Come si chiama la gara breve introdotta in alcuni weekend di Formula 1 nel 2021?",
     "answers": [
       "Superpole",
-      "Qualifica sprint",
       "Gara 2",
-      "Sprint (Sprint Race)"
+      "Warm up",
+      "Sprint"
     ],
     "correctIndex": 3
   },
@@ -18248,12 +18248,12 @@
     "id": "q1490",
     "category": "Formula 1",
     "difficulty": "superdifficile",
-    "text": "Come si chiama il fenomeno per cui l'aria calda proveniente dagli scarichi viene indirizzata per aumentare il carico aerodinamico posteriore, vietato dal 2014?",
+    "text": "Quale soluzione, scomparsa dal 2014, sfruttava i gas caldi del motore per schiacciare a terra il posteriore?",
     "answers": [
-      "DRS attivo permanente",
-      "Effetto suolo",
-      "Scarichi soffiati (exhaust blown diffuser)",
-      "F-duct"
+      "F-duct",
+      "Doppio diffusore",
+      "Scarichi soffiati",
+      "DAS"
     ],
     "correctIndex": 2
   },
@@ -18300,12 +18300,12 @@
     "id": "q1494",
     "category": "Formula 1",
     "difficulty": "superdifficile",
-    "text": "Come si chiama il dispositivo aerodinamico mobile situato sul fondo vettura, oggetto di controversie regolamentari negli anni 2010?",
+    "text": "Quale dispositivo Mercedes del 2020 cambiava la convergenza delle ruote tirando il volante?",
     "answers": [
-      "Ala flessibile anteriore (flexi-wing)",
-      "Flexi-floor (fondo flessibile)",
-      "Diffusore soffiato",
-      "Splitter mobile"
+      "DRS",
+      "DAS",
+      "F-duct",
+      "KERS"
     ],
     "correctIndex": 1
   },
@@ -18326,12 +18326,12 @@
     "id": "q1496",
     "category": "Formula 1",
     "difficulty": "superdifficile",
-    "text": "Come si chiama la tecnica di gestione delle gomme in cui il pilota fa durare una mescola più a lungo rallentando il ritmo?",
+    "text": "Come si chiama restare in pista più a lungo del rivale per superarlo con la propria sosta?",
     "answers": [
       "Undercut",
-      "Overcut",
-      "Fuel saving",
-      "Gestione gomme (tyre management)"
+      "Drive-through",
+      "Stop and go",
+      "Overcut"
     ],
     "correctIndex": 3
   },
@@ -18377,13 +18377,13 @@
   {
     "id": "q1500",
     "category": "Formula 1",
-    "difficulty": "impossibile",
-    "text": "Come si chiama il fenomeno per cui una vettura guadagna velocità massima sfruttando la scia di un'altra in rettilineo, prima dell'introduzione del DRS?",
+    "difficulty": "difficile",
+    "text": "Quale vantaggio ha chi segue da vicino un'altra monoposto in rettilineo?",
     "answers": [
-      "Slipstream (scia)",
-      "Push-to-pass",
-      "Drafting elettronico",
-      "Overtake assist"
+      "Meno resistenza dell'aria",
+      "Più deportanza",
+      "Freni più freddi",
+      "Motore più fresco"
     ],
     "correctIndex": 0
   },
@@ -18404,12 +18404,12 @@
     "id": "q1502",
     "category": "Formula 1",
     "difficulty": "impossibile",
-    "text": "Come si chiama il regolamento tecnico che negli anni '80 limitò drasticamente la potenza dei motori turbo tramite restrittori di pressione?",
+    "text": "Quale valvola impose la FIA nel 1987 per frenare la potenza dei motori turbo?",
     "answers": [
-      "Boost cap regulation",
-      "Balance of Performance",
-      "Equivalency formula",
-      "Limitazione della pressione di sovralimentazione (pop-off valve)"
+      "Wastegate",
+      "EGR",
+      "A farfalla",
+      "Pop-off"
     ],
     "correctIndex": 3
   },
@@ -18628,7 +18628,7 @@
     "text": "Come si chiama il sistema che distribuisce la forza frenante tra i vari assi in base al carico?",
     "answers": [
       "Servofreno",
-      "Ripartitore di frenata (EBD)",
+      "Ripartitore di frenata",
       "ABS",
       "ESP"
     ],
@@ -18651,12 +18651,12 @@
     "id": "q1530",
     "category": "Ingegneria del Veicolo",
     "difficulty": "medio",
-    "text": "Quale componente collega il volante alle ruote anteriori tramite una cremagliera dentata?",
+    "text": "Quale tipo di sterzo, il più comune oggi, usa un pignone e un'asta dentata?",
     "answers": [
-      "Giunto cardanico",
-      "Differenziale",
-      "Semiasse",
-      "Scatola dello sterzo (a cremagliera)"
+      "A vite e rullo",
+      "A circolazione di sfere",
+      "A vite e settore",
+      "A cremagliera"
     ],
     "correctIndex": 3
   },
@@ -18703,12 +18703,12 @@
     "id": "q1535",
     "category": "Ingegneria del Veicolo",
     "difficulty": "medio",
-    "text": "Come si chiama il momento che si oppone alla rotazione dello sterzo, generato dall'attrito tra pneumatico e asfalto?",
+    "text": "Quale effetto riporta il volante verso il centro quando lo si lascia in curva?",
     "answers": [
-      "Momento di rollio",
+      "Trasferimento di carico",
       "Momento autoraddrizzante",
-      "Angolo di deriva",
-      "Coppia di sterzata"
+      "Rollio",
+      "Beccheggio"
     ],
     "correctIndex": 1
   },
@@ -18721,20 +18721,20 @@
       "Sovrasterzo",
       "Beccheggio da frenata",
       "Rollio",
-      "Impennata (trasferimento di carico posteriore)"
+      "Impennata"
     ],
     "correctIndex": 3
   },
   {
     "id": "q1539",
     "category": "Ingegneria del Veicolo",
-    "difficulty": "difficile",
-    "text": "Come si chiama il fenomeno per cui una sospensione non correttamente smorzata continua a oscillare a lungo dopo una sconnessione stradale?",
+    "difficulty": "medio",
+    "text": "Quale componente è scarico se l'auto continua a dondolare dopo un dosso?",
     "answers": [
-      "Shimmy",
-      "Oscillazione non smorzata",
-      "Beccheggio",
-      "Rollio"
+      "Barra antirollio",
+      "Ammortizzatore",
+      "Cuscinetto",
+      "Semiasse"
     ],
     "correctIndex": 1
   },
@@ -18755,12 +18755,12 @@
     "id": "q1542",
     "category": "Ingegneria del Veicolo",
     "difficulty": "difficile",
-    "text": "Quale componente collega elasticamente il motore al telaio, riducendo la trasmissione di vibrazioni?",
+    "text": "Come si chiama il supporto in gomma e metallo che isola la scocca dalle vibrazioni del motore?",
     "answers": [
       "Giunto cardanico",
-      "Boccola sospensione",
-      "Ammortizzatore",
-      "Supporto motore (silent-bloc)"
+      "Semiasse",
+      "Biella",
+      "Silent block"
     ],
     "correctIndex": 3
   },
@@ -18772,7 +18772,7 @@
     "answers": [
       "Centro di deriva",
       "Baricentro",
-      "Centro di pressione aerodinamico",
+      "Centro di pressione",
       "Polo di sterzata"
     ],
     "correctIndex": 2
@@ -18781,12 +18781,12 @@
     "id": "q1544",
     "category": "Ingegneria del Veicolo",
     "difficulty": "difficile",
-    "text": "Quale dispositivo elettronico interviene sui freni delle singole ruote per correggere sovrasterzo o sottosterzo?",
+    "text": "Quale sistema frena una sola ruota per rimettere in traiettoria l'auto che sbanda?",
     "answers": [
-      "Controllo elettronico di stabilità (ESP)",
-      "Servosterzo",
-      "Ripartitore di frenata",
-      "ABS"
+      "ESP",
+      "ABS",
+      "EBD",
+      "Servosterzo"
     ],
     "correctIndex": 0
   },
@@ -18794,12 +18794,12 @@
     "id": "q1545",
     "category": "Ingegneria del Veicolo",
     "difficulty": "difficile",
-    "text": "Come si chiama il fenomeno di usura irregolare degli pneumatici causato da un angolo di convergenza non corretto?",
+    "text": "Quale parte della gomma si consuma di più se la pressione è troppo bassa?",
     "answers": [
-      "Cavitazione",
-      "Usura da convergenza errata",
-      "Aquaplaning",
-      "Isteresi elastomerica"
+      "Il centro",
+      "I due bordi",
+      "Solo il bordo interno",
+      "Solo il bordo esterno"
     ],
     "correctIndex": 1
   },
@@ -18861,7 +18861,7 @@
     "difficulty": "difficile",
     "text": "Quale componente compensa le variazioni di lunghezza dell'albero di trasmissione durante il movimento delle sospensioni?",
     "answers": [
-      "Giunto scorrevole (slip joint)",
+      "Giunto scorrevole",
       "Semiasse rigido",
       "Giunto cardanico fisso",
       "Differenziale"
@@ -18875,8 +18875,8 @@
     "text": "Come si chiama il fenomeno per cui il peso di un veicolo si sposta verso l'anteriore durante una frenata?",
     "answers": [
       "Sovrasterzo",
-      "Trasferimento di carico longitudinale",
-      "Beccheggio inverso",
+      "Trasferimento di carico",
+      "Imbardata",
       "Rollio"
     ],
     "correctIndex": 1
@@ -18885,12 +18885,12 @@
     "id": "q1552",
     "category": "Ingegneria del Veicolo",
     "difficulty": "difficile",
-    "text": "Quale test valuta la resistenza strutturale dell'abitacolo in caso di ribaltamento?",
+    "text": "Quale prova schiaccia il tetto dell'auto per simulare un cappottamento?",
     "answers": [
-      "Test di resistenza al ribaltamento (roof crush test)",
+      "Roof crush test",
       "Crash test laterale",
-      "Crash test frontale",
-      "Test di frenata"
+      "Test dell'alce",
+      "Skid pad"
     ],
     "correctIndex": 0
   },
@@ -18898,12 +18898,12 @@
     "id": "q1553",
     "category": "Ingegneria del Veicolo",
     "difficulty": "superdifficile",
-    "text": "Come si chiama il fenomeno per cui l'angolo di deriva degli pneumatici genera una forza laterale proporzionale, alla base della dinamica del veicolo in curva?",
+    "text": "Come si chiama in inglese il rapporto tra forza laterale e angolo di deriva di una gomma?",
     "answers": [
-      "Coefficiente di attrito statico",
-      "Isteresi laterale",
-      "Rigidezza di deriva (cornering stiffness)",
-      "Angolo di camber dinamico"
+      "Camber thrust",
+      "Aligning torque",
+      "Cornering stiffness",
+      "Rolling resistance"
     ],
     "correctIndex": 2
   },
@@ -18914,7 +18914,7 @@
     "text": "Quale modello matematico descrive il comportamento dinamico semplificato di un veicolo con due sole ruote equivalenti?",
     "answers": [
       "Modello a quattro ruote indipendenti",
-      "Modello bicicletta (bicycle model)",
+      "Modello bicicletta",
       "Modello a masse sospese",
       "Modello di corpo rigido puro"
     ],
@@ -18937,12 +18937,12 @@
     "id": "q1556",
     "category": "Ingegneria del Veicolo",
     "difficulty": "superdifficile",
-    "text": "Quale parametro descrive la rigidezza torsionale complessiva del telaio di un veicolo, cruciale per la precisione di guida?",
+    "text": "In quale unità si misura la rigidezza torsionale di una scocca?",
     "answers": [
-      "Rigidezza torsionale del telaio",
-      "Frequenza propria delle sospensioni",
-      "Coefficiente di smorzamento",
-      "Modulo di Young del materiale"
+      "Nm/grado",
+      "N/mm",
+      "MPa",
+      "kg/m²"
     ],
     "correctIndex": 0
   },
@@ -18950,12 +18950,12 @@
     "id": "q1557",
     "category": "Ingegneria del Veicolo",
     "difficulty": "superdifficile",
-    "text": "Come si chiama la frequenza naturale di oscillazione di una massa sospesa su una molla, fondamentale nella progettazione delle sospensioni?",
+    "text": "Come si chiama la frequenza a cui una sospensione oscilla se lasciata libera?",
     "answers": [
-      "Frequenza di risonanza forzata",
-      "Frequenza propria (naturale)",
-      "Frequenza di smorzamento critico",
-      "Frequenza di taglio"
+      "Frequenza di taglio",
+      "Frequenza propria",
+      "Frequenza di campionamento",
+      "Frequenza di rete"
     ],
     "correctIndex": 1
   },
@@ -18963,12 +18963,12 @@
     "id": "q1558",
     "category": "Ingegneria del Veicolo",
     "difficulty": "superdifficile",
-    "text": "Quale tecnologia regola in tempo reale lo smorzamento di ogni singolo ammortizzatore in base alle condizioni di guida?",
+    "text": "Che cosa varia in tempo reale un ammortizzatore a controllo elettronico?",
     "answers": [
-      "Sospensione passiva standard",
-      "Sospensione a balestra progressiva",
-      "Sospensione a smorzamento variabile elettronico",
-      "Sospensione pneumatica passiva"
+      "La rigidezza della molla",
+      "Il passo",
+      "La forza smorzante",
+      "La carreggiata"
     ],
     "correctIndex": 2
   },
@@ -18976,12 +18976,12 @@
     "id": "q1560",
     "category": "Ingegneria del Veicolo",
     "difficulty": "superdifficile",
-    "text": "Quale principio strutturale prevede zone rigide (cellula di sopravvivenza) circondate da zone deformabili in un veicolo moderno?",
+    "text": "Come si chiama la parte dell'auto che deve restare intatta mentre il resto si deforma nell'urto?",
     "answers": [
-      "Scocca monoguscio uniforme",
-      "Telaio a longheroni semplice",
-      "Telaio tubolare spaceframe puro",
-      "Concetto di scocca a zone differenziate (safety cell)"
+      "Longherone",
+      "Traversa",
+      "Sottotelaio",
+      "Cellula di sopravvivenza"
     ],
     "correctIndex": 3
   },
@@ -18989,12 +18989,12 @@
     "id": "q1562",
     "category": "Ingegneria del Veicolo",
     "difficulty": "impossibile",
-    "text": "Quale formula empirica è ampiamente usata nella simulazione veicolare per modellare il comportamento non lineare degli pneumatici?",
+    "text": "Quale modello empirico di pneumatico è soprannominato \"formula magica\"?",
     "answers": [
-      "Modello di Coulomb",
-      "Formula magica di Pacejka",
-      "Equazione di Navier-Stokes",
-      "Equazione di Lagrange"
+      "Dugoff",
+      "Pacejka",
+      "Fiala",
+      "Burckhardt"
     ],
     "correctIndex": 1
   },
@@ -19002,12 +19002,12 @@
     "id": "q1563",
     "category": "Ingegneria del Veicolo",
     "difficulty": "impossibile",
-    "text": "Come si chiama il fenomeno per cui la distribuzione del carico verticale su uno pneumatico durante il rollio riduce la forza laterale totale disponibile rispetto alla teoria lineare?",
+    "text": "Se il carico verticale su una gomma raddoppia, che cosa fa la massima forza laterale?",
     "answers": [
-      "Aquaplaning parziale",
-      "Sensibilità al carico (load sensitivity)",
-      "Effetto camber puro",
-      "Isteresi elastomerica"
+      "Raddoppia esattamente",
+      "Cresce, ma meno del doppio",
+      "Più che raddoppia",
+      "Resta uguale"
     ],
     "correctIndex": 1
   },
@@ -19015,11 +19015,11 @@
     "id": "q1565",
     "category": "Ingegneria del Veicolo",
     "difficulty": "impossibile",
-    "text": "Come si chiama la tecnica di ottimizzazione strutturale che rimuove materiale non necessario da un componente mantenendone la rigidezza, usata nella progettazione leggera?",
+    "text": "Quale tecnica al computer toglie materiale da un pezzo dove serve meno?",
     "answers": [
-      "Fresatura CNC",
-      "Stampa additiva",
-      "Analisi agli elementi finiti (metodo, non tecnica di rimozione)",
+      "Analisi modale",
+      "Reverse engineering",
+      "Prototipazione rapida",
       "Ottimizzazione topologica"
     ],
     "correctIndex": 3
@@ -19028,12 +19028,12 @@
     "id": "q1566",
     "category": "Ingegneria del Veicolo",
     "difficulty": "impossibile",
-    "text": "Quale grandezza descrive la capacità di un telaio di assorbire energia in caso di urto prima di rompersi, cruciale per la sicurezza passiva?",
+    "text": "Che cosa rappresenta l'area sotto la curva forza-spostamento in un crash test?",
     "answers": [
-      "Tenacità a frattura pura",
-      "Carico di snervamento",
-      "Modulo di Young",
-      "Energia di deformazione assorbibile"
+      "La rigidezza",
+      "La decelerazione massima",
+      "La quantità di moto",
+      "L'energia assorbita"
     ],
     "correctIndex": 3
   },
@@ -19041,12 +19041,12 @@
     "id": "q1567",
     "category": "Ingegneria del Veicolo",
     "difficulty": "impossibile",
-    "text": "Come si chiama il metodo numerico usato per simulare al computer il comportamento strutturale di un telaio sotto carico, prima della costruzione fisica?",
+    "text": "Quale metodo al computer divide un telaio in migliaia di piccoli pezzi per calcolarne le sollecitazioni?",
     "answers": [
-      "Analisi agli elementi finiti (FEM)",
+      "Elementi finiti",
       "Analisi di Fourier",
-      "Analisi Monte Carlo",
-      "Metodo delle differenze finite (variante meno usata in questo ambito)"
+      "Metodo Monte Carlo",
+      "Regressione lineare"
     ],
     "correctIndex": 0
   },
@@ -19119,12 +19119,12 @@
     "id": "q1573",
     "category": "Calcio",
     "difficulty": "facile",
-    "text": "Quale oggetto si usa per delimitare il campo lungo le linee laterali?",
+    "text": "Che cosa c'è in ognuno dei quattro angoli di un campo da calcio?",
     "answers": [
-      "Bandierine d'angolo",
-      "Dischetto",
-      "Barriera",
-      "Porte"
+      "Una bandierina",
+      "Un cono",
+      "Un paletto di legno",
+      "Una panchina"
     ],
     "correctIndex": 0
   },
@@ -19132,7 +19132,7 @@
     "id": "q1574",
     "category": "Calcio",
     "difficulty": "facile",
-    "text": "Come si chiama la rimessa effettuata con le mani quando il pallone esce lateralmente?",
+    "text": "Come si riprende il gioco quando il pallone esce dal lato lungo del campo?",
     "answers": [
       "Rimessa laterale",
       "Rinvio dal fondo",
@@ -19184,12 +19184,12 @@
     "id": "q1578",
     "category": "Calcio",
     "difficulty": "facile",
-    "text": "Come si chiama l'arbitro principale che dirige la partita in campo?",
+    "text": "Chi ha l'ultima parola dopo un controllo al VAR?",
     "answers": [
-      "VAR",
-      "Quarto uomo",
-      "Direttore di gara (arbitro)",
-      "Guardalinee"
+      "Il guardalinee",
+      "Il quarto uomo",
+      "L'arbitro in campo",
+      "L'addetto al monitor"
     ],
     "correctIndex": 2
   },
@@ -19210,12 +19210,12 @@
     "id": "q1580",
     "category": "Calcio",
     "difficulty": "facile",
-    "text": "Come si chiama il periodo di recupero aggiunto alla fine di ciascun tempo?",
+    "text": "Quanti minuti durano in tutto i tempi supplementari?",
     "answers": [
-      "Rigori",
-      "Supplementari",
-      "Recupero (tempo aggiunto)",
-      "Extra time"
+      "20",
+      "15",
+      "30",
+      "45"
     ],
     "correctIndex": 2
   },
@@ -19249,12 +19249,12 @@
     "id": "q1583",
     "category": "Calcio",
     "difficulty": "facile",
-    "text": "Quale gesto tecnico consiste nel colpire il pallone con la testa?",
+    "text": "Come si chiama il tiro al volo fatto all'indietro, con il corpo sospeso in aria?",
     "answers": [
-      "Sombrero",
+      "Tunnel",
+      "Pallonetto",
       "Rovesciata",
-      "Colpo di testa",
-      "Tunnel"
+      "Sombrero"
     ],
     "correctIndex": 2
   },
@@ -19275,12 +19275,12 @@
     "id": "q1585",
     "category": "Calcio",
     "difficulty": "medio",
-    "text": "Come si chiama la competizione per nazionali europee organizzata dalla UEFA ogni 4 anni?",
+    "text": "In quale anno si giocarono gli Europei ospitati dalla Germania e vinti dalla Spagna?",
     "answers": [
-      "Coppa del Mondo",
-      "Campionato Europeo (Euro)",
-      "Coppa America",
-      "Nations League"
+      "2016",
+      "2024",
+      "2012",
+      "2008"
     ],
     "correctIndex": 1
   },
@@ -19314,12 +19314,12 @@
     "id": "q1588",
     "category": "Calcio",
     "difficulty": "medio",
-    "text": "Quale competizione riunisce la vincitrice della Champions League e quella dell'Europa League a inizio stagione?",
+    "text": "Quale trofeo si giocano in agosto le vincitrici di Champions ed Europa League?",
     "answers": [
-      "Coppa del Mondo per Club",
-      "Trofeo dei Campioni",
+      "Mondiale per club",
       "Community Shield",
-      "Supercoppa Europea"
+      "Coppa Intertoto",
+      "Supercoppa UEFA"
     ],
     "correctIndex": 3
   },
@@ -19418,12 +19418,12 @@
     "id": "q1597",
     "category": "Calcio",
     "difficulty": "medio",
-    "text": "Come si chiama il periodo di calciomercato in cui le squadre possono acquistare e cedere giocatori?",
+    "text": "In quale mese si svolge gran parte del mercato invernale?",
     "answers": [
-      "Asta dei giocatori",
-      "Free agency (termine USA)",
-      "Draft",
-      "Sessione di calciomercato"
+      "Novembre",
+      "Marzo",
+      "Aprile",
+      "Gennaio"
     ],
     "correctIndex": 3
   },
@@ -19513,7 +19513,7 @@
     "answers": [
       "Ala",
       "Trequartista",
-      "Mediano (o vertice basso)",
+      "Mediano",
       "Libero"
     ],
     "correctIndex": 2
@@ -19587,11 +19587,11 @@
     "id": "q1613",
     "category": "Calcio",
     "difficulty": "difficile",
-    "text": "Come si chiama il ruolo, oggi quasi scomparso, del difensore libero da marcature dietro la linea difensiva?",
+    "text": "Come si chiama il ruolo, oggi quasi scomparso, del difensore senza un avversario fisso da marcare?",
     "answers": [
-      "Terzino",
+      "Stopper",
       "Libero",
-      "Braccetto",
+      "Terzino",
       "Mediano"
     ],
     "correctIndex": 1
@@ -19604,7 +19604,7 @@
     "answers": [
       "Brasile",
       "Cile",
-      "Argentina (a pari merito con l'Uruguay)",
+      "Argentina",
       "Colombia"
     ],
     "correctIndex": 2
@@ -19638,13 +19638,13 @@
   {
     "id": "q1618",
     "category": "Calcio",
-    "difficulty": "superdifficile",
-    "text": "Come si chiama il trofeo consegnato al miglior giocatore di ogni edizione dei Mondiali FIFA?",
+    "difficulty": "difficile",
+    "text": "Quale premio riceve il miglior portiere dei Mondiali?",
     "answers": [
-      "Pallone d'Oro del Mondiale (Golden Ball)",
-      "Scarpa d'Oro",
       "Guanto d'Oro",
-      "Pallone di Bronzo"
+      "Scarpa d'Oro",
+      "Pallone d'Oro",
+      "Trofeo Zamora"
     ],
     "correctIndex": 0
   },
@@ -19665,12 +19665,12 @@
     "id": "q1620",
     "category": "Calcio",
     "difficulty": "superdifficile",
-    "text": "Come si chiama il sistema tattico a zona mista, con marcatura a uomo su alcuni ruoli e a zona su altri, diffuso in Italia negli anni '80-'90?",
+    "text": "Quale allenatore usava la \"zona mista\" nella Juventus campione d'Europa nel 1985?",
     "answers": [
-      "Pressing totale",
-      "Zona mista",
-      "Catenaccio puro",
-      "Verticalizzazione"
+      "Enzo Bearzot",
+      "Giovanni Trapattoni",
+      "Dino Zoff",
+      "Nils Liedholm"
     ],
     "correctIndex": 1
   },
@@ -19706,7 +19706,7 @@
     "difficulty": "superdifficile",
     "text": "Quale nazionale detiene il record di più partecipazioni consecutive alla fase finale dei Mondiali di calcio?",
     "answers": [
-      "Brasile (presente a tutte le edizioni)",
+      "Brasile",
       "Argentina",
       "Germania",
       "Italia"
@@ -19716,13 +19716,13 @@
   {
     "id": "q1624",
     "category": "Calcio",
-    "difficulty": "superdifficile",
-    "text": "Come si chiama la competizione europea per club, non più esistente in questa forma, riservata alle vincitrici delle coppe nazionali fino al 1999?",
+    "difficulty": "difficile",
+    "text": "Quale squadra italiana vinse l'ultima Coppa delle Coppe, nel 1999?",
     "answers": [
-      "Supercoppa Europea",
-      "Coppa delle Coppe",
-      "Champions League",
-      "Coppa UEFA"
+      "Parma",
+      "Lazio",
+      "Fiorentina",
+      "Sampdoria"
     ],
     "correctIndex": 1
   },
@@ -19781,13 +19781,13 @@
   {
     "id": "q1632",
     "category": "Calcio",
-    "difficulty": "impossibile",
-    "text": "Quale modulo tattico rivoluzionario adottò Arrigo Sacchi con il Milan a fine anni '80, basato su pressing e gioco a zona?",
+    "difficulty": "difficile",
+    "text": "Quale modulo usava il Milan di Arrigo Sacchi?",
     "answers": [
       "4-3-3",
-      "Catenaccio",
       "3-5-2",
-      "4-4-2 a zona"
+      "5-3-2",
+      "4-4-2"
     ],
     "correctIndex": 3
   },
@@ -19795,12 +19795,12 @@
     "id": "q1633",
     "category": "Serie TV",
     "difficulty": "facile",
-    "text": "Come si chiama il capo della famiglia protagonista della serie animata \"I Griffin\"?",
+    "text": "Come si chiama il cane parlante de \"I Griffin\"?",
     "answers": [
-      "Homer Simpson",
-      "Hank Hill",
-      "Peter Griffin",
-      "Al Bundy"
+      "Stewie",
+      "Glenn",
+      "Brian",
+      "Cleveland"
     ],
     "correctIndex": 2
   },
@@ -19821,12 +19821,12 @@
     "id": "q1635",
     "category": "Serie TV",
     "difficulty": "facile",
-    "text": "Quale serie racconta le vicende della famiglia Simpson?",
+    "text": "In quale città vive la famiglia Simpson?",
     "answers": [
-      "American Dad",
-      "I Simpson",
-      "I Griffin",
-      "South Park"
+      "Quahog",
+      "Springfield",
+      "South Park",
+      "Langley Falls"
     ],
     "correctIndex": 1
   },
@@ -19860,12 +19860,12 @@
     "id": "q1638",
     "category": "Serie TV",
     "difficulty": "facile",
-    "text": "Come si chiama il protagonista della serie \"Dexter\", analista forense e serial killer?",
+    "text": "Di che cosa è esperto Dexter Morgan nella polizia di Miami?",
     "answers": [
-      "Rust Cohle",
-      "Walter White",
-      "Frank Underwood",
-      "Dexter Morgan"
+      "Impronte digitali",
+      "Esplosivi",
+      "Interrogatori",
+      "Tracce di sangue"
     ],
     "correctIndex": 3
   },
@@ -19873,12 +19873,12 @@
     "id": "q1639",
     "category": "Serie TV",
     "difficulty": "facile",
-    "text": "Quale serie animata segue le disavventure di Peter Griffin e famiglia?",
+    "text": "Quale serie animata di Seth MacFarlane è ambientata a Quahog?",
     "answers": [
-      "Bob's Burgers",
+      "American Dad",
       "I Simpson",
       "I Griffin",
-      "American Dad"
+      "Bob's Burgers"
     ],
     "correctIndex": 2
   },
@@ -19964,11 +19964,11 @@
     "id": "q1646",
     "category": "Serie TV",
     "difficulty": "facile",
-    "text": "Come si chiama la città immaginaria in cui è ambientata la serie \"Twin Peaks\"?",
+    "text": "Quale serie di David Lynch è ambientata in una cittadina tra i boschi vicino al confine col Canada?",
     "answers": [
-      "South Park",
-      "Sunnydale",
-      "Springfield",
+      "X-Files",
+      "Fargo",
+      "Dark",
       "Twin Peaks"
     ],
     "correctIndex": 3
@@ -20003,7 +20003,7 @@
     "id": "q1649",
     "category": "Serie TV",
     "difficulty": "facile",
-    "text": "Quale serie è ambientata in un liceo di Riverdale, ispirata ai fumetti Archie?",
+    "text": "Quale serie ha per protagonisti Archie, Betty, Veronica e Jughead?",
     "answers": [
       "Riverdale",
       "Gossip Girl",
@@ -20055,12 +20055,12 @@
     "id": "q1653",
     "category": "Serie TV",
     "difficulty": "facile",
-    "text": "Come si chiama la giovane strega protagonista della serie \"Sabrina, vita da strega\" (reboot Netflix)?",
+    "text": "Come si chiama il gatto nero di \"Sabrina, vita da strega\"?",
     "answers": [
-      "Sabrina Spellman",
-      "Wednesday Addams",
-      "Hermione Granger",
-      "Willow Rosenberg"
+      "Salem",
+      "Binx",
+      "Luna",
+      "Grattastinchi"
     ],
     "correctIndex": 0
   },
@@ -20094,12 +20094,12 @@
     "id": "q1656",
     "category": "Serie TV",
     "difficulty": "facile",
-    "text": "Come si chiama il protagonista detective della serie \"Sherlock\" della BBC?",
+    "text": "A quale indirizzo abita lo Sherlock della serie BBC?",
     "answers": [
-      "Sherlock Holmes",
-      "Mycroft Holmes",
-      "Greg Lestrade",
-      "John Watson"
+      "221B di Baker Street",
+      "10 di Downing Street",
+      "4 di Privet Drive",
+      "12 di Grimmauld Place"
     ],
     "correctIndex": 0
   },
@@ -20185,7 +20185,7 @@
     "id": "q1663",
     "category": "Serie TV",
     "difficulty": "medio",
-    "text": "Quale serie segue le vicende della famiglia Lyon, proprietaria dell'etichetta discografica hip-hop \"Empire\", ambientata a New York?",
+    "text": "Quale serie racconta la lotta per l'etichetta musicale di Lucious Lyon e della ex moglie Cookie?",
     "answers": [
       "Vinyl",
       "Star",
@@ -20250,12 +20250,12 @@
     "id": "q1668",
     "category": "Serie TV",
     "difficulty": "medio",
-    "text": "Come si chiama il dottore protagonista della serie \"Dr. House\", noto per il suo cinismo?",
+    "text": "Da quale farmaco è dipendente il protagonista di \"Dr. House\"?",
     "answers": [
-      "Gregory House",
-      "Lisa Cuddy",
-      "James Wilson",
-      "Eric Foreman"
+      "Vicodin",
+      "Valium",
+      "Prozac",
+      "Xanax"
     ],
     "correctIndex": 0
   },
@@ -20289,12 +20289,12 @@
     "id": "q1672",
     "category": "Serie TV",
     "difficulty": "medio",
-    "text": "Come si chiama la protagonista della serie \"Fleabag\", nota per rompere la quarta parete?",
+    "text": "A chi si rivolge di continuo la protagonista di \"Fleabag\"?",
     "answers": [
-      "Belinda",
-      "Fleabag (senza nome proprio rivelato)",
-      "Claire",
-      "Boo"
+      "Al suo gatto",
+      "Al pubblico",
+      "Al suo diario",
+      "Alla madre"
     ],
     "correctIndex": 1
   },
@@ -20345,7 +20345,7 @@
     "answers": [
       "Aunt Lydia",
       "Serena Joy",
-      "June Osborne (Offred)",
+      "June Osborne",
       "Moira"
     ],
     "correctIndex": 2
@@ -20370,7 +20370,7 @@
     "text": "Come si chiama il protagonista adolescente con poteri telecinetici della serie \"Stranger Things\"?",
     "answers": [
       "Will Byers",
-      "Undici (Eleven)",
+      "Undici",
       "Max Mayfield",
       "Mike Wheeler"
     ],
@@ -20393,12 +20393,12 @@
     "id": "q1680",
     "category": "Serie TV",
     "difficulty": "medio",
-    "text": "Come si chiama il consigliere della Mano del Re, membro della famiglia Lannister, protagonista de \"Il Trono di Spade\"?",
+    "text": "Come si chiama il fratello minore di Cersei e Jaime nel \"Trono di Spade\"?",
     "answers": [
-      "Varys",
-      "Tyrion Lannister",
-      "Petyr Baelish",
-      "Bronn"
+      "Tywin",
+      "Tyrion",
+      "Kevan",
+      "Lancel"
     ],
     "correctIndex": 1
   },
@@ -20419,10 +20419,10 @@
     "id": "q1682",
     "category": "Serie TV",
     "difficulty": "difficile",
-    "text": "Quale serie è ambientata in una cittadina della Louisiana, seguendo due detective sulle tracce di un serial killer rituale?",
+    "text": "Quale serie, nella prima stagione, segue Rust Cohle e Marty Hart in Louisiana?",
     "answers": [
       "Broadchurch",
-      "True Detective (prima stagione)",
+      "True Detective",
       "Mindhunter",
       "The Killing"
     ],
@@ -20536,12 +20536,12 @@
     "id": "q1691",
     "category": "Serie TV",
     "difficulty": "difficile",
-    "text": "Come si chiama il protagonista della serie \"Better Call Saul\", spin-off/prequel di Breaking Bad?",
+    "text": "Come si chiama davvero l'avvocato Saul Goodman?",
     "answers": [
-      "Gus Fring",
-      "Jimmy McGill (Saul Goodman)",
-      "Walter White",
-      "Mike Ehrmantraut"
+      "Howard Hamlin",
+      "Jimmy McGill",
+      "Mike Ehrmantraut",
+      "Gus Fring"
     ],
     "correctIndex": 1
   },
@@ -20562,12 +20562,12 @@
     "id": "q1693",
     "category": "Serie TV",
     "difficulty": "difficile",
-    "text": "Come si chiama il creatore della serie \"Lost\", nota per il suo finale controverso?",
+    "text": "Chi diresse l'episodio pilota di \"Lost\"?",
     "answers": [
-      "Damon Lindelof da solo",
-      "Ryan Murphy",
-      "J.J. Abrams (con Damon Lindelof e Carlton Cuse)",
-      "Vince Gilligan"
+      "David Fincher",
+      "Ron Howard",
+      "J.J. Abrams",
+      "Joss Whedon"
     ],
     "correctIndex": 2
   },
@@ -20679,11 +20679,11 @@
     "id": "q1704",
     "category": "Serie TV",
     "difficulty": "difficile",
-    "text": "Quale miniserie del 2019 racconta gli eventi del disastro nucleare di Chernobyl?",
+    "text": "Quale miniserie HBO del 2019 racconta un incidente nucleare in Unione Sovietica?",
     "answers": [
-      "Fukushima 50",
-      "Meltdown",
       "The Days",
+      "Meltdown",
+      "Manhattan",
       "Chernobyl"
     ],
     "correctIndex": 3
@@ -20735,7 +20735,7 @@
     "answers": [
       "Trapped",
       "The Bridge",
-      "The Killing (Forbrydelsen)",
+      "The Killing",
       "Borgen"
     ],
     "correctIndex": 2
@@ -23409,7 +23409,7 @@
     "id": "q1916",
     "category": "Sport",
     "difficulty": "facile",
-    "text": "In quale stile nuotava soprattutto Federica Pellegrini?",
+    "text": "Qual era la specialità di Federica Pellegrini nel nuoto?",
     "answers": [
       "Stile libero",
       "Farfalla",
@@ -24371,7 +24371,7 @@
     "id": "q1990",
     "category": "Cinema e TV",
     "difficulty": "medio",
-    "text": "Quale studio giapponese ha prodotto \"La città incantata\"?",
+    "text": "Quale casa d'animazione giapponese ha prodotto \"La città incantata\"?",
     "answers": [
       "Madhouse",
       "Sunrise",
@@ -26168,7 +26168,7 @@
     "text": "Quale vino liquoroso spagnolo invecchia con il metodo soleras?",
     "answers": [
       "Rioja",
-      "Sherry (Jerez)",
+      "Sherry",
       "Cava",
       "Porto"
     ],
@@ -27101,7 +27101,7 @@
     "id": "q2200",
     "category": "Arte",
     "difficulty": "facile",
-    "text": "Quale monumento di Parigi fu costruito da Gustave Eiffel per l'Expo del 1889?",
+    "text": "Quale monumento di Parigi fu costruito per l'Expo del 1889?",
     "answers": [
       "Centre Pompidou",
       "Sacré-Cœur",
@@ -28248,7 +28248,7 @@
     "text": "Quale struttura dati segue la logica LIFO?",
     "answers": [
       "Albero",
-      "Pila (stack)",
+      "Pila",
       "Tabella hash",
       "Coda (queue)"
     ],
@@ -28570,12 +28570,12 @@
     "id": "q2313",
     "category": "Fisica",
     "difficulty": "facile",
-    "text": "Qual è l'unità di misura della frequenza dei giri, abbreviata \"rpm\"?",
+    "text": "Cosa significa la sigla \"rpm\"?",
     "answers": [
-      "Radianti al metro",
+      "Metri al minuto",
       "Giri al minuto",
       "Giri al metro",
-      "Resistenza per minuto"
+      "Giri al millimetro"
     ],
     "correctIndex": 1
   },
@@ -30013,12 +30013,12 @@
     "id": "q2424",
     "category": "Cultura generale",
     "difficulty": "facile",
-    "text": "In quale gioco si dice \"scacco matto\"?",
+    "text": "Quale pezzo degli scacchi si muove a L?",
     "answers": [
-      "Scacchi",
-      "Backgammon",
-      "Dama",
-      "Domino"
+      "Cavallo",
+      "Alfiere",
+      "Torre",
+      "Regina"
     ],
     "correctIndex": 0
   },
@@ -30936,12 +30936,12 @@
     "id": "q2495",
     "category": "Automobili e Motori",
     "difficulty": "difficile",
-    "text": "Chi fondò la Lamborghini nel 1963?",
+    "text": "Che cosa produceva Ferruccio Lamborghini prima delle auto sportive?",
     "answers": [
-      "Giampaolo Dallara",
-      "Giotto Bizzarrini",
-      "Horacio Pagani",
-      "Ferruccio Lamborghini"
+      "Aerei",
+      "Motociclette",
+      "Camion",
+      "Trattori"
     ],
     "correctIndex": 3
   },
@@ -32407,7 +32407,7 @@
     "difficulty": "difficile",
     "text": "Come si chiama la distanza tra la mezzeria del cerchio e il piano di appoggio al mozzo?",
     "answers": [
-      "Offset (ET)",
+      "Offset",
       "Interasse",
       "Passo",
       "Canale"
@@ -34251,7 +34251,7 @@
     "id": "q2750",
     "category": "Serie TV",
     "difficulty": "impossibile",
-    "text": "Quale serie, creata da Patrick McGoohan, vede una spia prigioniera nel \"Villaggio\"?",
+    "text": "Quale serie, creata da Patrick McGoohan, vede una spia rinchiusa in un misterioso \"Villaggio\"?",
     "answers": [
       "Il prigioniero",
       "Agente speciale",

@@ -40,6 +40,17 @@ for (const [nome, list] of [['domande', questionBank.getAll()], ['problemi', bra
   check(/già nel mazzo/.test(errore || ''), 'chi aggiunge una domanda già presente viene avvisato');
 }
 
+{
+  // Una domanda non deve contenere la propria risposta ("Quale azienda produce la Nintendo
+  // Switch?"), né farla riconoscere perché è l'unica con una precisazione tra parentesi.
+  const parole = (t) => ` ${t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const list = questionBank.getAll();
+  const dette = list.filter((q) => { const g = parole(q.answers[q.correctIndex]); return g.trim().length > 2 && parole(q.text).includes(g); });
+  check(dette.length === 0, `nessuna domanda contiene la propria risposta${dette.length ? ' — ' + dette.map((q) => q.id).join(', ') : ''}`);
+  const parentesi = list.filter((q) => q.answers[q.correctIndex].includes('(') && q.answers.filter((x) => x.includes('(')).length === 1);
+  check(parentesi.length === 0, `nessuna risposta giusta si riconosce dalla parentesi${parentesi.length ? ' — ' + parentesi.map((q) => q.id).join(', ') : ''}`);
+}
+
 // ---- 2. Domande: mai due volte finché ce n'è una nuova ---------------------
 {
   const memory = new SessionMemory();

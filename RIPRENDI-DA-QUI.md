@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, cinque suite in `test/`, 230 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, cinque suite in `test/`, 232 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -121,6 +121,9 @@ manche iniziata non poteva più consegnare parole né votare).
   23ª, Calcio oltre la 50ª, Formula 1 oltre la 150ª.
 - Mazzo: 1028 domande nuove, 125 tolte (quasi tutte seconde copie della stessa domanda scritta in
   altro modo, che nessuna memoria può riconoscere). `addQuestion` ora rifiuta i doppioni esatti.
+- Il 22/12 sera riscritte 195 domande vecchie che si tradivano da sole (la risposta, o una sua
+  parola, era nel testo) e tolte 26 parentesi presenti solo nella risposta giusta. Un test in
+  `test_ripetizioni.js` blocca i casi netti; quelli parziali vanno guardati a occhio.
 - Brainfighting: 348 problemi nuovi generati da formule (testo e risposta escono dallo stesso
   conto) e 40 pietanze scritte a mano.
 - Le domande sono scritte da Claude: quelle nuove sono state rilette e controllate a campione,
