@@ -64,7 +64,8 @@ async function fillCell(page, idx, name) {
     await a.fill('#input-nickname', 'Fabio');
     await a.click('#btn-goto-create');
     await a.click('#opt-mode [data-value="brainfight"]');
-    await a.click('[data-value="Geografia"]');
+    await a.click('.topic[data-value="Geografia"]');
+    await a.click('#btn-create-next');
     await a.click('#btn-create-confirm');
     await sleep(600);
     const code = (await a.textContent('#lobby-code')).trim();

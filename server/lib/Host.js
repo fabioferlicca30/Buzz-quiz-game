@@ -335,12 +335,12 @@ const LINES = {
   brainfightingStart: {
     family: [
       'Il torneo normale non è bastato a decidere un vincitore: si passa al brainfighting! Da qui si vince coi neuroni, non con la fortuna.',
-      'Benvenuti al brainfighting: calcoli a mente, un pulsante rosso, e zero pietà. Chi arriva prima a 3 punti vince tutto.',
+      'Benvenuti al brainfighting: calcoli a mente, un pulsante rosso, e zero pietà. Chi arriva prima a {punti} vince tutto.',
       'Ora niente più risposte per tutti: solo chi si prenota per primo può rispondere. Preparate le meningi.',
     ],
     unfiltered: [
       'Il torneo normale non ha deciso niente: si passa al brainfighting, dove scoprirete se avete un cervello o solo un braccio veloce sul pulsante.',
-      'Brainfighting, gente: calcoli a mente e un pulsante rosso. Vince chi arriva a 3 punti, gli altri possono solo guardare e soffrire.',
+      'Brainfighting, gente: calcoli a mente e un pulsante rosso. Vince chi arriva a {punti}, gli altri possono solo guardare e soffrire.',
     ],
   },
   brainfightNobodyBuzzed: {
@@ -386,11 +386,11 @@ const LINES = {
   },
   brainfightWinner: {
     family: [
-      '{name} arriva per primo a 3 punti: il cervello ha vinto, il brainfighting è suo!',
-      'Tre punti, partita chiusa: {name} vince il brainfighting a suon di calcoli giusti!',
+      '{name} arriva per primo a {punti}: il cervello ha vinto, il brainfighting è suo!',
+      'Partita chiusa a {punti}: {name} vince il brainfighting a suon di calcoli giusti!',
     ],
     unfiltered: [
-      '{name} arriva a 3 punti e si aggiudica il brainfighting: per una volta il cervello ha battuto tutto il resto.',
+      '{name} arriva a {punti} e si aggiudica il brainfighting: per una volta il cervello ha battuto tutto il resto.',
     ],
   },
   impostorStart: {
@@ -582,6 +582,12 @@ const MOODS = {
   impostorGuessed: 'evil',
 };
 
+// Battute che fanno partire i coriandoli DURANTE la partita. Quelle che annunciano il campione
+// (brainfightWinner, eliminationChampion, finalWinner) non ci sono apposta: la schermata finale
+// arriva subito dopo e la festa la fa lei. Prima partivano tre lanci di fila, e il mucchio del
+// primo era già a terra quando cominciavano a cadere i coriandoli del finale.
+const PARTY_LINES = new Set(['gridWinner', 'impostorCaught']);
+
 function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
@@ -611,7 +617,7 @@ function say(key, vars = {}, ctx = {}) {
   for (const [k, v] of Object.entries(vars)) {
     line = line.split(`{${k}}`).join(v);
   }
-  return { text: line, mood: MOODS[key] || 'neutral' };
+  return { text: line, mood: MOODS[key] || 'neutral', party: PARTY_LINES.has(key) };
 }
 
 module.exports = { say };

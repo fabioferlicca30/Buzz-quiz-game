@@ -9,7 +9,7 @@
 <link rel="preload" href="fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body data-screen="screen-home">
 
 <!-- Fondale da studio TV: due fari fermi dall'alto e il pavimento lucido -->
 <div class="stage-lights" aria-hidden="true">
@@ -59,100 +59,133 @@
   </div>
 </div>
 
-<!-- HOME -->
+<!-- HOME: sopra lo studio col logo, sotto il controller. Il presentatore è un pupazzo su
+     un bastone, e spunta da dietro al controller. -->
 <section id="screen-home" class="screen active">
-  <div class="logo-wrap">
-    <h1 class="logo"><span class="logo-quiz">Quiz</span><span class="logo-party">Party</span></h1>
-    <div class="logo-keys" aria-hidden="true"><i class="k k-yellow"></i><i class="k k-blue"></i><i class="k k-orange"></i><i class="k k-green"></i></div>
-    <p class="tagline">Il quiz da giocare insieme, ognuno col suo telefono</p>
-  </div>
-
-  <div class="card card-home">
-    <label for="input-nickname">Il tuo nome</label>
-    <input id="input-nickname" type="text" maxlength="16" placeholder="Es. Fabio" autocomplete="nickname" />
-
-    <div class="btn-stack">
-      <button class="btn btn-primary" id="btn-goto-create">Crea partita</button>
-      <button class="btn btn-secondary" id="btn-goto-join">Ho un codice</button>
-      <button class="btn btn-secondary" id="btn-goto-public">Partite pubbliche</button>
-      <button class="btn btn-ghost" id="btn-goto-newquestion">Aggiungi una domanda</button>
+  <div class="home-stage">
+    <div class="logo-wrap">
+      <h1 class="logo"><span class="logo-quiz">Quiz</span><span class="logo-party">Party</span></h1>
+      <p class="tagline">Il quiz da giocare insieme, ognuno col suo telefono</p>
     </div>
+    <div class="home-host" id="home-host" aria-hidden="true"></div>
   </div>
-  <p class="error" id="home-error"></p>
+
+  <div class="console">
+    <label for="input-nickname">Come ti chiami?</label>
+    <input id="input-nickname" type="text" maxlength="16" placeholder="Il tuo nome" autocomplete="nickname" />
+    <p class="error" id="home-error"></p>
+    <button class="btn btn-primary" id="btn-goto-create">Crea partita</button>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-goto-join">Ho un codice</button>
+      <button class="btn btn-secondary" id="btn-goto-public">Partite aperte</button>
+    </div>
+    <button class="btn btn-ghost" id="btn-goto-newquestion">Aggiungi una domanda</button>
+  </div>
 </section>
 
-<!-- CREA PARTITA -->
-<section id="screen-create" class="screen">
-  <h2>Crea partita</h2>
-  <div class="card">
-    <label>Visibilità</label>
-    <div class="segmented" id="opt-visibility">
-      <button class="seg-btn active" data-value="private">Chiusa (con codice)</button>
-      <button class="seg-btn" data-value="public">Aperta (chiunque)</button>
-    </div>
-
-    <label>Modalità</label>
-    <div class="segmented" id="opt-mode">
-      <button class="seg-btn mode-btn active" data-value="rush"><b>Rush</b><span>Più sei veloce, più punti prendi</span></button>
-      <button class="seg-btn mode-btn" data-value="classic"><b>Classica</b><span>Punti fissi, 10 secondi per rispondere</span></button>
-      <button class="seg-btn mode-btn" data-value="brainfight"><b>Solo Brainfighting</b><span>Dritti alla sfida finale: buzzer, calcoli e griglie</span></button>
-      <button class="seg-btn mode-btn" data-value="impostor"><b>Impostore</b><span>Uno di voi bluffa. Servono almeno 5 giocatori</span></button>
-    </div>
-
-    <label>Livello</label>
-    <div class="segmented segmented-grid" id="opt-difficulty">
-      <button class="seg-btn" data-value="facile">Facile</button>
-      <button class="seg-btn active" data-value="misto">Misto</button>
-      <button class="seg-btn" data-value="medio">Medio</button>
-      <button class="seg-btn" data-value="difficile">Difficile</button>
-      <button class="seg-btn" data-value="superdifficile">Super difficile</button>
-      <button class="seg-btn" data-value="impossibile">Impossibile</button>
-    </div>
-    <p class="muted small">"Misto" parte facile e sale di livello turno dopo turno nella fase a eliminazione, fino a "Impossibile". Gli altri livelli partono già a quel grado di difficoltà.</p>
-
-    <label>Categorie (puoi selezionarne più di una)</label>
-    <div class="category-picker" id="category-picker">
-      <button type="button" class="cat-chip active" id="cat-chip-tutte" data-value="tutte">Tutte</button>
-    </div>
-    <p class="muted small" id="niche-hint">Le categorie speciali (es. Formula 1, Calcio...) non sono incluse in "Tutte": selezionale qui esplicitamente, anche insieme ad altre.</p>
-
-    <label>Presentatore</label>
-    <div class="segmented" id="opt-hostmode">
-      <button class="seg-btn mode-btn active" data-value="family"><b>Family friendly</b><span>Prende in giro, ma con garbo</span></button>
-      <button class="seg-btn mode-btn" data-value="unfiltered"><b>Sboccato</b><span>Niente filtri, solo per adulti</span></button>
-    </div>
-    <p class="error" id="hostmode-warning" style="display:none">⚠️ Il presentatore "sboccato" usa un linguaggio diretto, sarcastico e a tratti volgare (nessun contenuto discriminatorio, solo prese in giro sul gioco). Adatto a un pubblico adulto.</p>
-
-    <label>Punti per la vittoria (sfida finale)</label>
-    <div class="segmented" id="opt-winningscore">
-      <button class="seg-btn" data-value="1">1</button>
-      <button class="seg-btn" data-value="2">2</button>
-      <button class="seg-btn active" data-value="3">3</button>
-      <button class="seg-btn" data-value="5">5</button>
-      <button class="seg-btn" data-value="7">7</button>
-    </div>
-    <p class="muted small">Quanti punti servono per vincere il brainfighting, cioè la sfida che chiude la partita. Più alto, più lunga: con 3 si sta sui dieci minuti, con 7 si va molto oltre.</p>
-
-    <div id="impostor-settings" class="hidden">
-      <label>Manche (modalità Impostore)</label>
-      <div class="segmented" id="opt-manches">
-        <button class="seg-btn active" data-value="0">Una a testa</button>
-        <button class="seg-btn" data-value="3">3</button>
-        <button class="seg-btn" data-value="5">5</button>
-        <button class="seg-btn" data-value="8">8</button>
-      </div>
-      <p class="muted small">"Una a testa" significa tante manche quanti sono i giocatori. Chi fa l'impostore viene sorteggiato dando più probabilità a chi lo è stato meno volte, ma mai in modo prevedibile: nemmeno all'ultima manche si può sapere in anticipo a chi tocca.</p>
-    </div>
-
-    <button class="btn btn-primary" id="btn-create-confirm">Crea la partita</button>
-    <button class="btn btn-ghost" id="btn-create-back">Indietro</button>
+<!-- CREA PARTITA: tre passi, e il primo è una domanda del gioco con i suoi quattro tasti -->
+<section id="screen-create" class="screen" data-step="mode">
+  <div class="create-top">
+    <button class="icon-key" id="btn-create-back" aria-label="Indietro"><svg class="ic" aria-hidden="true"><use href="icons.svg#indietro"></use></svg></button>
+    <div class="create-lamps" id="create-lamps" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
+
+  <!-- Passo 1: la modalità -->
+  <div class="create-step" data-step="mode">
+    <div class="monitor"><h2 class="question-text">A che gioco giochiamo?</h2></div>
+    <div class="mode-keys" id="opt-mode">
+      <button class="key key-yellow" data-value="rush"><svg class="ic" aria-hidden="true"><use href="icons.svg#rush"></use></svg><span class="key-text"><b>Rush</b><span>Più sei veloce, più punti prendi</span></span></button>
+      <button class="key key-blue" data-value="classic"><svg class="ic" aria-hidden="true"><use href="icons.svg#classic"></use></svg><span class="key-text"><b>Classica</b><span>Punti fissi, dieci secondi a domanda</span></span></button>
+      <button class="key key-orange" data-value="brainfight"><svg class="ic" aria-hidden="true"><use href="icons.svg#brainfight"></use></svg><span class="key-text"><b>Brainfighting</b><span>Dritti alla sfida finale: buzzer, calcoli e griglie</span></span></button>
+      <button class="key key-green" data-value="impostor"><svg class="ic" aria-hidden="true"><use href="icons.svg#impostor"></use></svg><span class="key-text"><b>Impostore</b><span>Uno di voi bluffa. Si gioca almeno in cinque</span></span></button>
+    </div>
+  </div>
+
+  <!-- Passo 2: le discipline (l'Impostore non ne ha, e lo salta) -->
+  <div class="create-step hidden" data-step="topics">
+    <div class="monitor"><h2 class="question-text">Su cosa vi sfidate?</h2></div>
+    <div class="topic-board" id="category-picker">
+      <button type="button" class="topic active" id="cat-chip-tutte" data-value="tutte" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="icons.svg#tutte"></use></svg><span>Tutte</span></button>
+    </div>
+    <div id="topic-special-wrap">
+      <h3>Per intenditori</h3>
+      <p class="muted small">Non sono comprese in "Tutte".</p>
+      <div class="topic-board topic-board-special" id="topic-special"></div>
+    </div>
+  </div>
+
+  <!-- Passo 3: i dettagli, già pronti sulle scelte più comuni -->
+  <div class="create-step hidden" data-step="details">
+    <div class="monitor"><h2 class="question-text">Come la volete?</h2></div>
+    <div class="details">
+      <div class="detail" data-for="quiz">
+        <h3 id="lbl-level">Livello</h3>
+        <div class="level-picker" id="opt-difficulty" role="group" aria-labelledby="lbl-level">
+          <button class="seg-btn level-mix active" data-value="misto">Misto</button>
+          <div class="level-bars">
+            <button class="seg-btn level-bar" data-value="facile" aria-label="Facile"><i></i></button>
+            <button class="seg-btn level-bar" data-value="medio" aria-label="Medio"><i></i></button>
+            <button class="seg-btn level-bar" data-value="difficile" aria-label="Difficile"><i></i></button>
+            <button class="seg-btn level-bar" data-value="superdifficile" aria-label="Super difficile"><i></i></button>
+            <button class="seg-btn level-bar" data-value="impossibile" aria-label="Impossibile"><i></i></button>
+          </div>
+        </div>
+        <p class="detail-hint" id="level-hint"></p>
+      </div>
+
+      <div class="detail hidden" data-for="impostor" id="impostor-settings">
+        <h3 id="lbl-manches">Manche</h3>
+        <div class="pick-row" id="opt-manches" role="group" aria-labelledby="lbl-manches">
+          <button class="seg-btn wide active" data-value="0">Una a testa</button>
+          <button class="seg-btn" data-value="3">3</button>
+          <button class="seg-btn" data-value="5">5</button>
+          <button class="seg-btn" data-value="8">8</button>
+        </div>
+        <p class="detail-hint">L'impostore si sorteggia ogni volta: nemmeno all'ultima manche si può indovinare a chi tocca.</p>
+      </div>
+
+      <div class="detail" data-for="quiz">
+        <h3 id="lbl-points">Punti per vincere la sfida finale</h3>
+        <div class="pick-row" id="opt-winningscore" role="group" aria-labelledby="lbl-points">
+          <button class="seg-btn" data-value="1">1</button>
+          <button class="seg-btn" data-value="2">2</button>
+          <button class="seg-btn active" data-value="3">3</button>
+          <button class="seg-btn" data-value="5">5</button>
+          <button class="seg-btn" data-value="7">7</button>
+        </div>
+      </div>
+
+      <div class="detail">
+        <h3 id="lbl-host">Presentatore</h3>
+        <div class="pick-pair" id="opt-hostmode" role="group" aria-labelledby="lbl-host">
+          <button class="seg-btn host-pick active" data-value="family"><span class="host-face" data-mood="happy"></span><span class="pick-text"><b>Educato</b><span>Prende in giro con garbo</span></span></button>
+          <button class="seg-btn host-pick" data-value="unfiltered"><span class="host-face" data-mood="evil"></span><span class="pick-text"><b>Sboccato</b><span>Senza filtri, per adulti</span></span></button>
+        </div>
+      </div>
+
+      <div class="detail">
+        <h3 id="lbl-room">Chi può entrare</h3>
+        <div class="pick-pair" id="opt-visibility" role="group" aria-labelledby="lbl-room">
+          <button class="seg-btn active" data-value="private"><svg class="ic" aria-hidden="true"><use href="icons.svg#codice"></use></svg><span class="pick-text"><b>Con il codice</b></span></button>
+          <button class="seg-btn" data-value="public"><svg class="ic" aria-hidden="true"><use href="icons.svg#aperta"></use></svg><span class="pick-text"><b>Chiunque</b></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <p class="error" id="create-error"></p>
+
+  <!-- La barra in fondo compare dal secondo passo: al primo si va avanti toccando il tasto -->
+  <div class="create-bar" id="create-bar">
+    <p class="create-recap" id="create-recap"></p>
+    <button class="btn btn-primary" id="btn-create-next">Avanti</button>
+    <button class="btn btn-primary" id="btn-create-confirm">Crea la partita</button>
+  </div>
 </section>
 
 <!-- PARTITE PUBBLICHE -->
 <section id="screen-public" class="screen">
-  <h2>Partite pubbliche</h2>
+  <h2>Partite aperte</h2>
   <div class="card">
     <div id="public-list" class="public-list"><p class="muted">Ricerca in corso...</p></div>
     <button class="btn btn-ghost" id="btn-public-back">Indietro</button>
@@ -223,11 +256,11 @@
       <p class="muted">Codice partita</p>
       <div class="lobby-code" id="lobby-code"></div>
     </div>
-    <p class="muted" id="lobby-settings"></p>
+    <div id="lobby-settings" class="lobby-settings"></div>
     <h3>Giocatori</h3>
     <ul id="lobby-players" class="player-list"></ul>
     <button class="btn btn-primary" id="btn-start-game">Avvia partita</button>
-    <p class="muted" id="lobby-wait-msg">In attesa che il presentatore avvii la partita...</p>
+    <p class="muted" id="lobby-wait-msg">Si comincia quando chi ha creato la stanza avvia la partita.</p>
   </div>
   <p class="error" id="lobby-error"></p>
 </section>
@@ -412,7 +445,7 @@
     </div>
 
     <button class="btn btn-primary" id="btn-play-again">Nuova partita</button>
-    <p class="muted" id="final-wait-msg">In attesa che il presentatore avvii una nuova partita...</p>
+    <p class="muted" id="final-wait-msg">Si rigioca quando chi ha creato la stanza avvia una nuova partita.</p>
     <button class="btn btn-ghost" id="btn-exit-session">Esci e torna alla home</button>
   </div>
 </section>

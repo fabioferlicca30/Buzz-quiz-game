@@ -161,6 +161,7 @@ quiz-party/
 ├── public/
 │   ├── index.html            # Schermate + markup del pupazzo SVG
 │   ├── style.css             # Grafica: studio TV di sera, tasti di plastica stile controller
+│   ├── icons.svg             # Icone di modalità e discipline (Phosphor, licenza MIT)
 │   ├── fonts/                # Lilita One e Rubik, ospitati qui (licenza OFL), niente Google Fonts
 │   └── app.js                # Tutta la logica del client (schermate, socket, pupazzo)
 └── test/                     # Test automatici: `npm test`
@@ -172,14 +173,14 @@ quiz-party/
 npm test
 ```
 
-Quattro suite, 145 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Quattro suite, 163 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
 - `test_impostor.js` — regole della modalità impostore: parole, voto, morra, punteggio, imprevedibilità del ruolo;
 - `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 

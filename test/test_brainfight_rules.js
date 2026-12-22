@@ -127,7 +127,7 @@ function trappola() {
     }
   }
   check(Boolean(scena), 'trovata una griglia vera in cui un nome è valido in due caselle');
-  if (!scena) return finale();
+  if (!scena) return festa();
 
   const r = room(['ada', 'bruno']);
   const io = fakeIo();
@@ -162,8 +162,43 @@ function trappola() {
     await running;
     const fuori = await esito((cb) => r.clearGridCell('sock-ada', scena.a, cb));
     check(Boolean(fuori.error), 'a griglia chiusa non si libera più niente');
-    finale();
+    return festa();
   })();
+}
+
+// ---- 4c. Una festa sola: niente coriandoli per la griglia che decide la partita ---
+// Segnalato guardando il finale: i coriandoli della griglia vinta erano già a terra quando
+// cominciavano a cadere quelli della schermata finale.
+async function festa() {
+  const gioca = async (winningScore) => {
+    const r = room(['ada', 'bruno'], { winningScore });
+    const grid = gridGame.generateGrid('Calcio');
+    const io = fakeIo();
+    const scores = new Map([['sock-ada', 0], ['sock-bruno', 0]]);
+    const running = r.runGridChallenge(io, grid, ['sock-ada', 'sock-bruno'], scores);
+    const cell = grid.cells[0];
+    r.submitGridAnswer('sock-ada', 0, gridGame.solutionsFor(grid.datasetKey, cell.row, cell.col)[0], () => {});
+    r.giveUpGrid('sock-ada', () => {});
+    r.giveUpGrid('sock-bruno', () => {});
+    await running;
+    return io.sent.filter((e) => e.name === 'host:say').map((e) => e.payload.party);
+  };
+  check((await gioca(3)).includes(true), 'vincere una griglia a partita aperta fa partire i coriandoli');
+  check(!(await gioca(1)).includes(true), 'se la griglia decide la partita no: la festa la fa la schermata finale');
+  const host = require('../server/lib/Host');
+  check(['brainfightWinner', 'eliminationChampion', 'finalWinner'].every((k) => host.say(k, { name: 'Ada' }).party === false),
+    'e nemmeno le battute che annunciano il campione ne lanciano altri');
+
+  check(room(['a'], { winningScore: 1 }).winningScoreText() === '1 punto' && room(['a'], { winningScore: 7 }).winningScoreText() === '7 punti', 'il traguardo si legge bene sia al singolare sia al plurale');
+  let battute = '';
+  for (let i = 0; i < 200; i++) for (const k of ['brainfightingStart', 'brainfightWinner']) for (const mode of ['family', 'unfiltered']) battute += host.say(k, { name: 'Ada', punti: '7 punti' }, { mode }).text;
+  check(!/3 punti|tre punti|\{/i.test(battute), 'il presentatore dice il traguardo della stanza, non sempre 3');
+
+  // ---- 4d. I dati della stanza arrivano dal telefono di chi la crea ------
+  const furbo = room(['ada'], { categories: ['Calcio', '<img src=x onerror=alert(1)>', 'Calcio', { a: 1 }], difficulty: '<b>x</b>' });
+  check(furbo.categories.length === 1 && furbo.categories[0] === 'Calcio', 'le discipline inventate vengono scartate');
+  check(furbo.difficulty === 'misto', 'e un livello che non esiste torna su misto');
+  finale();
 }
 
 function finale() {

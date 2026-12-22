@@ -5,6 +5,8 @@ const http = require('http');
 const { Server } = require('socket.io');
 
 const questionBank = require('./lib/QuestionBank');
+const brainfightingBank = require('./lib/BrainfightingBank');
+const gridGame = require('./lib/GridGame');
 const { GameRoom } = require('./lib/GameRoom');
 
 const app = express();
@@ -17,7 +19,14 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.get('/api/categories', (req, res) => {
-  res.json({ categories: questionBank.getCategories(), nicheCategories: questionBank.getNicheCategories() });
+  // Non tutte le discipline hanno contenuti per la sfida finale (problemi a buzzer o griglie):
+  // chi crea una partita "Solo Brainfighting" deve poter scegliere solo quelle che ce li hanno.
+  const brainfight = [...new Set([...brainfightingBank.getCategories(), ...gridGame.supportedCategories()])].sort();
+  res.json({
+    categories: questionBank.getCategories(),
+    nicheCategories: questionBank.getNicheCategories(),
+    brainfightCategories: brainfight,
+  });
 });
 
 app.post('/api/questions', (req, res) => {

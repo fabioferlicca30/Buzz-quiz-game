@@ -399,7 +399,9 @@ const ImpostorPhase = {
 
     const line = outcome === 'impostorGuessed' ? 'impostorGuessed'
       : outcome === 'impostorCaught' ? 'impostorCaught' : 'impostorEscaped';
-    io.to(this.code).emit('host:say', host.say(line, { name: this.nicknameOf(r.impostorId), word: r.word }, { mode: this.hostMode }));
+    const said = host.say(line, { name: this.nicknameOf(r.impostorId), word: r.word }, { mode: this.hostMode });
+    // All'ultima manche i coriandoli li fa la schermata finale, che arriva subito dopo.
+    io.to(this.code).emit('host:say', { ...said, party: said.party && r.manche < r.totalManches });
     await wait(T(this, 'reveal'));
   },
 

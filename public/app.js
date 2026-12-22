@@ -31,6 +31,7 @@
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    document.body.dataset.screen = id; // il CSS adatta lo sfondo e i margini alla schermata
   }
 
   // I nickname e le parole consegnate sono testo scritto dai giocatori: prima di finire in
@@ -48,12 +49,29 @@
   // aggiornare quando se ne aggiunge una: con i ternari sparsi, l'impostore era finito a
   // "Classica" senza che nessuno se ne accorgesse.
   const MODE_LABELS = {
-    rush: { short: 'Rush', long: 'Rush (velocità)' },
-    classic: { short: 'Classica', long: 'Classica (10s, punti fissi)' },
-    brainfight: { short: 'Brainfighting 🧠', long: 'Solo Brainfighting 🧠' },
-    impostor: { short: 'Impostore 🕵️', long: 'Impostore 🕵️' },
+    rush: { short: 'Rush', long: 'Rush' },
+    classic: { short: 'Classica', long: 'Classica' },
+    brainfight: { short: 'Brainfighting', long: 'Brainfighting' },
+    impostor: { short: 'Impostore', long: 'Impostore' },
   };
   const modeLabel = (mode, kind = 'long') => (MODE_LABELS[mode] || MODE_LABELS.classic)[kind];
+
+  // Icone: un foglio solo (icons.svg), richiamate per nome.
+  const icon = (name) => `<svg class="ic" aria-hidden="true"><use href="icons.svg#${name}"></use></svg>`;
+  const TOPIC_ICONS = {
+    Storia: 'storia', Geografia: 'geografia', 'Scienza e Natura': 'scienza', Sport: 'sport',
+    'Cinema e TV': 'cinema', Musica: 'musica', Cucina: 'cucina', Letteratura: 'letteratura',
+    Arte: 'arte', Tecnologia: 'tecnologia', Fisica: 'fisica', Matematica: 'matematica',
+    'Cultura generale': 'cultura', 'Automobili e Motori': 'motori', 'Formula 1': 'f1',
+    'Ingegneria del Veicolo': 'veicolo', Calcio: 'calcio', 'Serie TV': 'serie',
+  };
+  const topicIcon = (name) => icon(TOPIC_ICONS[name] || 'altro'); // 'altro': discipline aggiunte da voi
+
+  // Una targhetta col nome della modalità, dello stesso colore del tasto con cui si sceglie.
+  const modePlate = (mode) => {
+    const m = MODE_LABELS[mode] ? mode : 'classic';
+    return `<span class="mode-plate mode-${m}">${icon(m)}${modeLabel(m)}</span>`;
+  };
 
   function setError(id, msg) {
     const el = document.getElementById(id);
@@ -146,17 +164,33 @@
       hostBubbleTimeout = setTimeout(() => bubble.classList.add('hidden'), 5200);
     }
 
-    if (mood === 'celebrate') spawnConfetti(60);
+    if (data && data.party) spawnConfetti(70);
   }
+
+  // Copia il pupazzo del presentatore dove serve (home, scelta del presentatore, scopa), con
+  // l'espressione voluta: è sempre lui, disegnato una volta sola in index.html.
+  function cloneMascot(target, mood) {
+    const original = document.querySelector('#mascot .mascot-svg');
+    if (!target || !original) return;
+    const copy = original.cloneNode(true);
+    copy.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+    copy.querySelector('.mouth').setAttribute('d', MASCOT_MOUTHS[mood]);
+    copy.querySelector('.eyebrow-l').setAttribute('d', MASCOT_BROWS[mood].l);
+    copy.querySelector('.eyebrow-r').setAttribute('d', MASCOT_BROWS[mood].r);
+    target.classList.add('mascot', 'mood-' + mood);
+    target.appendChild(copy);
+  }
+  cloneMascot(document.getElementById('home-host'), 'happy');
+  document.querySelectorAll('.host-face').forEach((el) => cloneMascot(el, el.dataset.mood));
 
   // ---- Coriandoli e presentatore con la scopa -----------------------------
   // I coriandoli cadono DAVANTI a tutto e si posano sul fondo dello schermo; poco dopo entra
   // il presentatore con una scopa e li spazza via mentre passa. I tocchi attraversano i
   // coriandoli (pointer-events: none), quindi niente resta mai bloccato sotto il mucchio.
   //
-  // Una festa sola alla volta: a fine partita partono due lanci quasi insieme, e con la scopa
-  // diventerebbero due passaggi sovrapposti. Se ne arriva un altro mentre i coriandoli stanno
-  // ancora cadendo, si aggiunge al mucchio; se la scopa è già in giro, si salta.
+  // Ogni festa comincia dal pavimento pulito. Se ne arriva una mentre a terra ci sono ancora i
+  // coriandoli di prima, quelli spariscono sotto al bordo prima che i nuovi arrivino in fondo:
+  // altrimenti si vedrebbe il mucchio già fatto mentre in alto stanno ancora cadendo.
   const CONFETTI_COLORS = ['#ffd21a', '#1677ee', '#ff7a1a', '#2fd162', '#ff2b3a', '#ffffff'];
   const BROOM_SVG = `<svg class="sweeper-broom" viewBox="0 0 90 86" aria-hidden="true">
     <line x1="8" y1="5" x2="50" y2="56" stroke="#090b33" stroke-width="10" stroke-linecap="round"/>
@@ -165,23 +199,38 @@
     <path d="M38 54 L62 46 L66 52 L43 60 Z" fill="#ff2b3a" stroke="#090b33" stroke-width="3" stroke-linejoin="round"/>
     <path d="M55 62 L63 80 M63 59 L72 77 M71 57 L80 73" stroke="#b07c00" stroke-width="2.5" stroke-linecap="round"/>
   </svg>`;
-  let confettiShow = null; // { pieces, sweepAt, sweepTimer, sweeping }
+  let confettiShow = null; // la festa in corso: { pieces, sweepTimer, sweeper }
 
   function prefersReducedMotion() {
     return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function clearConfetti() {
+    const show = confettiShow;
+    if (!show) return;
+    confettiShow = null;
+    clearTimeout(show.sweepTimer);
+    show.pieces.forEach((p) => {
+      if (p.swept) return;
+      p.swept = true;
+      const out = p.el.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 60px' }],
+        { duration: 260, easing: 'ease-in', fill: 'forwards' });
+      out.onfinish = () => p.el.remove();
+    });
+    if (show.sweeper) show.sweeper.remove();
   }
 
   function spawnConfetti(count) {
     if (prefersReducedMotion()) return;
     const layer = document.getElementById('confetti-layer');
     if (!layer || typeof layer.animate !== 'function') return;
-    if (confettiShow && confettiShow.sweeping) return;
-    if (!confettiShow) confettiShow = { pieces: [], sweepAt: 0, sweepTimer: null, sweeping: false };
-    const show = confettiShow;
+    clearConfetti();
+    const show = { pieces: [], sweepTimer: null, sweeper: null };
+    confettiShow = show;
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const n = Math.min(count || 40, vw < 600 ? 60 : 90);
+    const n = Math.round((count || 70) * (vw < 600 ? 1 : 1.5));
     let lastLanding = 0;
 
     for (let i = 0; i < n; i++) {
@@ -191,53 +240,51 @@
       layer.appendChild(el);
 
       const startX = Math.random() * vw;
-      const landX = Math.min(vw - 14, Math.max(4, startX + (Math.random() - 0.5) * 140));
-      const landY = vh - 12 - Math.random() * 48; // il "pavimento": una striscia in fondo
-      const midX = (startX + landX) / 2 + (Math.random() - 0.5) * 80;
-      const spin = (Math.random() < 0.5 ? -1 : 1) * (380 + Math.random() * 520);
+      const landX = Math.min(vw - 14, Math.max(4, startX + (Math.random() - 0.5) * 120));
+      const landY = vh - 14 - Math.pow(Math.random(), 1.6) * 46; // il mucchio, più fitto in basso
+      const sway = 14 + Math.random() * 26;
+      const phase = Math.random() * Math.PI * 2;
+      const turns = (Math.random() < 0.5 ? -1 : 1) * (200 + Math.random() * 400);
+      const flips = 360 * (1 + Math.floor(Math.random() * 3)); // si gira su se stesso, come carta vera
       const rest = Math.random() * 180 - 90;
-      const delay = Math.random() * 450;
-      const duration = 1500 + Math.random() * 1000;
+      const delay = Math.random() * 900; // non tutti insieme: una pioggia, non un blocco
+      const duration = 1500 + Math.random() * 900;
 
-      el.animate([
-        { transform: `translate(${startX}px, -30px) rotate(0deg)` },
-        { transform: `translate(${midX}px, ${landY * 0.5}px) rotate(${spin / 2}deg)`, offset: 0.5 },
-        { transform: `translate(${landX}px, ${landY}px) rotate(${rest}deg)` },
-      ], { duration, delay, easing: 'ease-in', fill: 'forwards' });
+      const STEPS = 7;
+      const frames = [];
+      for (let k = 0; k <= STEPS; k++) {
+        const t = k / STEPS;
+        const x = startX + (landX - startX) * t + Math.sin(phase + t * 7) * sway * (1 - t);
+        const y = -40 + (landY + 40) * t;
+        frames.push({ transform: `translate(${x}px, ${y}px) rotate(${rest + turns * (1 - t)}deg) rotateX(${flips * (1 - t)}deg)` });
+      }
+      // fill 'both': finché non tocca a lui, ogni pezzo aspetta sopra lo schermo (senza,
+      // quelli in ritardo restavano visibili ammucchiati nell'angolo in alto a sinistra).
+      el.animate(frames, { duration, delay, easing: 'linear', fill: 'both' });
 
       show.pieces.push({ el, x: landX, y: landY, angle: rest, swept: false });
       lastLanding = Math.max(lastLanding, delay + duration);
     }
 
     // La scopa parte poco dopo che l'ultimo coriandolo si è posato.
-    const at = Date.now() + lastLanding + 600;
-    if (at > show.sweepAt) {
-      show.sweepAt = at;
-      clearTimeout(show.sweepTimer);
-      show.sweepTimer = setTimeout(sweepConfetti, at - Date.now());
-    }
+    show.sweepTimer = setTimeout(sweepConfetti, lastLanding + 700);
   }
 
   function sweepConfetti() {
     const show = confettiShow;
     const layer = document.getElementById('confetti-layer');
     if (!show || !layer) return;
-    show.sweeping = true;
 
     // Il presentatore è lo stesso pupazzo del fumetto, copiato, con la faccia contenta.
     const sweeper = document.createElement('div');
     sweeper.className = 'sweeper';
     const host = document.createElement('div');
-    host.className = 'mascot mood-happy sweeper-host';
-    const original = document.querySelector('#mascot .mascot-svg');
-    if (original) {
-      const copy = original.cloneNode(true);
-      copy.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
-      host.appendChild(copy);
-    }
+    host.className = 'sweeper-host';
+    cloneMascot(host, 'happy');
     sweeper.appendChild(host);
     sweeper.insertAdjacentHTML('beforeend', BROOM_SVG);
     layer.appendChild(sweeper);
+    show.sweeper = sweeper;
     const broom = sweeper.querySelector('.sweeper-broom');
 
     const vw = window.innerWidth;
@@ -262,7 +309,7 @@
         ], { duration: 380 + Math.random() * 220, easing: 'ease-out', fill: 'forwards' });
         out.onfinish = () => p.el.remove();
       }
-      if (walk.playState !== 'finished') requestAnimationFrame(tick);
+      if (confettiShow === show && walk.playState !== 'finished') requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
 
@@ -298,56 +345,166 @@
     return val;
   }
 
-  // ---- Caricamento categorie (selezione multipla a chip) ----------------
+  // ---- Discipline: il tabellone -----------------------------------------
+  // Una casella accesa è una disciplina in gioco. "Tutte" è accesa quando non se ne è scelta
+  // nessuna in particolare; toccandone una si gioca solo su quelle toccate.
+  let topicData = { categories: [], niche: new Set(), brainfight: new Set() };
+
   function loadCategories() {
     fetch('/api/categories')
       .then((r) => r.json())
       .then((data) => {
-        const niche = new Set(data.nicheCategories || []);
-        const picker = document.getElementById('category-picker');
-        const tuttaChip = document.getElementById('cat-chip-tutte');
+        topicData = {
+          categories: data.categories || [],
+          niche: new Set(data.nicheCategories || []),
+          brainfight: new Set(data.brainfightCategories || []),
+        };
         const datalist = document.getElementById('nq-category-list');
-
-        // Rimuove eventuali chip di categoria da un caricamento precedente, tenendo "Tutte".
-        picker.querySelectorAll('.cat-chip:not(#cat-chip-tutte)').forEach((el) => el.remove());
         datalist.innerHTML = '';
-
-        data.categories.forEach((c) => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'cat-chip' + (niche.has(c) ? ' niche' : '');
-          chip.dataset.value = c;
-          chip.textContent = niche.has(c) ? `${c} 🔧` : c;
-          chip.addEventListener('click', () => toggleCategoryChip(chip));
-          picker.appendChild(chip);
-
+        topicData.categories.forEach((c) => {
           const dopt = document.createElement('option');
           dopt.value = c;
           datalist.appendChild(dopt);
         });
-
-        tuttaChip.addEventListener('click', () => {
-          createSettings.categories = [];
-          picker.querySelectorAll('.cat-chip').forEach((el) => el.classList.remove('active'));
-          tuttaChip.classList.add('active');
-        });
+        renderTopicBoard();
       })
       .catch(() => {});
   }
 
-  function toggleCategoryChip(chip) {
-    const tuttaChip = document.getElementById('cat-chip-tutte');
-    const value = chip.dataset.value;
-    const idx = createSettings.categories.indexOf(value);
-    if (idx >= 0) {
-      createSettings.categories.splice(idx, 1);
-      chip.classList.remove('active');
-    } else {
-      createSettings.categories.push(value);
-      chip.classList.add('active');
+  // Le discipline che hanno senso nella modalità scelta: la sfida finale ha problemi e griglie
+  // solo per alcune, proporre le altre vorrebbe dire far scegliere una cosa e giocarne un'altra.
+  function availableTopics() {
+    if (createSettings.mode !== 'brainfight') return topicData.categories;
+    return topicData.categories.filter((c) => topicData.brainfight.has(c));
+  }
+
+  function renderTopicBoard() {
+    const board = document.getElementById('category-picker');
+    const special = document.getElementById('topic-special');
+    board.querySelectorAll('.topic:not(#cat-chip-tutte)').forEach((el) => el.remove());
+    special.innerHTML = '';
+
+    const topics = availableTopics();
+    createSettings.categories = createSettings.categories.filter((c) => topics.includes(c));
+    topics.forEach((c) => {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'topic';
+      tile.dataset.value = c;
+      tile.innerHTML = `${topicIcon(c)}<span>${escapeHtml(c)}</span>`;
+      tile.addEventListener('click', () => toggleTopic(c));
+      (topicData.niche.has(c) ? special : board).appendChild(tile);
+    });
+    document.getElementById('topic-special-wrap').classList.toggle('hidden', !special.children.length);
+    refreshTopics();
+  }
+
+  function toggleTopic(value) {
+    const list = createSettings.categories;
+    const idx = list.indexOf(value);
+    if (idx >= 0) list.splice(idx, 1);
+    else list.push(value);
+    refreshTopics();
+  }
+
+  function refreshTopics() {
+    const chosen = new Set(createSettings.categories);
+    document.querySelectorAll('#screen-create .topic').forEach((tile) => {
+      const on = tile.id === 'cat-chip-tutte' ? chosen.size === 0 : chosen.has(tile.dataset.value);
+      tile.classList.toggle('active', on);
+      tile.setAttribute('aria-pressed', String(on));
+    });
+    // Con "Tutte" accesa anche le caselle comprese si illuminano appena: si vede cosa c'è dentro.
+    document.getElementById('category-picker').classList.toggle('all-on', chosen.size === 0);
+    refreshCreateBar();
+  }
+
+  document.getElementById('cat-chip-tutte').addEventListener('click', () => {
+    createSettings.categories = [];
+    refreshTopics();
+  });
+
+  // ---- Crea partita: i passi --------------------------------------------
+  let createStep = 'mode';
+
+  // L'Impostore si gioca con le parole, non con le domande: niente discipline da scegliere.
+  const createSteps = () => (createSettings.mode === 'impostor' ? ['mode', 'details'] : ['mode', 'topics', 'details']);
+
+  function goToCreateStep(step) {
+    createStep = step;
+    const steps = createSteps();
+    document.getElementById('screen-create').dataset.step = step;
+    document.querySelectorAll('.create-step').forEach((el) => el.classList.toggle('hidden', el.dataset.step !== step));
+
+    // Le spie in alto: quante sono i passi, e a quale siamo. Al primo la modalità non c'è ancora.
+    const lamps = document.querySelectorAll('#create-lamps i');
+    lamps.forEach((lamp, i) => {
+      lamp.classList.toggle('hidden', step !== 'mode' && i >= steps.length);
+      lamp.classList.toggle('on', i <= steps.indexOf(step));
+    });
+
+    if (step === 'topics') renderTopicBoard();
+    if (step === 'details') {
+      refreshLevel();
+      const isImpostor = createSettings.mode === 'impostor';
+      document.querySelectorAll('.detail[data-for]').forEach((el) => {
+        el.classList.toggle('hidden', (el.dataset.for === 'impostor') !== isImpostor);
+      });
     }
-    // "Tutte" è attiva solo quando nessuna categoria specifica è selezionata.
-    tuttaChip.classList.toggle('active', createSettings.categories.length === 0);
+    setError('create-error', '');
+    refreshCreateBar();
+    window.scrollTo(0, 0);
+  }
+
+  function describeTopics(categories, max = 2) {
+    const list = categories || [];
+    if (!list.length) return 'Tutte le discipline';
+    if (list.length === 1) return `Solo ${list[0]}`;
+    if (list.length <= max) return list.join(', ');
+    return `${list.length} discipline`;
+  }
+
+  function refreshCreateBar() {
+    const onTopics = createStep === 'topics';
+    const onDetails = createStep === 'details';
+    document.getElementById('create-bar').classList.toggle('hidden', !onTopics && !onDetails);
+    document.getElementById('btn-create-next').classList.toggle('hidden', !onTopics);
+    document.getElementById('btn-create-confirm').classList.toggle('hidden', !onDetails);
+    const topics = describeTopics(createSettings.categories);
+    document.getElementById('create-recap').textContent = onTopics || createSettings.mode === 'impostor'
+      ? (onTopics ? topics : modeLabel('impostor'))
+      : `${modeLabel(createSettings.mode)}, ${topics.charAt(0).toLowerCase()}${topics.slice(1)}`;
+  }
+
+  document.querySelectorAll('#opt-mode .key').forEach((key) => {
+    key.addEventListener('click', () => {
+      createSettings.mode = key.dataset.value;
+      document.querySelectorAll('#opt-mode .key').forEach((k) => k.classList.toggle('selected', k === key));
+      // Un attimo per vedere il tasto andare giù, poi si passa oltre.
+      setTimeout(() => goToCreateStep(createSteps()[1]), prefersReducedMotion() ? 0 : 160);
+    });
+  });
+  document.getElementById('btn-create-next').addEventListener('click', () => goToCreateStep('details'));
+
+  // ---- Livello ------------------------------------------------------------
+  // Cosa vuol dire davvero il livello: nella prima fase resta quello scelto, poi si sale di un
+  // gradino a ogni turno di eliminazione (o a ogni sfida, nel Brainfighting).
+  const LEVEL_NAMES = { facile: 'Facile', medio: 'Medio', difficile: 'Difficile', superdifficile: 'Super difficile', impossibile: 'Impossibile' };
+  function levelHint(level, mode) {
+    const bf = mode === 'brainfight';
+    if (level === 'misto') return bf ? 'Si parte facile e si sale a ogni sfida.' : "Di tutto un po'. Nell'eliminazione si parte facile e si sale.";
+    if (level === 'impossibile') return 'Impossibile, dall\'inizio alla fine.';
+    return `${LEVEL_NAMES[level]}, e ${bf ? 'si sale a ogni sfida' : "nell'eliminazione si sale ancora"}.`;
+  }
+  function refreshLevel() {
+    const bars = [...document.querySelectorAll('#opt-difficulty .level-bar')];
+    const at = bars.findIndex((b) => b.dataset.value === createSettings.difficulty);
+    bars.forEach((b, i) => {
+      b.classList.toggle('lit', at >= 0 && i <= at);
+      b.setAttribute('aria-pressed', String(i === at));
+    });
+    document.getElementById('opt-difficulty').classList.toggle('is-mix', at < 0);
+    document.getElementById('level-hint').textContent = levelHint(createSettings.difficulty, createSettings.mode);
   }
 
   // ---- Segmented controls generiche ------------------------------------
@@ -363,16 +520,8 @@
   }
 
   wireSegmented('opt-visibility', (v) => (createSettings.visibility = v));
-  wireSegmented('opt-mode', (v) => {
-    createSettings.mode = v;
-    // Le manche riguardano solo l'impostore: mostrarle sempre confonderebbe e basta.
-    document.getElementById('impostor-settings').classList.toggle('hidden', v !== 'impostor');
-  });
-  wireSegmented('opt-difficulty', (v) => (createSettings.difficulty = v));
-  wireSegmented('opt-hostmode', (v) => {
-    createSettings.hostMode = v;
-    document.getElementById('hostmode-warning').style.display = v === 'unfiltered' ? 'block' : 'none';
-  });
+  wireSegmented('opt-difficulty', (v) => { createSettings.difficulty = v; refreshLevel(); });
+  wireSegmented('opt-hostmode', (v) => (createSettings.hostMode = v));
   wireSegmented('opt-winningscore', (v) => (createSettings.winningScore = parseInt(v, 10)));
   wireSegmented('opt-manches', (v) => (createSettings.impostorManches = parseInt(v, 10)));
   wireSegmented('nq-difficulty', (v) => (newQuestionState.difficulty = v));
@@ -381,10 +530,16 @@
   // ---- Navigazione -------------------------------------------------------
   document.getElementById('btn-goto-create').addEventListener('click', () => {
     if (!requireNickname()) return;
-    setError('create-error', '');
     showScreen('screen-create');
+    goToCreateStep('mode');
   });
-  document.getElementById('btn-create-back').addEventListener('click', () => showScreen('screen-home'));
+  // Indietro torna al passo prima, e dal primo passo alla home.
+  document.getElementById('btn-create-back').addEventListener('click', () => {
+    const steps = createSteps();
+    const at = steps.indexOf(createStep);
+    if (at <= 0) return showScreen('screen-home');
+    goToCreateStep(steps[at - 1]);
+  });
 
   document.getElementById('btn-goto-public').addEventListener('click', () => {
     if (!requireNickname()) return;
@@ -489,11 +644,6 @@
   });
 
   // ---- Partite pubbliche --------------------------------------------
-  function formatCategories(categories) {
-    if (!categories || categories.length === 0) return 'Tutte';
-    return categories.join(' + ');
-  }
-
   function refreshPublicList() {
     socket.emit('lobby:list', (res) => renderPublicList(res.lobbies || []));
   }
@@ -501,14 +651,16 @@
   function renderPublicList(lobbies) {
     const el = document.getElementById('public-list');
     if (!lobbies.length) {
-      el.innerHTML = '<p class="muted">Nessuna partita pubblica al momento. Creane una tu!</p>';
+      el.innerHTML = '<p class="muted">Nessuna partita aperta in questo momento. Creane una tu!</p>';
       return;
     }
     el.innerHTML = '';
     lobbies.forEach((l) => {
       const div = document.createElement('div');
       div.className = 'lobby-item';
-      div.innerHTML = `<div><strong>${l.players} giocatori</strong><br/><span class="muted">${modeLabel(l.mode, 'short')}${l.mode === 'impostor' ? '' : ` · ${l.difficulty} · ${formatCategories(l.categories)}`}</span></div>`;
+      const quanti = l.players === 1 ? '1 giocatore' : `${l.players} giocatori`;
+      const dove = l.mode === 'impostor' ? '' : `<br/>${escapeHtml(describeTopics(l.categories))}`;
+      div.innerHTML = `<div>${modePlate(l.mode)}<p class="lobby-item-info">${quanti}${dove}</p></div>`;
       const btn = document.createElement('button');
       btn.textContent = 'Unisciti';
       btn.addEventListener('click', () => {
@@ -566,19 +718,26 @@
     } else {
       codeWrap.classList.add('hidden');
     }
-    const modeText = modeLabel(summary.mode, 'long');
-    const hostModeLabel = summary.hostMode === 'unfiltered' ? 'Sboccato 🔞' : 'Family friendly';
-    document.getElementById('lobby-settings').textContent =
-      summary.mode === 'impostor'
-        // Livello e categorie non c'entrano niente con l'impostore: conta solo quante manche.
-        ? `${summary.visibility === 'public' ? 'Partita aperta' : 'Partita chiusa'} · ${modeText} · Manche: ${summary.impostorManches > 0 ? summary.impostorManches : 'una a testa'} · Minimo 5 giocatori · Presentatore: ${hostModeLabel}`
-        : `${summary.visibility === 'public' ? 'Partita aperta' : 'Partita chiusa'} · ${modeText} · Livello: ${summary.difficulty} · Categorie: ${formatCategories(summary.categories)} · Brainfighting a ${summary.winningScore || 3} punti · Presentatore: ${hostModeLabel}`;
+    // Cosa si gioca: la targhetta della modalità, e una frase con il resto.
+    const host = summary.hostMode === 'unfiltered' ? 'Presentatore sboccato' : 'Presentatore educato';
+    const ingresso = summary.visibility === 'public' ? ' Può entrare chiunque.' : '';
+    let frase;
+    if (summary.mode === 'impostor') {
+      const manche = summary.impostorManches > 0 ? `${summary.impostorManches} manche` : 'Una manche a testa';
+      frase = `${manche}, si parte in almeno 5 giocatori. ${host}.${ingresso}`;
+    } else {
+      const LEVELS = { superdifficile: 'super difficile' };
+      const livello = LEVELS[summary.difficulty] || summary.difficulty;
+      const punti = `${summary.winningScore || 3} ${summary.winningScore === 1 ? 'punto' : 'punti'}`;
+      frase = `${describeTopics(summary.categories, 3)}, livello ${livello}, sfida finale a ${punti}. ${host}.${ingresso}`;
+    }
+    document.getElementById('lobby-settings').innerHTML = `${modePlate(summary.mode)}<p>${escapeHtml(frase)}</p>`;
 
     const list = document.getElementById('lobby-players');
     list.innerHTML = '';
     summary.players.forEach((p) => {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="pl-name">${escapeHtml(p.nickname)}${p.connected ? '' : ' <span class="pl-off">disconnesso</span>'}</span>${p.isHost ? '<span class="host-tag">Presentatore</span>' : ''}`;
+      li.innerHTML = `<span class="pl-name">${escapeHtml(p.nickname)}${p.connected ? '' : ' <span class="pl-off">disconnesso</span>'}</span>${p.isHost ? '<span class="host-tag">ha creato la stanza</span>' : ''}`;
       list.appendChild(li);
     });
 
@@ -1382,7 +1541,8 @@
       waitMsg.classList.remove('hidden');
     }
 
-    spawnConfetti(70);
+    // Rientrando a partita finita si ritrova la classifica, non un'altra festa.
+    if (!data.resumed) spawnConfetti(120);
   });
 
   document.getElementById('btn-play-again').addEventListener('click', () => {

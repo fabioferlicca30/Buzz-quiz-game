@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, quattro suite in `test/`, 145 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, quattro suite in `test/`, 163 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -117,6 +117,14 @@ elemento audace, i **tasti di plastica** (risposte, pulsanti principali, buzzer)
 bordo alto, labbro scuro, si abbassano sotto il dito. Tutto il resto piatto e quieto.
 Font ospitati in `public/fonts/`: Lilita One (logo, titoli, punteggi) e Rubik (testi).
 Le schermate si fotografano con Playwright: il giro completo sta nella cronologia della chat.
+**Creazione partita a passi** (`goToCreateStep` in `app.js`): modalità (i quattro tasti del
+controller), discipline (tabellone, saltato dall'Impostore), dettagli. Nel Brainfighting si
+propongono solo le discipline con sfide (`brainfightCategories` in `/api/categories`).
+Icone in `public/icons.svg`: una disciplina nuova senza icona usa `altro`.
+**Coriandoli**: li lancia solo una battuta con `party: true` (`PARTY_LINES` in `Host.js`) o la
+schermata finale. Mai far partire una festa subito prima del finale: il mucchio della prima
+resterebbe a terra mentre cadono i coriandoli della seconda.
+**Dati della stanza**: discipline e livello arrivano dal client, `GameRoom` accetta solo valori noti.
 Prossimo passo possibile: ridisegnare il pupazzo presentatore, oggi ancora la faccina tonda.
 
 Sito pubblicato: https://buzz-quiz-game.onrender.com (Render, servizio "Buzz-quiz-game",

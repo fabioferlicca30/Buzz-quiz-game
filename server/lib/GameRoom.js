@@ -41,6 +41,7 @@ const BRAINFIGHT_ANSWER_LOCK_MS = 5000; // solo 5 secondi per rispondere dopo il
 // Categorie i cui problemi richiedono calcoli: qui il client mostra una calcolatrice sotto al buzz.
 const CALC_CATEGORIES = new Set(['Matematica', 'Fisica', 'Ingegneria del Veicolo', 'Automobili e Motori', 'Formula 1', 'Scienza e Natura']);
 const GRID_TIME_MS = 180000; // 3 minuti per completare una griglia 2x2
+const DIFFICULTIES = ['misto', 'facile', 'medio', 'difficile', 'superdifficile', 'impossibile'];
 const GRID_CHANCE = 0.5; // probabilità di proporre una griglia invece di un problema a buzz, se la categoria la supporta
 
 function wait(ms) {
@@ -74,8 +75,13 @@ class GameRoom {
     this.code = code;
     this.visibility = settings.visibility === 'public' ? 'public' : 'private';
     this.mode = ['classic', 'brainfight', 'impostor'].includes(settings.mode) ? settings.mode : 'rush'; // 'rush' | 'classic' | 'brainfight' | 'impostor'
-    this.difficulty = settings.difficulty || 'misto'; // facile|medio|difficile|superdifficile|impossibile|misto
-    this.categories = Array.isArray(settings.categories) ? settings.categories.filter(Boolean) : []; // [] = "tutte"
+    // Livello e discipline arrivano dal telefono di chi crea la stanza e finiscono sugli schermi
+    // degli altri (sala d'attesa, elenco pubblico): si accettano solo valori che esistono davvero.
+    this.difficulty = DIFFICULTIES.includes(settings.difficulty) ? settings.difficulty : 'misto';
+    const known = new Set([...questionBank.getCategories(), ...brainfightingBank.getCategories(), ...gridGame.supportedCategories()]);
+    this.categories = Array.isArray(settings.categories)
+      ? [...new Set(settings.categories.filter((c) => known.has(c)))]
+      : []; // [] = "tutte"
     this.hostMode = settings.hostMode === 'unfiltered' ? 'unfiltered' : 'family'; // presentatore: 'family' o 'unfiltered' (non family friendly)
     // Punti necessari per vincere il brainfighting: lo sceglie chi crea la stanza, perché è
     // ciò che decide quanto dura la sfida finale. Fuori dall'intervallo si ricade sul default.
@@ -1314,6 +1320,22 @@ class GameRoom {
 
   // Gestisce UNA sfida a griglia 2x2: nessun buzz, tutti giocano insieme e vince il punto
   // chi completa per primo tutte e 4 le caselle con risposte valide.
+  // Il traguardo come lo dice il presentatore: "1 punto", "5 punti".
+  winningScoreText() {
+    return `${this.winningScore} ${this.winningScore === 1 ? 'punto' : 'punti'}`;
+  }
+
+  // Chi ha vinto il brainfighting con questi punti, oppure null se si continua a giocare.
+  brainfightLeaderIfDecided(participantIds, scores) {
+    let best = -1;
+    let leaders = [];
+    for (const id of participantIds) {
+      const s = scores.get(id) || 0;
+      if (s > best) { best = s; leaders = [id]; } else if (s === best) { leaders.push(id); }
+    }
+    return best >= this.winningScore && leaders.length === 1 ? leaders[0] : null;
+  }
+
   async runGridChallenge(io, grid, participantIds, scores) {
     this.currentGrid = grid;
     this.gridProgress = new Map(participantIds.map((id) => [id, { filled: new Map(), done: false, gaveUp: false }]));
@@ -1392,7 +1414,10 @@ class GameRoom {
       await this.emitHostMessages(io, [host.say('gridNobodyFinished', {}, ctx)]);
     } else {
       const names = winnerIds.map((id) => this.players.get(id)?.nickname || '???').join(' e ');
-      await this.emitHostMessages(io, [host.say('gridWinner', { name: names }, ctx)]);
+      // Se questa griglia decide la partita niente coriandoli qui: li fa la schermata finale.
+      const decisive = Boolean(this.brainfightLeaderIfDecided(participantIds, scores));
+      const line = host.say('gridWinner', { name: names }, ctx);
+      await this.emitHostMessages(io, [{ ...line, party: line.party && !decisive }]);
     }
     await wait(1500);
     return { winnerIds };
@@ -1484,7 +1509,7 @@ class GameRoom {
     };
     io.to(this.code).emit('brainfight:start', bfStartPayload);
     this.rememberContext('brainfight:start', bfStartPayload);
-    io.to(this.code).emit('host:say', host.say('brainfightingStart', {}, { mode: this.hostMode }));
+    io.to(this.code).emit('host:say', host.say('brainfightingStart', { punti: this.winningScoreText() }, { mode: this.hostMode }));
     await wait(BIG_PAUSE_MS);
 
     let problemIndex = 0;
@@ -1494,15 +1519,7 @@ class GameRoom {
     // La fase finisce quando UN SOLO giocatore è in testa e ha raggiunto il traguardo. Se due
     // arrivano a pari punti (possibile ora che una griglia può premiare più giocatori insieme)
     // si continua a oltranza finché uno non stacca l'altro: non si sorteggia un campione.
-    const leaderIfDecided = () => {
-      let best = -1;
-      let leaders = [];
-      for (const id of participantIds) {
-        const s = scores.get(id) || 0;
-        if (s > best) { best = s; leaders = [id]; } else if (s === best) { leaders.push(id); }
-      }
-      return best >= this.winningScore && leaders.length === 1 ? leaders[0] : null;
-    };
+    const leaderIfDecided = () => this.brainfightLeaderIfDecided(participantIds, scores);
 
     while (!winnerId && problemIndex < SAFETY_MAX_PROBLEMS) {
       const connectedParticipants = participantIds.filter((id) => {
@@ -1567,7 +1584,7 @@ class GameRoom {
 
     if (winnerId) {
       const champion = this.players.get(winnerId);
-      io.to(this.code).emit('host:say', host.say('brainfightWinner', { name: champion ? champion.nickname : 'il vincitore' }, { mode: this.hostMode }));
+      io.to(this.code).emit('host:say', host.say('brainfightWinner', { name: champion ? champion.nickname : 'il vincitore', punti: this.winningScoreText() }, { mode: this.hostMode }));
       await wait(2500);
     }
 

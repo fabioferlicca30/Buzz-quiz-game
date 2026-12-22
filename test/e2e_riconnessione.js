@@ -83,6 +83,7 @@ async function answerAndWaitPause(players) {
     await a.fill('#input-nickname', 'Fabio');
     await a.click('#btn-goto-create');
     await a.click('#opt-mode [data-value="classic"]');
+    await a.click('#btn-create-next');
     await a.click('#btn-create-confirm');
     await sleep(600);
     const code = (await a.textContent('#lobby-code')).trim();
@@ -163,6 +164,7 @@ async function answerAndWaitPause(players) {
     await t1.fill('#input-nickname', 'Anna');
     await t1.click('#btn-goto-create');
     await t1.click('#opt-mode [data-value="classic"]');
+    await t1.click('#btn-create-next');
     await t1.click('#btn-create-confirm');
     await sleep(600);
     const code2 = (await t1.textContent('#lobby-code')).trim();
