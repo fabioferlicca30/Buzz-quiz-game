@@ -1,11 +1,12 @@
 (() => {
-  const socket = io();
+  const socket = io({ reconnectionDelay: 400, reconnectionDelayMax: 2000 }); // si rientra in fretta: spesso è solo una scheda che si risveglia
 
   // ---- Stato locale --------------------------------------------------
   let myId = null;
   let myNickname = '';
   let currentRoomCode = null;
-  let isHost = false;
+  let isHost = false; // posso avviare la partita adesso (lo dice il server, vedi applyRoom)
+  let myToken = null; // dimostra che questo posto è mio quando la connessione cambia
   let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'family', categories: [], winningScore: 3, impostorManches: 0 };
   let newQuestionState = { difficulty: 'facile', correct: 0 };
   let playersById = new Map(); // id -> nickname (aggiornata da lobby/scoreboard)
@@ -579,7 +580,7 @@
   const SESSION_MAX_AGE_MS = 6 * 60 * 60 * 1000; // dopo ore la stanza quasi certamente non c'è più
 
   function saveSession() {
-    const data = JSON.stringify({ code: currentRoomCode, nickname: myNickname, ts: Date.now() });
+    const data = JSON.stringify({ code: currentRoomCode, nickname: myNickname, token: myToken, ts: Date.now() });
     try { sessionStorage.setItem(SESSION_KEY, data); } catch (err) { /* modalità privata: si continua senza */ }
     try { localStorage.setItem(SESSION_KEY, data); } catch (err) { /* idem */ }
   }
@@ -646,6 +647,72 @@
   function enterRoom() {
     document.getElementById('exit-menu-wrap').classList.remove('hidden');
     saveSession();
+    holdSeat(myToken);
+  }
+
+  // Il server dice chi sono: l'id con cui compaio negli eventi e il gettone del mio posto.
+  function takeSeat(res) {
+    myId = res.you.id;
+    myToken = res.you.token;
+    currentRoomCode = res.code;
+    enterRoom();
+    applyRoom(res.summary);
+    vouchForSiblings();
+  }
+
+  // Finché questa scheda è aperta tiene un "lucchetto" col nome del suo posto. Serve quando nello
+  // stesso browser ce ne sono altre: una scheda nuova trova nella memoria condivisa l'ultima
+  // partita, ma se il lucchetto è preso sa che lì c'è già seduto qualcuno, anche se in quel
+  // momento la scheda dorme e per il server risulta disconnessa.
+  let heldSeat = null;
+  const seatLock = (token) => `quizparty:posto:${token}`;
+  function holdSeat(token) {
+    if (!token || !navigator.locks || (heldSeat && heldSeat.token === token)) return;
+    if (heldSeat) heldSeat.release();
+    const seat = { token, release: () => {} };
+    heldSeat = seat;
+    navigator.locks.request(seatLock(token), () => new Promise((resolve) => { seat.release = resolve; })).catch(() => {});
+  }
+  function releaseSeat() {
+    if (heldSeat) heldSeat.release();
+    heldSeat = null;
+  }
+  // Elenco delle schede di questo browser sedute in una stanza. Un tablet addormenta quelle in
+  // secondo piano, e per il server sarebbero cadute: la scheda che si sta guardando garantisce
+  // per loro, così provando da soli con più schede i turni di quelle dietro non saltano.
+  const TABS_KEY = 'quizparty:schede';
+  const TAB_MAX_AGE_MS = 15 * 60 * 1000; // una scheda che nessuno tocca da un quarto d'ora non conta più
+  function readTabs() {
+    try { return JSON.parse(localStorage.getItem(TABS_KEY) || '{}') || {}; } catch (err) { return {}; }
+  }
+  function writeTabs(tabs) {
+    try { localStorage.setItem(TABS_KEY, JSON.stringify(tabs)); } catch (err) { /* modalità privata */ }
+  }
+  function forgetTab() {
+    const tabs = readTabs();
+    delete tabs[myToken];
+    writeTabs(tabs);
+  }
+  function vouchForSiblings() {
+    if (document.hidden || !currentRoomCode || !myToken) return;
+    const now = Date.now();
+    const tabs = Object.fromEntries(Object.entries(readTabs()).filter(([, t]) => now - t.ts < TAB_MAX_AGE_MS));
+    tabs[myToken] = { code: currentRoomCode, ts: now };
+    writeTabs(tabs);
+    const tokens = Object.keys(tabs).filter((k) => k !== myToken && tabs[k].code === currentRoomCode);
+    if (tokens.length && socket.connected) socket.emit('presence:siblings', { tokens });
+  }
+  setInterval(vouchForSiblings, 8000);
+  // Chiusa o ricaricata: si toglie dall'elenco (ricaricando ci si rimette subito). Una scheda
+  // addormentata invece non passa di qui, ed è proprio quella per cui bisogna garantire.
+  window.addEventListener('pagehide', (e) => { if (!e.persisted && myToken) forgetTab(); });
+
+  async function seatIsOpenElsewhere(token) {
+    if (!token || !navigator.locks) return false;
+    try {
+      const { held } = await navigator.locks.query();
+      return held.some((l) => l.name === seatLock(token));
+    } catch (err) { return false; }
   }
 
   document.getElementById('btn-create-confirm').addEventListener('click', () => {
@@ -654,10 +721,7 @@
       { nickname: myNickname, visibility: createSettings.visibility, mode: createSettings.mode, difficulty: createSettings.difficulty, categories: createSettings.categories, hostMode: createSettings.hostMode, winningScore: createSettings.winningScore, impostorManches: createSettings.impostorManches, seen: seenForServer() },
       (res) => {
         if (res.error) return setError('create-error', res.error);
-        currentRoomCode = res.code;
-        isHost = true;
-        enterRoom();
-        renderLobby(res.summary);
+        takeSeat(res);
         showScreen('screen-lobby');
       }
     );
@@ -669,10 +733,7 @@
     if (!code) return setError('join-error', 'Inserisci un codice valido');
     socket.emit('lobby:join', { code, nickname: myNickname, seen: seenForServer() }, (res) => {
       if (res.error) return setError('join-error', res.error);
-      currentRoomCode = res.code;
-      isHost = false;
-      enterRoom();
-      renderLobby(res.summary);
+      takeSeat(res);
       showScreen('screen-lobby');
     });
   });
@@ -700,10 +761,7 @@
       btn.addEventListener('click', () => {
         socket.emit('lobby:join', { code: l.code, nickname: myNickname, seen: seenForServer() }, (res) => {
           if (res.error) return toast(res.error);
-          currentRoomCode = res.code;
-          isHost = false;
-          enterRoom();
-          renderLobby(res.summary);
+          takeSeat(res);
           showScreen('screen-lobby');
         });
       });
@@ -744,6 +802,28 @@
   });
 
   // ---- Lobby --------------------------------------------------------
+  // Tutto ciò che dipende da chi può avviare la partita si ridisegna qui, a ogni notizia dal
+  // server: prima il pulsante si decideva una volta sola all'ingresso, e restava in mano a chi
+  // non poteva più usarlo mentre chi avrebbe potuto non lo vedeva.
+  function applyRoom(summary) {
+    const me = summary.players.find((p) => p.id === myId);
+    const starter = summary.players.find((p) => p.isHost);
+    isHost = Boolean(me && me.isHost);
+    const who = starter ? starter.nickname : 'chi ha creato la stanza';
+    document.getElementById('btn-start-game').classList.toggle('hidden', !isHost);
+    document.getElementById('btn-play-again').classList.toggle('hidden', !isHost);
+    const lobbyWait = document.getElementById('lobby-wait-msg');
+    const finalWait = document.getElementById('final-wait-msg');
+    lobbyWait.classList.toggle('hidden', isHost);
+    finalWait.classList.toggle('hidden', isHost);
+    lobbyWait.textContent = `Si comincia quando ${who} avvia la partita.`;
+    finalWait.textContent = `Si rigioca quando ${who} avvia una nuova partita.`;
+    setError('lobby-error', '');
+    renderLobby(summary);
+    // È appena caduto qualcuno: se è una scheda di questo browser lo si dice subito.
+    if (summary.players.some((p) => !p.connected && !p.asleep)) vouchForSiblings();
+  }
+
   function renderLobby(summary) {
     const codeWrap = document.getElementById('lobby-code-wrap');
     if (summary.visibility === 'private') {
@@ -771,24 +851,23 @@
     list.innerHTML = '';
     summary.players.forEach((p) => {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="pl-name">${escapeHtml(p.nickname)}${p.connected ? '' : ' <span class="pl-off">disconnesso</span>'}</span>${p.isHost ? '<span class="host-tag">ha creato la stanza</span>' : ''}`;
+      const tag = p.isOwner ? 'ha creato la stanza' : (p.isHost ? 'può avviare' : '');
+      li.innerHTML = `<span class="pl-name">${escapeHtml(p.nickname)}${p.connected ? '' : ` <span class="pl-off">${p.asleep ? 'scheda in pausa' : 'disconnesso'}</span>`}</span>${tag ? `<span class="host-tag">${tag}</span>` : ''}`;
+      if (isHost && !p.connected && !p.asleep) {
+        const btn = document.createElement('button');
+        btn.className = 'pl-remove';
+        btn.textContent = 'Togli';
+        btn.setAttribute('aria-label', `Togli ${p.nickname}`);
+        btn.addEventListener('click', () => socket.emit('lobby:remove', { id: p.id }, (res) => { if (res && res.error) toast(res.error); }));
+        li.appendChild(btn);
+      }
       list.appendChild(li);
     });
-
-    const startBtn = document.getElementById('btn-start-game');
-    const waitMsg = document.getElementById('lobby-wait-msg');
-    if (isHost) {
-      startBtn.classList.remove('hidden');
-      waitMsg.classList.add('hidden');
-    } else {
-      startBtn.classList.add('hidden');
-      waitMsg.classList.remove('hidden');
-    }
   }
 
   socket.on('lobby:update', (summary) => {
     if (summary.code !== currentRoomCode) return;
-    renderLobby(summary);
+    applyRoom(summary);
   });
 
   document.getElementById('btn-start-game').addEventListener('click', () => {
@@ -1434,22 +1513,76 @@
   });
   document.getElementById('btn-leave-match').addEventListener('click', () => {
     document.getElementById('exit-menu').classList.add('hidden');
-    if (iHaveLeftMatch) return toast('Hai già abbandonato questa partita.');
-    if (!confirm('Abbandonare questa partita? Resterai nella sessione per la prossima.')) return;
     socket.emit('match:leave', (res) => {
       if (res && res.error) return toast(res.error);
-      iHaveLeftMatch = true;
-      toast('Hai abbandonato questa partita. Resti nella sessione.');
+      showOutside(res.progress);
     });
   });
+
+  // Uscita voluta dalla stanza: la sessione salvata va cancellata, altrimenti alla riapertura il
+  // gioco proverebbe a rimetterci dentro una stanza che abbiamo scelto di lasciare. Si ricarica
+  // solo dopo che il server l'ha saputo, o il posto resterebbe occupato da un fantasma.
+  function leaveRoom() {
+    clearSession();
+    forgetTab();
+    releaseSeat();
+    const home = () => location.reload();
+    socket.timeout(1500).emit('session:leave', home);
+  }
   document.getElementById('btn-leave-session').addEventListener('click', () => {
     document.getElementById('exit-menu').classList.add('hidden');
-    if (!confirm('Uscire dalla sessione? Non potrai rientrare in questa stanza.')) return;
-    // Uscita voluta: la sessione salvata va cancellata, altrimenti alla riapertura il gioco
-    // proverebbe a rimetterci dentro una stanza che abbiamo scelto di lasciare.
-    clearSession();
-    socket.emit('session:leave');
-    location.reload();
+    if (!confirm('Uscire dalla stanza? Per tornarci a partita iniziata non basterà il codice.')) return;
+    leaveRoom();
+  });
+
+  // ---- Fuori dalla partita ------------------------------------------------
+  // Chi esce dalla partita passa in questa sala: vede a che punto è, chi è in gara e i punti, e
+  // da qui rientra. Il server gli manda solo l'andamento, niente domande né parole segrete.
+  function showOutside(progress) {
+    iHaveLeftMatch = true;
+    hideResultPause();
+    stopTimer();
+    document.getElementById('host-bubble').classList.add('hidden');
+    renderOutside(progress);
+    showScreen('screen-outside');
+  }
+
+  function renderOutside(data) {
+    document.getElementById('outside-plate').innerHTML = modePlate(data.mode);
+    document.getElementById('outside-match').textContent = `Partita ${data.matchNumber || 1}`;
+    document.getElementById('outside-phase').textContent = data.phase;
+    document.getElementById('outside-where').textContent = data.where;
+
+    const list = document.getElementById('outside-players');
+    list.innerHTML = '';
+    data.players.forEach((p) => {
+      const li = document.createElement('li');
+      const mine = p.id === myId;
+      li.className = (mine ? 'me' : '') + (p.canPlay && p.status !== 'andato via' ? '' : ' out');
+      const status = mine ? 'tu' : p.status;
+      li.innerHTML = `<span class="pl-name">${escapeHtml(p.nickname)} <span class="pl-status">${status}</span></span><span class="sb-pts">${p.points}</span>`;
+      list.appendChild(li);
+    });
+
+    const me = data.players.find((p) => p.id === myId);
+    const canPlay = Boolean(me && me.canPlay);
+    document.getElementById('btn-return-match').textContent = canPlay ? 'Rientra in partita' : 'Torna a guardare';
+    document.getElementById('outside-note').textContent = canPlay ? data.note : 'Sei stato eliminato: puoi guardare come va a finire.';
+  }
+
+  function returnToMatch() {
+    socket.emit('match:return', (res) => {
+      if (res && res.error) return toast(res.error);
+      iHaveLeftMatch = false; // la schermata la ridisegna game:resume, che arriva subito dopo
+    });
+  }
+  document.getElementById('btn-return-match').addEventListener('click', returnToMatch);
+
+  socket.on('match:progress', (data) => {
+    if (!iHaveLeftMatch) return;
+    // Finita: si va alla classifica finale con tutti gli altri.
+    if (data.finished) return returnToMatch();
+    renderOutside(data);
   });
 
   // ---- Fine fase 1 -----------------------------------------------------
@@ -1565,16 +1698,6 @@
       });
     }
 
-    const playAgainBtn = document.getElementById('btn-play-again');
-    const waitMsg = document.getElementById('final-wait-msg');
-    if (isHost) {
-      playAgainBtn.classList.remove('hidden');
-      waitMsg.classList.add('hidden');
-    } else {
-      playAgainBtn.classList.add('hidden');
-      waitMsg.classList.remove('hidden');
-    }
-
     // Rientrando a partita finita si ritrova la classifica, non un'altra festa.
     if (!data.resumed) spawnConfetti(120);
   });
@@ -1584,10 +1707,7 @@
       if (res && res.error) toast(res.error);
     });
   });
-  document.getElementById('btn-exit-session').addEventListener('click', () => {
-    clearSession();
-    location.reload();
-  });
+  document.getElementById('btn-exit-session').addEventListener('click', leaveRoom);
 
   socket.on('error', (data) => toast(data.message || 'Errore'));
 
@@ -1607,27 +1727,28 @@
     document.getElementById('game-match-label').textContent = `Partita ${data.matchNumber || 1}`;
   });
 
+  // Porta sulla schermata giusta chi è appena rientrato. In partita la disegna il server (vedi
+  // game:resume), qui restano la sala d'attesa e quella di chi era uscito dalla partita.
+  function showWhereIAm(res) {
+    if (res.state === 'lobby') showScreen('screen-lobby');
+    else if (res.you.leftMatch && res.progress) showOutside(res.progress);
+  }
+
   // Tenta il rientro con i dati salvati nel browser. Vale sia dopo una caduta di rete (stessa
   // pagina) sia dopo aver chiuso e riaperto: in entrambi i casi il server ci ridà il posto.
-  function tryResumeSession({ silent = false } = {}) {
+  async function tryResumeSession({ silent = false } = {}) {
     const saved = loadSession();
     if (!saved) return;
     // La riserva del browser può solo riprendere un posto rimasto libero, mai crearne uno:
     // così una seconda scheda non diventa un doppione del giocatore della prima.
     const onlyIfFree = saved.source === 'browser';
-    socket.emit('lobby:reconnect', { code: saved.code, nickname: saved.nickname, onlyIfFree, seen: seenForServer() }, (res) => {
+    if (onlyIfFree && await seatIsOpenElsewhere(saved.token)) return;
+    socket.emit('lobby:reconnect', { code: saved.code, nickname: saved.nickname, token: saved.token, onlyIfFree, seen: seenForServer() }, (res) => {
       if (res && res.ok) {
-        myNickname = saved.nickname;
-        currentRoomCode = saved.code;
-        myId = res.you.id;
-        // Chi rientra può essere ancora il presentatore (o non esserlo più, se nel frattempo
-        // il ruolo è passato a qualcun altro): lo si legge dal riepilogo, non lo si assume.
-        const me = (res.summary.players || []).find((p) => p.nickname === res.you.nickname);
-        isHost = Boolean(me && me.isHost);
-        enterRoom();
-        renderLobby(res.summary);
-        if (res.state === 'lobby') showScreen('screen-lobby');
-        toast('Sei rientrato nella partita');
+        myNickname = res.you.nickname;
+        takeSeat(res);
+        showWhereIAm(res);
+        if (!res.you.leftMatch) toast(res.state === 'lobby' ? 'Sei di nuovo in sala d\'attesa' : 'Sei rientrato nella partita');
       } else {
         // Se il posto è occupato da un'altra scheda di questo browser, la riserva NON va
         // cancellata: serve ancora a quella scheda. Si resta semplicemente sulla schermata
@@ -1635,15 +1756,26 @@
         if (res && res.reason === 'seatTaken' && onlyIfFree) return;
         // La stanza non c'è più (o il nome non corrisponde): si riparte dalla schermata
         // iniziale invece di lasciare l'utente davanti a un gioco fermo.
+        backToHome();
         clearSession();
-        currentRoomCode = null;
         if (!silent) toast((res && res.error) || 'La partita precedente non è più attiva');
       }
     });
   }
 
+  function backToHome() {
+    releaseSeat();
+    currentRoomCode = null;
+    myToken = null;
+    iHaveLeftMatch = false;
+    hideResultPause();
+    stopTimer();
+    document.getElementById('host-bubble').classList.add('hidden');
+    document.getElementById('exit-menu-wrap').classList.add('hidden');
+    showScreen('screen-home');
+  }
+
   socket.on('connect', () => {
-    myId = socket.id;
     // Se abbiamo una sessione salvata e non siamo (più) seduti al tavolo, proviamo a rientrare.
     // Al primo caricamento della pagina è silenzioso: se la stanza non esiste più, l'utente non
     // deve vedere un errore per una partita di ieri sera.
@@ -1653,7 +1785,31 @@
   });
 
   socket.on('disconnect', () => {
-    toast('Connessione persa, sto provando a rientrare...');
+    if (currentRoomCode && !document.hidden) toast('Connessione persa, sto provando a rientrare...');
+  });
+
+  // Lo stesso posto è stato aperto in un'altra scheda (tipico: "Duplica scheda"): qui si lascia,
+  // senza contenderselo a vicenda.
+  socket.on('session:replaced', () => {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (err) { /* niente */ }
+    const name = myNickname;
+    backToHome();
+    toast(`${name} sta giocando da un'altra scheda`);
+    setTimeout(() => socket.connect(), 300);
+  });
+
+  // La scheda torna in primo piano. Mentre era dietro alle altre il browser può averla
+  // addormentata: si chiede subito al server se il posto c'è ancora e com'è messa la stanza. Se
+  // non risponde, la connessione è morta anche se qui sembra aperta, e la si rifà.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !currentRoomCode) return;
+    if (!socket.connected) { socket.connect(); return; }
+    socket.timeout(2500).emit('lobby:sync', (err, res) => {
+      if (err) { if (socket.io.engine) socket.io.engine.close(); return; }
+      if (!res || !res.ok) return tryResumeSession();
+      applyRoom(res.summary);
+      if (res.you.leftMatch && res.progress && !res.progress.finished) renderOutside(res.progress);
+    });
   });
 
   loadCategories();

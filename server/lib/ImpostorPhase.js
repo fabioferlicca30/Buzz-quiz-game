@@ -14,6 +14,7 @@ const host = require('./Host');
 // altrimenti dovrebbero aspettare davvero tre quarti d'ora per giocare una manche.
 const TIMINGS = {
   word: 45000, // per consegnare la propria parola quando tocca a te
+  comeback: 60000, // per rientrare, se la prossima manche non può partire senza di te
   vote: 60000,
   rps: 12000,
   guess: 30000,
@@ -53,7 +54,7 @@ const ImpostorPhase = {
   // ---- Stato e viste --------------------------------------------------------
 
   impostorPlayers() {
-    return this.playerList.filter((p) => this.isPresent(p) && !p.leftMatch).map((p) => p.id);
+    return this.playerList.filter((p) => this.isPlaying(p)).map((p) => p.id);
   },
 
   nicknameOf(id) {
@@ -106,6 +107,7 @@ const ImpostorPhase = {
     const payload = { ...this.impostorBoard(), ...extra };
     io.to(this.code).emit('impostor:board', payload);
     this.rememberStep('impostor:board', payload, extra.timeLimitMs || null);
+    this.progressChanged();
     return payload;
   },
 
@@ -236,14 +238,14 @@ const ImpostorPhase = {
       for (const playerId of r.order) {
         const player = this.players.get(playerId);
         // Chi è caduto da poco viene aspettato (il tempo del turno resta il tetto); chi è
-        // assente da oltre la tolleranza salta il turno.
-        if (!this.isPresent(player)) continue;
+        // assente da oltre la tolleranza, o è uscito dalla partita, salta il turno.
+        if (!this.isPlaying(player)) continue;
 
         r.currentPlayerId = playerId;
         const before = r.submissions.length;
         this.broadcastImpostorBoard(io, { timeLimitMs: T(this, 'word'), startTs: Date.now() });
 
-        await waitForInputs(this, '_impostorWatcher', () => r.submissions.length > before, T(this, 'word'));
+        await waitForInputs(this, '_impostorWatcher', () => r.submissions.length > before || !this.isPlaying(player), T(this, 'word'));
 
         // Tempo scaduto senza consegna: si annota il passo e si va avanti, per non piantare
         // la partita su chi ha messo via il telefono.
@@ -271,10 +273,11 @@ const ImpostorPhase = {
     };
     io.to(this.code).emit('impostor:vote', votePayload);
     this.rememberStep('impostor:vote', votePayload, T(this, 'vote'));
+    this.progressChanged();
     io.to(this.code).emit('host:say', host.say('impostorVote', {}, { mode: this.hostMode }));
 
-    const connected = () => r.players.filter((id) => this.isPresent(this.players.get(id))).length;
-    await waitForInputs(this, '_impostorWatcher', () => r.votes.size >= connected(), T(this, 'vote'));
+    const allVoted = () => r.players.every((id) => r.votes.has(id) || !this.isPlaying(this.players.get(id)));
+    await waitForInputs(this, '_impostorWatcher', allVoted, T(this, 'vote'));
 
     const tally = imp.tallyVotes(r.votes);
     io.to(this.code).emit('impostor:voteResult', {
@@ -315,7 +318,7 @@ const ImpostorPhase = {
       io.to(this.code).emit('impostor:rps', rpsPayload);
       this.rememberStep('impostor:rps', rpsPayload, T(this, 'rps'));
 
-      await waitForInputs(this, '_impostorWatcher', () => r.throws.size >= stillIn.length, T(this, 'rps'));
+      await waitForInputs(this, '_impostorWatcher', () => stillIn.every((id) => r.throws.has(id) || !this.isPlaying(this.players.get(id))), T(this, 'rps'));
 
       // Chi non ha tirato in tempo tira a caso: meglio di una sconfitta a tavolino.
       const throws = imp.fillMissingThrows(stillIn, r.throws);
@@ -365,7 +368,7 @@ const ImpostorPhase = {
         timeLimitMs: T(this, 'guess'),
       }, T(this, 'guess'));
 
-      await waitForInputs(this, '_impostorWatcher', () => r.guess !== null, T(this, 'guess'));
+      await waitForInputs(this, '_impostorWatcher', () => r.guess !== null || !this.isPlaying(this.players.get(r.impostorId)), T(this, 'guess'));
       guessCorrect = Boolean(r.guess) && imp.sameWord(r.guess, r.word);
     }
 
@@ -399,6 +402,7 @@ const ImpostorPhase = {
     };
     io.to(this.code).emit('impostor:mancheResult', resultPayload);
     this.rememberStep('impostor:mancheResult', resultPayload);
+    this.progressChanged();
     this.markSeen(io, [r.wordKey]); // prima di qui sarebbe stato un aiuto all'impostore
 
     const line = outcome === 'impostorGuessed' ? 'impostorGuessed'
@@ -407,6 +411,20 @@ const ImpostorPhase = {
     // All'ultima manche i coriandoli li fa la schermata finale, che arriva subito dopo.
     io.to(this.code).emit('host:say', { ...said, party: said.party && r.manche < r.totalManches });
     await wait(T(this, 'reveal'));
+  },
+
+  // Tra una manche e l'altra manca il numero, ma solo perché qualcuno è uscito a guardare la
+  // partita da fuori: prima di chiudere tutto gli si dà il tempo di rientrare.
+  async waitForImpostorReturn(io) {
+    const outside = this.playerList.filter((p) => p.connected && p.leftMatch);
+    if (this.impostorPlayers().length + outside.length < imp.MIN_PLAYERS) return;
+    const names = outside.map((p) => p.nickname).join(', ');
+    io.to(this.code).emit('host:say', {
+      text: `Per la prossima manche bisogna essere in ${imp.MIN_PLAYERS}. ${names}, rientra o qui si chiude!`,
+      mood: 'neutral',
+    });
+    this.setStage({ kind: 'impostor', waitingFor: imp.MIN_PLAYERS });
+    await waitForInputs(this, '_impostorWatcher', () => this.impostorPlayers().length >= imp.MIN_PLAYERS, T(this, 'comeback'));
   },
 
   // ---- La modalità intera ---------------------------------------------------
@@ -429,7 +447,9 @@ const ImpostorPhase = {
     const total = this.impostorManches > 0 ? this.impostorManches : players.length;
 
     for (let manche = 1; manche <= total; manche++) {
+      if (this.impostorPlayers().length < imp.MIN_PLAYERS) await this.waitForImpostorReturn(io);
       if (this.impostorPlayers().length < imp.MIN_PLAYERS) break;
+      this.setStage({ kind: 'impostor', manche, total });
       await this.runImpostorManche(io, manche, total);
 
       if (manche < total) {
@@ -440,8 +460,9 @@ const ImpostorPhase = {
       }
     }
 
+    // Anche chi in questo momento segue da fuori: i punti fatti restano suoi.
     const order = this.playerList
-      .filter((p) => !p.leftMatch)
+      .filter((p) => !p.gone)
       .sort((a, b) => b.score - a.score)
       .map((p) => p.id);
     await this.finish(io, order);

@@ -53,8 +53,8 @@
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
   <div class="exit-menu hidden" id="exit-menu">
-    <button id="btn-leave-match">Esci da questa partita</button>
-    <button id="btn-leave-session" class="danger">Esci dalla sessione</button>
+    <button id="btn-leave-match">Esci dalla partita</button>
+    <button id="btn-leave-session" class="danger">Esci dalla stanza</button>
     <button id="btn-exit-cancel" class="ghost">Annulla</button>
   </div>
 </div>
@@ -399,6 +399,21 @@
 
   <div id="mini-scoreboard" class="mini-scoreboard"></div>
   <div id="elimination-chips" class="elimination-chips hidden"></div>
+</section>
+
+<!-- FUORI DALLA PARTITA: la sala di chi è uscito. Vede a che punto sono gli altri e può rientrare -->
+<section id="screen-outside" class="screen">
+  <h2>Fuori dalla partita</h2>
+  <div class="card">
+    <div class="outside-top"><span id="outside-plate"></span><span class="muted" id="outside-match"></span></div>
+    <div class="monitor outside-monitor">
+      <p class="outside-phase" id="outside-phase"></p>
+      <p class="outside-where" id="outside-where" aria-live="polite"></p>
+    </div>
+    <ul id="outside-players" class="player-list outside-players"></ul>
+    <button class="btn btn-primary" id="btn-return-match">Rientra in partita</button>
+    <p class="muted" id="outside-note"></p>
+  </div>
 </section>
 
 <!-- PANNELLO "PRONTO" (compare durante la pausa tra una domanda e l'altra) -->

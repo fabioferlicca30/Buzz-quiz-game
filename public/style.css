@@ -490,9 +490,27 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
 .player-list li:nth-child(4n+3)::before { background: var(--k-orange); box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.2); }
 .player-list li:nth-child(4n+4)::before { background: var(--k-yellow); box-shadow: 0 0 0 3px rgba(255, 210, 26, 0.2); }
 .player-list .pl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.player-list .pl-off { color: var(--dim); font-weight: 500; font-size: 0.85rem; }
+.player-list .pl-off { margin-left: 4px; color: var(--dim); font-weight: 500; font-size: 0.85rem; }
 .player-list .host-tag { color: var(--gold); font-size: 0.82rem; font-weight: 600; }
-#lobby-wait-msg, #final-wait-msg { text-align: center; font-size: 0.9rem; margin: 14px 0 0; }
+#lobby-wait-msg, #final-wait-msg, #outside-note { text-align: center; font-size: 0.9rem; margin: 14px 0 0; }
+.player-list .pl-remove {
+  margin-left: 12px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 2px solid var(--panel-edge); background: none; color: var(--lilac);
+  font-family: var(--ui); font-weight: 600; font-size: 0.85rem;
+}
+.player-list .pl-remove:hover { color: #fff; border-color: var(--panel-edge-hi); }
+
+/* Fuori dalla partita: lo stesso monitor delle domande, ma dice a che punto sono gli altri. */
+.outside-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 16px; }
+.outside-monitor { text-align: center; margin-bottom: 14px; }
+.outside-phase { margin: 0; font-family: var(--display); font-size: clamp(1.6rem, 7vw, 2rem); line-height: 1.1; color: #fff; }
+.outside-where { margin: 8px 0 0; font-weight: 600; color: var(--gold); }
+.outside-where:empty { display: none; }
+.outside-players .pl-status { margin-left: 6px; color: var(--dim); font-weight: 500; font-size: 0.85rem; }
+.outside-players li.me { background: linear-gradient(90deg, rgba(255, 198, 41, 0.16), rgba(255, 198, 41, 0) 80%); }
+.outside-players li.me .pl-name { color: var(--gold); }
+.outside-players li.out { color: var(--dim); }
+.outside-players li.out::before { background: var(--panel-edge); box-shadow: none; }
 
 .public-list .lobby-item {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -607,6 +625,8 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
   padding: 11px 12px; border-radius: 8px; border: none; text-align: left; cursor: pointer;
   background: rgba(255, 255, 255, 0.06); color: var(--text); font-family: var(--ui); font-weight: 600; font-size: 0.92rem;
 }
+/* "Esci dalla partita" ha senso solo mentre se ne sta giocando una. */
+body:is([data-screen="screen-lobby"], [data-screen="screen-final"], [data-screen="screen-outside"]) #btn-leave-match { display: none; }
 .exit-menu button:hover { background: rgba(255, 255, 255, 0.12); }
 .exit-menu button.danger { background: var(--red); color: #fff; }
 .exit-menu button.ghost { background: none; color: var(--lilac); }

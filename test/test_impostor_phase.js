@@ -174,6 +174,58 @@ async function playManche(room, io, { strategy = 'accusaImpostore', guess = null
     check(room.state === 'finished', 'e la partita si chiude subito');
   }
 
+  // ---- 6. Ricaricare la scheda a manche iniziata -------------------------
+  // Era il difetto peggiore: cambiando connessione si restava fuori da turni, voto e tentativo.
+  {
+    const room = makeRoom(NICKS);
+    const io = fakeIo('TEST');
+    room.state = 'impostor';
+    const manche = room.runImpostorManche(io, 1, 3);
+    await sleep(30);
+    const r = room.impostorRound;
+    const chi = room.players.get(r.currentPlayerId);
+    room.markDisconnected(chi);
+    room.reconnectPlayer('filo-nuovo', { token: chi.token });
+    let esito = null;
+    room.submitImpostorWord(chi.id, 'gatto', (x) => { esito = x; });
+    check(esito && esito.ok, 'chi ricarica durante il proprio turno può ancora consegnare la parola');
+
+    io.direct.clear();
+    room.resumeFor(io, chi.id);
+    const ruolo = (io.direct.get(chi.id) || []).find((e) => e.name === 'impostor:role');
+    check(Boolean(ruolo) && ruolo.payload.isImpostor === (r.impostorId === chi.id), 'e ritrova il suo ruolo');
+
+    // ---- 7. Uscire a metà manche: il turno salta, la manche va avanti --------
+    await sleep(10);
+    const via = room.players.get(room.impostorRound.currentPlayerId);
+    const prima = Date.now();
+    room.leaveMatch(via.id);
+    await sleep(30);
+    check(room.impostorRound.currentPlayerId !== via.id && Date.now() - prima < 200, 'chi esce non fa aspettare gli altri: il turno passa subito');
+
+    const visto = JSON.stringify(room.progress());
+    check(!visto.includes(r.word) && !visto.includes(r.clue), 'da fuori si vede l\'andamento ma mai la parola segreta, né l\'indizio');
+    check(!visto.includes('mpostore è ') && !JSON.stringify(room.progress().players).includes('impostor'), 'né chi è l\'impostore');
+    check(/^Manche 1 di 3, giro \d di 3$/.test(room.progress().where), `si vede a che punto è: "${room.progress().where}"`);
+    await manche;
+  }
+
+  // ---- 8. In cinque, uno fuori: prima di chiudere lo si aspetta ------------
+  {
+    const room = makeRoom(NICKS);
+    const io = fakeIo('TEST');
+    room.impostorTimings = { ...room.impostorTimings, comeback: 3000 };
+    room.leaveMatch('sock-elsa');
+    const attesa = room.waitForImpostorReturn(io);
+    await sleep(20);
+    check(/aspettano te/.test(room.progress().where), 'chi è fuori legge che lo stanno aspettando');
+    check(io.room.some((e) => e.name === 'host:say' && e.payload.text.includes('elsa')), 'e il presentatore lo chiama per nome');
+    const t0 = Date.now();
+    room.returnToMatch('sock-elsa');
+    await attesa;
+    check(Date.now() - t0 < 200 && room.impostorPlayers().length === 5, 'appena rientra si riparte');
+  }
+
   console.log(failed ? `\n${failed} test falliti` : '\nTutti i test verdi');
   process.exit(failed ? 1 : 0);
 })();

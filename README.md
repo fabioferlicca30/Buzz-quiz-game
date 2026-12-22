@@ -128,14 +128,18 @@ Circa 50 domande hanno già una battuta scritta a mano su misura (cercale con `g
 
 **Sorpresa quando l'ultimo in classifica risponde giusto**: se il giocatore che era ultimo in classifica PRIMA della domanda risponde correttamente, circa il 40% delle volte scatta una battuta di sorpresa dedicata al posto del solito commento (es. "Oh, vedo che {name} si sta riprendendo dalla sbronza"), invece della normale presa in giro dell'ultimo posto. Le due battute non compaiono mai insieme nella stessa domanda.
 
-## Uscire dalla partita o dalla sessione
+## Uscire dalla partita o dalla stanza
 
-Una volta entrati in una stanza compare un pulsante 🚪 in alto a sinistra, sempre disponibile, con due opzioni distinte:
+Il pulsante in alto a sinistra ha due opzioni:
 
-- **Esci da questa partita**: abbandoni solo la partita in corso. Non devi più rispondere alle domande né cliccare "Pronto" (quindi non blocchi più gli altri), ma resti nella stanza/sessione: se il presentatore avvia una nuova partita ("Nuova partita, stessa sessione"), rientri normalmente dall'inizio. Se abbandoni durante la fase a eliminazione, vieni trattato come eliminato in quel momento (non resti "in gara" senza poter rispondere).
-- **Esci dalla sessione**: esci del tutto dalla stanza, come se chiudessi la scheda. Non puoi rientrare nella stessa stanza con lo stesso codice da questo dispositivo se non ricreando/ri-unendoti da capo.
+- **Esci dalla partita**: passi nella sala **"Fuori dalla partita"**, dove vedi a che punto sono gli altri (domanda, round, manche), chi è in gara e i punti, aggiornati in tempo reale. Il pulsante **"Rientra in partita"** ti riporta dentro quando vuoi. Nel frattempo nessuno ti aspetta: le domande del torneo saltate valgono zero, nell'Impostore il tuo turno passa, e se durante l'eliminazione comincia un round senza di te sei eliminato (e il pulsante diventa "Torna a guardare"). Se nell'Impostore la manche successiva non può partire perché manchi tu, il presentatore ti chiama e ti aspetta un minuto. A partita finita vieni portato alla classifica con gli altri.
+- **Esci dalla stanza**: te ne vai del tutto e il posto si libera subito.
 
-Entrambe chiedono conferma prima di eseguire l'azione, per evitare click accidentali.
+Nella sala di chi è fuori non arrivano mai domande, risposte o parole segrete: solo l'andamento.
+
+## Chi può avviare la partita
+
+Chi ha creato la stanza, sempre. Se la sua scheda si addormenta o cade, il posto resta suo; se manca da più di un minuto lo sostituisce il primo presente, così gli altri non restano bloccati, ma appena torna il ruolo torna suo. Passa di mano per davvero solo se esce dalla stanza di sua volontà. In sala d'attesa chi si disconnette resta in elenco per cinque minuti, e chi può avviare ha un pulsante "Togli" per non aspettarlo.
 
 ## Struttura del progetto
 
@@ -174,7 +178,7 @@ quiz-party/
 npm test
 ```
 
-Cinque suite, 194 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Cinque suite, 230 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
@@ -182,7 +186,7 @@ Cinque suite, 194 controlli, nessuna dipendenza da installare oltre a quelle del
 - `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti;
 - `test_ripetizioni.js` — niente torna nella stessa serata (domande, problemi, griglie, parole, stanze diverse) e il mazzo non contiene doppioni.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
@@ -247,7 +251,9 @@ Si può ricaricare la pagina o chiudere il browser a metà partita — per rispo
 
 **Tolleranza di 60 secondi.** Chi si disconnette non esce dalla partita: per un minuto il gioco lo considera ancora presente, lo aspetta nella pausa del "Pronto" (sempre entro il tetto di 20 secondi della pausa), lo tiene tra chi riceve la domanda e non lo elimina per assenza. Se rientra in tempo ritrova il suo posto; se non torna, allo scadere del minuto la partita smette di aspettarlo. Senza questa tolleranza, ricaricando durante la pausa il gioco partiva subito con la domanda successiva e chi rientrava si ritrovava spettatore.
 
-**Sessione per scheda.** Codice stanza e nickname sono salvati nella scheda (sopravvivono al refresh) e, come riserva, nel browser (sopravvivono alla chiusura, per sei ore). La riserva del browser può solo riprendere un posto rimasto libero, mai crearne uno: così due giocatori nello stesso browser, in due schede, non si scambiano l'identità al refresh, e aprire una nuova scheda non fa entrare un doppione. Alla riapertura il gioco chiede da solo di rientrare (evento `lobby:reconnect`). Il server riconosce il giocatore dal nickname, gli restituisce **punteggio, qualificazione e stato di eliminazione** esattamente come li aveva lasciati, e gli ridisegna davanti il momento preciso della partita:
+**Provare da soli con più schede.** Tablet e telefoni addormentano le schede in secondo piano, e per il server sembrano cadute. La scheda che si sta guardando garantisce per le altre dello stesso browser: in elenco risultano "scheda in pausa" e i loro turni non saltano. Ogni giocatore ha un'identità fissa e un gettone segreto salvato nella sua scheda: cambiando connessione non perde niente e non compare due volte.
+
+**Sessione per scheda.** Codice stanza e nickname sono salvati nella scheda (sopravvivono al refresh) e, come riserva, nel browser (sopravvivono alla chiusura, per sei ore). La riserva del browser può solo riprendere un posto rimasto libero, mai crearne uno: così due giocatori nello stesso browser, in due schede, non si scambiano l'identità al refresh, e aprire una nuova scheda non fa entrare un doppione. Alla riapertura il gioco chiede da solo di rientrare (evento `lobby:reconnect`). Il server riconosce il giocatore dal gettone (o dal nome, se il posto è vuoto), gli restituisce **punteggio, qualificazione e stato di eliminazione** esattamente come li aveva lasciati, e gli ridisegna davanti il momento preciso della partita:
 
 - **domanda ancora aperta**: la ritrova con il tempo che resta davvero, e può rispondere;
 - **domanda chiusa**: la vede congelata, con la sua risposta se aveva fatto in tempo a darla, e il pulsante "Pronto";

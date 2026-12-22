@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, cinque suite in `test/`, 194 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, cinque suite in `test/`, 230 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -80,15 +80,33 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 
 ## Trappole da non reintrodurre (nuove)
 
-- **Riconnessione**: tutto è indicizzato per socket id. Ogni nuova struttura che contiene id
-  di giocatori (Set, Map, array di una fase in corso) va aggiunta a `remapPlayerId`,
-  altrimenti chi rientra viene ignorato in silenzio. Gli array vivi vanno modificati sul
-  posto, non riassegnati.
+- **Riconnessione**: i giocatori si indicano con `player.id`, mai con l'id del socket, che cambia
+  a ogni rientro (vedi la sezione qui sotto).
 - **Impostore**: la parola segreta e il ruolo NON vanno mai in un evento di stanza né negli
-  eventi conservati per il ripristino. Solo `io.to(socketId)`. C'è un test che lo verifica.
+  eventi conservati per il ripristino. Solo `io.to(player.id)`. C'è un test che lo verifica.
 - **Morra**: durante lo spareggio si comunica quanti hanno tirato, mai cosa.
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
+
+## Identità fissa, ruolo di chi crea, sala di chi esce (22 dicembre 2026, versione 1.5.0)
+
+Caso reale: cinque schede sullo stesso tablet, il ruolo di chi avvia passava da una all'altra e
+comparivano doppioni. Le cause erano tre, più una nascosta nell'Impostore (chi ricaricava a
+manche iniziata non poteva più consegnare parole né votare).
+
+- **`player.id` è fisso** per tutta la stanza; la connessione sta in `player.socketId`. Ogni socket
+  entra in un canale col nome del giocatore, quindi `io.to(player.id)` lo raggiunge sempre.
+  **`remapPlayerId` non esiste più**: nuove strutture con id di giocatori non richiedono niente.
+  In `server.js` gli eventi passano da `seatOf(socket)`, mai da `socket.id`.
+- **Gettone** (`player.token`): segreto, lo ha solo la scheda di quel giocatore. Non metterlo mai
+  in un evento di stanza. Chi lo presenta riprende il posto anche se il vecchio socket sembra vivo.
+- **`refreshHost`** decide chi può avviare: il proprietario (`ownerToken`) finché è presente.
+- **Fuori dalla partita**: chi esce passa dal canale `CODICE` a `CODICE:fuori`, che riceve solo
+  `match:progress`. Per questo il client non ha bisogno di ignorare gli eventi di gioco. Una fase
+  nuova deve chiamare `setStage` e avere il suo testo in `progress()`.
+- **`isPlaying(p)`** (presente e non uscito) è la condizione giusta per ogni attesa.
+- **`vouchFor`**: la scheda sveglia garantisce per le sorelle dello stesso browser.
+- Nei test una scheda si addormenta con `Debugger.pause`: `Page.setWebLifecycleState` non basta.
 
 ## Memoria della serata e mazzo ampliato (22 dicembre 2026, versione 1.4.0)
 
@@ -116,7 +134,7 @@ partiva subito con la domanda successiva e chi rientrava era spettatore. Corrett
 - **`isPresent(p)`** in `GameRoom.js`: collegato, oppure caduto da meno di
   `RECONNECT_GRACE_MS` (60 s). Va usato per tutto ciò che decide CHI ASPETTARE e CHI È IN
   GARA; `p.connected` resta per le AZIONI (chi preme un tasto). Nuovi punti di attesa devono
-  usare `isPresent`, non `connected`.
+  usare `isPlaying` (presente e non uscito dalla partita), non `connected`.
 - **`markDisconnected`** avvia la tolleranza; allo scadere `wakeWaiters` sveglia le attese.
 - **Sessione per scheda** in `sessionStorage`, riserva in `localStorage` usabile solo con
   `onlyIfFree` (il server non crea posti nuovi da lì). Senza, due schede dello stesso browser
