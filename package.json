@@ -1,6 +1,6 @@
 {
   "name": "quiz-party",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Quiz party multiplayer da salotto: quiz a eliminazione, sfida finale a buzzer e griglie, modalità Impostore - Express + Socket.io",
   "main": "server/server.js",
   "type": "commonjs",

@@ -7,7 +7,7 @@
   let currentRoomCode = null;
   let isHost = false; // posso avviare la partita adesso (lo dice il server, vedi applyRoom)
   let myToken = null; // dimostra che questo posto è mio quando la connessione cambia
-  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'family', categories: [], winningScore: 3, impostorManches: 0 };
+  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'family', categories: [], winningScore: 3, impostorManches: 0, impostorGiri: 3 };
   let newQuestionState = { difficulty: 'facile', correct: 0 };
   let playersById = new Map(); // id -> nickname (aggiornata da lobby/scoreboard)
   let currentEligibleIds = null;
@@ -30,9 +30,11 @@
 
   // ---- Helpers UI ------------------------------------------------------
   function showScreen(id) {
+    const changed = document.body.dataset.screen !== id;
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.body.dataset.screen = id; // il CSS adatta lo sfondo e i margini alla schermata
+    if (changed) window.scrollTo(0, 0); // una schermata nuova si comincia a leggere dall'inizio
   }
 
   // I nickname e le parole consegnate sono testo scritto dai giocatori: prima di finire in
@@ -525,6 +527,7 @@
   wireSegmented('opt-hostmode', (v) => (createSettings.hostMode = v));
   wireSegmented('opt-winningscore', (v) => (createSettings.winningScore = parseInt(v, 10)));
   wireSegmented('opt-manches', (v) => (createSettings.impostorManches = parseInt(v, 10)));
+  wireSegmented('opt-giri', (v) => (createSettings.impostorGiri = parseInt(v, 10)));
   wireSegmented('nq-difficulty', (v) => (newQuestionState.difficulty = v));
   wireSegmented('nq-correct', (v) => (newQuestionState.correct = parseInt(v, 10)));
 
@@ -718,7 +721,7 @@
   document.getElementById('btn-create-confirm').addEventListener('click', () => {
     socket.emit(
       'lobby:create',
-      { nickname: myNickname, visibility: createSettings.visibility, mode: createSettings.mode, difficulty: createSettings.difficulty, categories: createSettings.categories, hostMode: createSettings.hostMode, winningScore: createSettings.winningScore, impostorManches: createSettings.impostorManches, seen: seenForServer() },
+      { nickname: myNickname, visibility: createSettings.visibility, mode: createSettings.mode, difficulty: createSettings.difficulty, categories: createSettings.categories, hostMode: createSettings.hostMode, winningScore: createSettings.winningScore, impostorManches: createSettings.impostorManches, impostorGiri: createSettings.impostorGiri, seen: seenForServer() },
       (res) => {
         if (res.error) return setError('create-error', res.error);
         takeSeat(res);
@@ -837,8 +840,9 @@
     const ingresso = summary.visibility === 'public' ? ' Può entrare chiunque.' : '';
     let frase;
     if (summary.mode === 'impostor') {
-      const manche = summary.impostorManches > 0 ? `${summary.impostorManches} manche` : 'Una manche a testa';
-      frase = `${manche}, si parte in almeno 5 giocatori. ${host}.${ingresso}`;
+      const giri = summary.impostorGiri === 1 ? 'Un giro' : `${summary.impostorGiri || 3} giri`;
+      const manche = summary.impostorManches > 0 ? `${summary.impostorManches} manche` : 'una manche a testa';
+      frase = `${giri} di parole prima di ogni voto, ${manche}. Si parte in almeno 5 giocatori. ${host}.${ingresso}`;
     } else {
       const LEVELS = { superdifficile: 'super difficile' };
       const livello = LEVELS[summary.difficulty] || summary.difficulty;
@@ -1637,16 +1641,35 @@
   }
 
   // ---- Finale -----------------------------------------------------------
+  // Il podio segue il piazzamento, non la riga: due primi stanno alla stessa altezza. Se con i pari
+  // merito non ci si sta più, si lascia fuori il gradino più basso; se sono in troppi già al
+  // primo posto il podio sparisce, e parlano il titolo e la classifica.
   function renderPodium(standings) {
     const el = document.getElementById('podium');
     el.innerHTML = '';
-    for (let i = 0; i < Math.min(3, standings.length); i++) {
-      const p = standings[i];
-      const div = document.createElement('div');
-      div.className = `step step-${i + 1}`;
-      div.innerHTML = `<span class="name">${escapeHtml(p.nickname)}</span><span class="block"><span class="place">${i + 1}</span></span>`;
-      el.appendChild(div);
+    let onStage = standings.filter((p) => p.placement <= 3 && p.sessionPointsAwarded > 0);
+    while (onStage.length > 5 && onStage[onStage.length - 1].placement > 1) {
+      const lowest = onStage[onStage.length - 1].placement;
+      onStage = onStage.filter((p) => p.placement !== lowest);
     }
+    el.classList.toggle('hidden', !onStage.length || onStage.length > 5);
+    if (onStage.length > 5) return;
+    const sides = [1, 3, 0, 4]; // i primi al centro, gli altri ai lati: sinistra, destra, poi più fuori
+    onStage.forEach((p) => {
+      const div = document.createElement('div');
+      div.className = `step step-${p.placement}`;
+      div.style.order = p.placement === 1 ? 2 : sides.shift();
+      div.innerHTML = `<span class="name">${escapeHtml(p.nickname)}</span><span class="block"><span class="place">${p.placement}</span></span>`;
+      el.appendChild(div);
+    });
+  }
+
+  // "Vince Ada", "Vincono Ada e Bruno"; in tanti, il numero dice più dell'elenco.
+  function winnersTitle(names) {
+    if (!names || !names.length) return 'Nessun vincitore';
+    if (names.length === 1) return `Vince ${names[0]}`;
+    if (names.length > 3) return `Pareggio in ${names.length}`;
+    return `Vincono ${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
   }
 
   socket.on('game:final', (data) => {
@@ -1659,7 +1682,7 @@
     document.getElementById('impostor-wrap').classList.add('hidden');
     document.querySelector('.answers-grid').style.display = '';
     showScreen('screen-final');
-    document.getElementById('final-winner').textContent = data.championName ? `Vince ${data.championName}` : 'Nessun vincitore';
+    document.getElementById('final-winner').textContent = winnersTitle(data.championNames);
 
     renderPodium(data.standings);
 
@@ -1667,17 +1690,19 @@
     list.innerHTML = '';
     data.standings.forEach((p) => {
       const li = document.createElement('li');
+      if (p.placement === 1) li.className = 'top';
       const bonus = p.sessionPointsAwarded ? `<span class="sb-bonus">+${p.sessionPointsAwarded} serata</span>` : '';
-      li.innerHTML = `<span class="sb-rank">${p.placement}</span><span class="sb-name">${escapeHtml(p.nickname)}${bonus}</span><span class="sb-pts">${p.score}</span>`;
+      li.innerHTML = `<span class="sb-rank">${p.placement || '–'}</span><span class="sb-name">${escapeHtml(p.nickname)}${bonus}</span><span class="sb-pts">${p.score}</span>`;
       list.appendChild(li);
     });
 
     const sessionList = document.getElementById('session-standings');
     sessionList.innerHTML = '';
-    (data.sessionBoard || []).forEach((p, i) => {
+    (data.sessionBoard || []).forEach((p, i, board) => {
       const li = document.createElement('li');
-      if (i === 0) li.className = 'top';
-      li.innerHTML = `<span class="sb-rank">${i + 1}</span><span class="sb-name">${escapeHtml(p.nickname)}</span><span class="sb-pts">${p.sessionScore}</span>`;
+      const rank = board.findIndex((x) => x.sessionScore === p.sessionScore) + 1; // pari punti, pari posto
+      if (rank === 1 && p.sessionScore > 0) li.className = 'top';
+      li.innerHTML = `<span class="sb-rank">${rank}</span><span class="sb-name">${escapeHtml(p.nickname)}</span><span class="sb-pts">${p.sessionScore}</span>`;
       sessionList.appendChild(li);
     });
 
@@ -1892,7 +1917,8 @@
     const mioTurno = data.currentPlayerId === myId;
     impShow('impostor-turn', mioTurno);
     if (mioTurno) {
-      impEl('impostor-turn-label').textContent = 'Tocca a te: una parola sola';
+      impEl('question-text').textContent = 'Tocca a te!';
+      impEl('impostor-turn-label').textContent = 'Una parola sola';
       impEl('impostor-word-error').textContent = '';
       impEl('impostor-word-input').value = '';
       impEl('impostor-word-send').disabled = false;

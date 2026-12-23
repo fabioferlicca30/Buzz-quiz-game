@@ -22,7 +22,7 @@ Stack: **Node.js + Express + Socket.io** sul backend, **HTML/CSS/JS puro** sul f
    - La difficoltà sale di un livello a ogni round — facile → medio → difficile → super difficile → impossibile 💀 — fino a fermarsi su "impossibile", e le domande vengono pescate senza ripetizioni finché il mazzo non si esaurisce, nel qual caso il mazzo si ricicla: la fase può durare, in teoria, all'infinito.
    - Si va avanti così finché non resta **un solo giocatore che non ha mai risposto male** in questa fase: è lui il vincitore della partita.
    - Anche qui: risultato commentato dal presentatore, poi si aspetta il click "Pronto" di tutti prima del round successivo.
-6. **Punteggio di sessione**: alla fine di ogni partita si assegnano punti cumulativi in base al piazzamento finale — **1000 punti al 1° posto, 500 al 2°, 250 al 3°, 0 dal 4° in poi**. Il presentatore può avviare subito una nuova partita nella stessa stanza (stesso gruppo di giocatori): il punteggio di sessione si somma partita dopo partita, per un vero e proprio torneo della serata.
+6. **Punteggio di sessione**: alla fine di ogni partita si assegnano punti cumulativi in base al piazzamento finale — **1000 punti al 1° posto, 500 al 2°, 250 al 3°, 0 dal 4° in poi**. Il presentatore può avviare subito una nuova partita nella stessa stanza (stesso gruppo di giocatori): il punteggio di sessione si somma partita dopo partita, per un vero e proprio torneo della serata. **A pari merito si condividono posizione e punti** (due primi: 1000 a testa, poi viene il terzo), in tutte le modalità.
 7. Il presentatore virtuale — un pupazzetto animato che parla e cambia espressione — commenta ogni domanda, ogni risposta e l'esito finale. Durante la pausa tra una domanda e l'altra passa in primo piano al centro dello schermo, e la classifica mostra con una piccola animazione (frecce e scorrimento) chi ha appena scavalcato chi.
 
 ### Alcune scelte di design (dove le regole non erano specificate nel dettaglio)
@@ -178,7 +178,7 @@ quiz-party/
 npm test
 ```
 
-Cinque suite, 232 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Cinque suite, 249 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
@@ -186,7 +186,7 @@ Cinque suite, 232 controlli, nessuna dipendenza da installare oltre a quelle del
 - `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti;
 - `test_ripetizioni.js` — niente torna nella stessa serata (domande, problemi, griglie, parole, stanze diverse) e il mazzo non contiene doppioni.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
@@ -241,7 +241,7 @@ Un gioco di parole e bluff, senza domande a risposta multipla. **Servono almeno 
    - impostore non scoperto → un punto a lui solo;
    - impostore scoperto che **indovina la parola** → ribalta la manche: punto suo, tutti gli altri a zero.
 
-Chi crea la stanza sceglie il numero di manche (3, 5, 8, o **una a testa**, cioè tante quanti i giocatori). L'impostore viene sorteggiato dando più probabilità a chi lo è stato meno volte, ma mai in modo prevedibile: nemmeno all'ultima manche si può dedurre a chi tocca, e non capita mai due volte di fila alla stessa persona.
+Chi crea la stanza sceglie **quanti giri di parole** si fanno prima di ogni voto (1, 2 o 3) e **quante manche** si giocano (3, 5, 8, o **una a testa**, cioè tante quanti i giocatori). Vince chi ha più punti alla fine; chi chiude a zero non prende punti serata. L'impostore viene sorteggiato dando più probabilità a chi lo è stato meno volte, ma mai in modo prevedibile: nemmeno all'ultima manche si può dedurre a chi tocca, e non capita mai due volte di fila alla stessa persona.
 
 Le parole sono in `server/data/impostorwords.json` (**400 coppie parola-indizio su 20 temi**) e **non si ripetono mai nella stessa sessione**. La parola segreta e il ruolo non passano mai per un evento di stanza: vengono mandati solo al diretto interessato, così nemmeno aprendo la console del browser si scopre chi bluffa.
 

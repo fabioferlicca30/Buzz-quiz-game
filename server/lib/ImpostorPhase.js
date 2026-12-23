@@ -91,7 +91,7 @@ const ImpostorPhase = {
       totalManches: r.totalManches,
       theme: r.theme,
       giro: r.giro,
-      totalGiri: imp.ROUNDS_PER_MATCH,
+      totalGiri: this.impostorGiri,
       order: r.order.map((id) => ({ id, nickname: this.nicknameOf(id) })),
       currentPlayerId: r.currentPlayerId,
       players: r.players.map((id) => ({
@@ -214,7 +214,7 @@ const ImpostorPhase = {
       theme: pair.theme,
       players: players.map((id) => ({ id, nickname: this.nicknameOf(id) })),
     });
-    io.to(this.code).emit('host:say', host.say('impostorStart', {}, { mode: this.hostMode }));
+    io.to(this.code).emit('host:say', host.say('impostorStart', { giri: this.impostorGiri === 1 ? 'Un giro solo' : `${this.impostorGiri} giri` }, { mode: this.hostMode }));
     await wait(T(this, 'intro'));
 
     await this.runImpostorWordRounds(io);
@@ -226,12 +226,12 @@ const ImpostorPhase = {
     return round;
   },
 
-  // Tre giri di parole. Chi apre cambia a ogni giro: parlare per ultimi avendo già sentito
+  // I giri di parole (li sceglie chi crea la stanza). Chi apre cambia a ogni giro: parlare per ultimi avendo già sentito
   // tutti è un vantaggio troppo grosso per lasciarlo sempre alla stessa persona.
   async runImpostorWordRounds(io) {
     const r = this.impostorRound;
 
-    for (let giro = 0; giro < imp.ROUNDS_PER_MATCH; giro++) {
+    for (let giro = 0; giro < this.impostorGiri; giro++) {
       r.giro = giro;
       r.order = imp.turnOrder(r.players, giro);
 
@@ -438,7 +438,7 @@ const ImpostorPhase = {
     // Sotto i cinque il voto è un lancio di dado, e la modalità non regge.
     if (players.length < imp.MIN_PLAYERS) {
       io.to(this.code).emit('impostor:tooFew', { needed: imp.MIN_PLAYERS, current: players.length });
-      await this.finish(io, players);
+      await this.finish(io, players, { nobodyWins: true });
       return;
     }
 
@@ -465,7 +465,10 @@ const ImpostorPhase = {
       .filter((p) => !p.gone)
       .sort((a, b) => b.score - a.score)
       .map((p) => p.id);
-    await this.finish(io, order);
+    // A pari punti si è pari: stessa posizione e stessi punti serata. Chi chiude a zero non ne
+    // prende: con due primi e gli altri a secco sarebbero tutti "terzi a pari merito".
+    const score = (id) => this.players.get(id).score;
+    await this.finish(io, order, { tieKey: score, earned: (id) => score(id) > 0, nobodyWins: !order.length || score(order[0]) === 0 });
   },
 };
 

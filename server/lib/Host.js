@@ -296,6 +296,17 @@ const LINES = {
       '{name} passa il turno: gli altri possono riflettere sui propri errori.',
     ],
   },
+  finalTie: {
+    family: [
+      '{names} chiudono a pari punti: stessa gloria e stessi punti per tutti.',
+      'Pareggio in cima! {names} si dividono la vittoria senza litigare. Si spera.',
+      'Nessuno stacca nessuno: vincono {names}, a pari merito.',
+    ],
+    unfiltered: [
+      '{names} finiscono pari. Vincono tutti, quindi in pratica non ha vinto nessuno. Che palle.',
+      'Pareggio tra {names}: stessi punti a tutti, così la smettete di rompere.',
+    ],
+  },
   finalWinner: {
     family: [
       '{name} è il campione assoluto di questa partita! Applausi virtuali per lui!',
@@ -396,7 +407,7 @@ const LINES = {
   impostorStart: {
     family: [
       'Uno di voi non sa niente. Ha solo un indizio e tanta faccia tosta. Buona fortuna a tutti.',
-      'La parola è stata consegnata... quasi a tutti. Tre giri per capire chi bluffa.',
+      'La parola è stata consegnata... quasi a tutti. {giri} per capire chi bluffa.',
       'Tra voi c\'è qualcuno che sta improvvisando. Il bello è che non sapete chi.',
     ],
     unfiltered: [
@@ -564,6 +575,7 @@ const MOODS = {
   eliminationChampion: 'celebrate',
   matchWin: 'hype',
   finalWinner: 'celebrate',
+  finalTie: 'celebrate',
   sessionLeaderRoast: 'hype',
   sessionLastRoast: 'evil',
   brainfightingStart: 'evil',

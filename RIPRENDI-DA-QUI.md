@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, cinque suite in `test/`, 232 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, cinque suite in `test/`, 249 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -87,6 +87,16 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Morra**: durante lo spareggio si comunica quanti hanno tirato, mai cosa.
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
+
+## Giri, manche e pari merito (23 dicembre 2026, versione 1.6.0)
+
+- `room.impostorGiri` (1, 2 o 3) si sceglie accanto alle manche; `ROUNDS_PER_MATCH` è solo il
+  valore di base. Provati e scartati dall'utente i contatori liberi: preferisce le scelte guidate.
+- `finish(io, ordine, { tieKey, earned, nobodyWins })`: chi ha la stessa chiave del vicino di
+  classifica ne condivide posizione e punti serata. Ogni nuova modalità deve passare la sua,
+  altrimenti a parità conta l'ordine di ingresso, com'era prima. Il client usa `championNames`.
+- **Aperto**: il taglio del torneo (passa la metà migliore) a pari punti segue ancora l'ordine di
+  ingresso.
 
 ## Identità fissa, ruolo di chi crea, sala di chi esce (22 dicembre 2026, versione 1.5.0)
 

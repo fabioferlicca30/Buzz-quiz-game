@@ -1,7 +1,7 @@
 // Modalità "Impostore".
 //
 // Tutti ricevono la stessa parola segreta tranne uno, che riceve solo un indizio della stessa
-// famiglia. Per tre giri ognuno, a turno, consegna una parola che deve dimostrare di conoscere
+// famiglia. Per alcuni giri (tre, se non si sceglie) ognuno, a turno, consegna una parola che deve dimostrare di conoscere
 // quella segreta senza rivelarla. Poi si vota. Se la maggioranza indovina chi è l'impostore,
 // chi ha votato giusto prende un punto; altrimenti il punto è dell'impostore. Se scoperto,
 // l'impostore ha un'ultima possibilità: indovinare la parola e ribaltare la manche.
@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { keyFor } = require('./SessionMemory');
 
-const ROUNDS_PER_MATCH = 3; // giri di parole prima del voto
+const ROUNDS_PER_MATCH = 3; // giri di parole prima del voto, se chi crea la stanza non sceglie
 const MIN_PLAYERS = 5; // sotto questa soglia il voto è un lancio di dado
 
 class ImpostorWords {

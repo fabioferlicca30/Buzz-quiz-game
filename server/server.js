@@ -139,9 +139,9 @@ io.on('connection', (socket) => {
     broadcastLobbyState(room);
   };
 
-  socket.on('lobby:create', ({ nickname, visibility, mode, difficulty, categories, hostMode, winningScore, impostorManches, seen }, cb) => {
+  socket.on('lobby:create', ({ nickname, visibility, mode, difficulty, categories, hostMode, winningScore, impostorManches, impostorGiri, seen }, cb) => {
     if (!nickname || !nickname.trim()) return cb && cb({ error: 'Nickname mancante' });
-    const room = openRoom(generateCode(), null, { visibility, mode, difficulty, categories, hostMode, winningScore, impostorManches });
+    const room = openRoom(generateCode(), null, { visibility, mode, difficulty, categories, hostMode, winningScore, impostorManches, impostorGiri });
     enter(room, nickname, seen, cb);
   });
 

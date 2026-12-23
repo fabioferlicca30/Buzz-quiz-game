@@ -226,6 +226,48 @@ async function playManche(room, io, { strategy = 'accusaImpostore', guess = null
     check(Date.now() - t0 < 200 && room.impostorPlayers().length === 5, 'appena rientra si riparte');
   }
 
+  // ---- 9. Quanti giri prima del voto lo decide chi crea la stanza ----------
+  for (const giri of [1, 2]) {
+    const room = makeRoom(NICKS, { impostorGiri: giri });
+    const io = fakeIo('TEST');
+    await playManche(room, io);
+    const tabelloni = io.room.filter((e) => e.name === 'impostor:board');
+    const parole = tabelloni[tabelloni.length - 1].payload.players.map((p) => p.words.length);
+    check(parole.every((n) => n === giri) && tabelloni[0].payload.totalGiri === giri, `con ${giri === 1 ? 'un giro' : giri + ' giri'} ognuno dice ${giri === 1 ? 'una parola' : giri + ' parole'} e poi si vota`);
+    check(io.room.filter((e) => e.name === 'impostor:vote').length === 1, 'e si vota una volta sola');
+  }
+  {
+    const giri = (v) => new GameRoom('T', null, { mode: 'impostor', impostorGiri: v }).impostorGiri;
+    check([undefined, null, 'ciao', 0, 2, 99].map(giri).join() === '3,3,3,1,2,3', 'fuori misura si torna nei limiti (1, 2 o 3)');
+  }
+
+  // ---- 10. Pari punti, pari posto --------------------------------------------
+  // Prima, a parità, vinceva chi era entrato prima nella stanza.
+  {
+    const fine = async (nicks, punti) => {
+      const room = makeRoom(nicks, { impostorManches: 1 });
+      const io = fakeIo('TEST');
+      room.runImpostorManche = async () => {};
+      room.playerList.forEach((p) => { p.score = punti[p.nickname] || 0; });
+      await room.runImpostorMode(io);
+      const finale = io.room.find((e) => e.name === 'game:final').payload;
+      const battuta = io.room.filter((e) => e.name === 'host:say').pop().payload.text;
+      return { finale, battuta, riga: (n) => { const s = finale.standings.find((x) => x.nickname === n); return `${s.placement}:${s.sessionPointsAwarded}`; } };
+    };
+    for (const ordine of [NICKS, [...NICKS].reverse()]) {
+      const { finale, battuta, riga } = await fine(ordine, { ada: 2, elsa: 2, clara: 1 });
+      check(riga('ada') === '1:1000' && riga('elsa') === '1:1000', `due primi, 1000 punti a testa (primo entrato: ${ordine[0]})`);
+      check(riga('clara') === '3:250' && riga('bruno') === '4:0' && riga('dino') === '4:0', 'dopo due primi viene il terzo');
+      check([...finale.championNames].sort().join() === 'ada,elsa' && battuta.includes('ada') && battuta.includes('elsa'), 'e il presentatore li nomina entrambi');
+    }
+    const secondi = await fine(NICKS, { ada: 3, bruno: 1, clara: 1 });
+    check(secondi.riga('ada') === '1:1000' && secondi.riga('bruno') === '2:500' && secondi.riga('clara') === '2:500' && secondi.riga('dino') === '4:0', 'due secondi, 500 a testa e nessun terzo');
+    const secchi = await fine(NICKS, { ada: 1, bruno: 1 });
+    check(['clara', 'dino', 'elsa'].every((n) => secchi.riga(n) === '3:0'), 'chi chiude a zero non prende punti serata, anche se risulta terzo');
+    const vuota = await fine(NICKS, {});
+    check(vuota.finale.championNames.length === 0 && vuota.finale.standings.every((s) => s.sessionPointsAwarded === 0 && s.placement === null), 'se nessuno ha fatto punti non vince nessuno, e non si regalano punti serata');
+  }
+
   console.log(failed ? `\n${failed} test falliti` : '\nTutti i test verdi');
   process.exit(failed ? 1 : 0);
 })();

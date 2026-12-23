@@ -3,6 +3,7 @@ const questionBank = require('./QuestionBank');
 const brainfightingBank = require('./BrainfightingBank');
 const gridGame = require('./GridGame');
 const { ImpostorPhase } = require('./ImpostorPhase');
+const { ROUNDS_PER_MATCH: DEFAULT_GIRI } = require('./ImpostorGame');
 const { SessionMemory } = require('./SessionMemory');
 const host = require('./Host');
 
@@ -33,6 +34,13 @@ function clampManches(value) {
   const n = Math.round(Number(value));
   if (!Number.isFinite(n) || n <= 0) return 0; // 0 = una manche a testa
   return Math.min(15, n);
+}
+
+// Giri di parole prima di ogni voto: 1, 2 o 3.
+function clampGiri(value) {
+  const n = Math.round(Number(value));
+  if (value === null || value === undefined || !Number.isFinite(n)) return DEFAULT_GIRI;
+  return Math.min(3, Math.max(1, n));
 }
 
 function clampWinningScore(value) {
@@ -82,6 +90,7 @@ class GameRoom {
     // Modalità impostore: quante manche prima di chiudere. 0 = una a testa, così tutti fanno
     // l'impostore lo stesso numero di volte.
     this.impostorManches = clampManches(settings.impostorManches);
+    this.impostorGiri = clampGiri(settings.impostorGiri); // quante parole a testa prima di votare
     this.impostorTimesAsImpostor = new Map();
     this.impostorRound = null;
     this._impostorWatcher = null;
@@ -302,6 +311,7 @@ class GameRoom {
       hostMode: this.hostMode,
       winningScore: this.winningScore,
       impostorManches: this.impostorManches,
+      impostorGiri: this.impostorGiri,
       state: this.state,
       matchNumber: this.matchNumber,
       players: this.playerList.filter((p) => !p.gone).map((p) => ({
@@ -610,7 +620,7 @@ class GameRoom {
       if (st.waitingFor) where = `Per la prossima manche servono ${st.waitingFor} giocatori: aspettano te`;
       else if (r) {
         const STEP = { vote: 'si vota', rps: 'spareggio', guess: "l'impostore è stato scoperto", result: 'manche finita' };
-        where = `Manche ${r.manche} di ${r.totalManches}, ${STEP[r.phase] || `giro ${r.giro + 1} di 3`}`;
+        where = `Manche ${r.manche} di ${r.totalManches}, ${STEP[r.phase] || `giro ${r.giro + 1} di ${this.impostorGiri}`}`;
       } else if (st.manche) where = `Manche ${st.manche} di ${st.total}, si sta per cominciare`;
     } else if (st.kind === 'phase1') {
       phase = 'Torneo';
@@ -832,7 +842,9 @@ class GameRoom {
       const result = await this.runBrainfighting(io, participants);
       const others = participants.filter((id) => id !== result.winnerId);
       others.sort((a, b) => (result.scores.get(b) || 0) - (result.scores.get(a) || 0));
-      await this.finish(io, [result.winnerId, ...others].filter(Boolean));
+      await this.finish(io, [result.winnerId, ...others].filter(Boolean), {
+        tieKey: (id) => (id === result.winnerId ? 'vincitore' : result.scores.get(id) || 0),
+      });
       return;
     }
 
@@ -1079,7 +1091,7 @@ class GameRoom {
     if (qualifiers.length < 2) {
       // Non ci sono abbastanza giocatori collegati per una fase a eliminazione: dichiariamo vincitore diretto.
       const finalOrder = [...qualifiers.map((q) => q.id), ...nonQualifiedIds];
-      await this.finish(io, finalOrder);
+      await this.finish(io, finalOrder, { tieKey: (id) => (id === finalOrder[0] ? 'primo' : `${this.players.get(id)?.score}`) });
       return;
     }
 
@@ -1092,7 +1104,7 @@ class GameRoom {
 
     const eliminationOrder = await this.runElimination(io, qualifiers.map((q) => q.id));
     const finalOrder = [...eliminationOrder, ...nonQualifiedIds];
-    await this.finish(io, finalOrder);
+    await this.finish(io, finalOrder, { tieKey: (id) => this.quizTieKey(id, finalOrder[0]) });
   }
 
   // Fase a eliminazione "ad oltranza": stessa domanda per tutti i sopravvissuti, chi sbaglia è
@@ -1726,36 +1738,59 @@ class GameRoom {
     return { winnerId, scores };
   }
 
-  async finish(io, finalOrder) {
+  // Quando due giocatori di una partita a quiz hanno fatto esattamente lo stesso: stesso round di
+  // uscita, stessi punti nella sfida finale e nel torneo. Chi vince è sempre uno solo.
+  quizTieKey(id, winnerId) {
+    if (id === winnerId) return 'vincitore';
+    const p = this.players.get(id);
+    if (!p) return id;
+    const inFinal = this.bfScores && this.bfScores.has(id) ? this.bfScores.get(id) : '-';
+    return [p.qualified, p.eliminationRound, inFinal, p.score].join('|');
+  }
+
+  // Chiude la partita. `tieKey(id)` dice chi è a pari merito: vicini di classifica con la stessa
+  // chiave condividono posizione e punti serata, e dopo due primi viene il terzo. Senza, a
+  // parità contava l'ordine di ingresso nella stanza: vinceva chi era entrato prima.
+  // `earned(id)`: se si è meritato i punti serata, a prescindere dal posto. `nobodyWins`: partita
+  // chiusa senza che nessuno abbia fatto punti, non si premia nessuno.
+  async finish(io, finalOrder, { tieKey = (id) => id, earned = () => true, nobodyWins = false } = {}) {
     this.state = 'finished';
-    const championId = finalOrder[0] || null;
-    const champion = championId ? this.players.get(championId) : null;
+    const placements = [];
+    finalOrder.forEach((id, i) => {
+      placements[i] = i > 0 && tieKey(id) === tieKey(finalOrder[i - 1]) ? placements[i - 1] : i + 1;
+    });
+    const pointsAt = (i) => (nobodyWins || !earned(finalOrder[i]) ? 0 : SESSION_POINTS[placements[i] - 1] || 0);
+    const champions = nobodyWins ? [] : finalOrder.filter((id, i) => placements[i] === 1 && this.players.has(id));
+    const championNames = champions.map((id) => this.players.get(id).nickname);
 
     // Assegna il punteggio cumulativo di sessione in base al piazzamento in QUESTA partita.
     finalOrder.forEach((id, idx) => {
       const player = this.players.get(id);
       if (!player) return;
-      const awarded = SESSION_POINTS[idx] || 0;
+      const awarded = pointsAt(idx);
       const prev = this.sessionScores.get(player.nickname) || 0;
       this.sessionScores.set(player.nickname, prev + awarded);
     });
 
     const sessionBoard = this.sessionScoreboard();
 
-    io.to(this.code).emit('host:say', champion ? host.say('finalWinner', { name: champion.nickname }, { mode: this.hostMode }) : { text: 'Partita conclusa!', mood: 'neutral' });
+    let closing = { text: 'Partita conclusa!', mood: 'neutral' };
+    if (championNames.length === 1) closing = host.say('finalWinner', { name: championNames[0] }, { mode: this.hostMode });
+    else if (championNames.length > 1) closing = host.say('finalTie', { names: `${championNames.slice(0, -1).join(', ')} e ${championNames[championNames.length - 1]}` }, { mode: this.hostMode });
+    io.to(this.code).emit('host:say', closing);
 
     const finalPayload = {
       matchNumber: this.matchNumber,
-      championId,
-      championName: champion ? champion.nickname : null,
+      championIds: champions,
+      championNames,
       standings: finalOrder.map((id, idx) => {
         const p = this.players.get(id);
         return {
           id,
           nickname: p ? p.nickname : '???',
           score: p ? p.score : 0,
-          placement: idx + 1,
-          sessionPointsAwarded: SESSION_POINTS[idx] || 0,
+          placement: nobodyWins ? null : placements[idx],
+          sessionPointsAwarded: pointsAt(idx),
         };
       }),
       sessionBoard,

@@ -764,7 +764,7 @@ body:is([data-screen="screen-lobby"], [data-screen="screen-final"], [data-screen
   font-family: var(--display); font-size: 0.95rem; color: var(--lilac);
   background: #05062a; box-shadow: inset 0 0 0 2px var(--panel-edge);
 }
-.row:first-child .sb-rank, .standings-list li:first-child .sb-rank, .session-standings li.top .sb-rank {
+.row:first-child .sb-rank, .standings-list li.top .sb-rank {
   background: var(--gold); color: var(--ink); box-shadow: 0 2px 0 var(--gold-lip);
 }
 .sb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

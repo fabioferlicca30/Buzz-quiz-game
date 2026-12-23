@@ -263,6 +263,23 @@ const check = (cond, msg) => {
     check(await entro(attesa, 200), 'buzz: usciti tutti, non si aspettano due minuti');
   }
 
+  // ---- 10. Pari merito nelle partite a quiz ----
+  {
+    const r = room(['ada', 'bruno', 'clara', 'dario', 'elena']);
+    const set = (n, o) => Object.assign(r.players.get('sock-' + n), o);
+    set('ada', { qualified: true, score: 9 });
+    set('bruno', { qualified: true, eliminationRound: 2, score: 5 });
+    set('clara', { qualified: true, eliminationRound: 2, score: 5 });
+    set('dario', { qualified: true, eliminationRound: 0, score: 5 });
+    set('elena', { qualified: false, score: 5 });
+    const ordine = ['ada', 'bruno', 'clara', 'dario', 'elena'].map((n) => 'sock-' + n);
+    let finale = null;
+    await r.finish({ to: () => ({ emit: (n, p) => { if (n === 'game:final') finale = p; } }) }, ordine, { tieKey: (id) => r.quizTieKey(id, ordine[0]) });
+    check(finale.standings.map((s) => s.placement).join() === '1,2,2,4,5', 'usciti nello stesso round con gli stessi punti: secondi a pari merito');
+    check(finale.standings.map((s) => s.sessionPointsAwarded).join() === '1000,500,500,0,0', 'e 500 punti serata a testa');
+    check(finale.championNames.join() === 'ada', 'il vincitore resta uno solo');
+  }
+
   console.log(failed ? `\n${failed} test falliti` : '\nTutti i test verdi');
   process.exit(failed ? 1 : 0);
 })();
