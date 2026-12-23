@@ -246,10 +246,11 @@ const check = (cond, msg) => {
 (async () => {
   const entro = (promise, ms) => Promise.race([promise.then(() => true), new Promise((res) => setTimeout(() => res(false), ms))]);
   {
-    const r = room(['ada', 'bruno']);
+    const r = room(['ada', 'bruno', 'clara']);
     r.state = 'phase1';
-    r.currentEligibleIds = ['sock-ada', 'sock-bruno'];
+    r.currentEligibleIds = ['sock-ada', 'sock-bruno', 'sock-clara'];
     r.currentAnswers.set('sock-ada', { answerIndex: 0, elapsedMs: 10 });
+    r.currentAnswers.set('sock-clara', { answerIndex: 0, elapsedMs: 10 });
     const attesa = r.waitForAnswers(r.currentEligibleIds, 5000);
     r.leaveMatch('sock-bruno');
     check(await entro(attesa, 200), 'domanda: se l\'ultimo che mancava esce, si va avanti');

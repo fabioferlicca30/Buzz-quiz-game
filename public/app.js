@@ -27,6 +27,9 @@
   let bfWinningScore = 3; // punti per vincere il brainfighting, arrivano col suo inizio // distingue il primo collegamento della pagina da una riconnessione
   let inBrainfight = false; // siamo nella fase finale "brainfighting"?
   let bfCanAnswer = false; // sono io il giocatore che si è prenotato in questo momento?
+  let room = null; // ultima notizia sulla stanza: gioco scelto, chi c'è, chi conduce
+  let lastProgress = null; // ultima notizia sulla partita vista da fuori
+  let changingFrom = null; // schermata da cui si sta cambiando gioco; null = si sta creando una stanza
 
   // ---- Helpers UI ------------------------------------------------------
   function showScreen(id) {
@@ -323,6 +326,11 @@
     };
   }
 
+  // "Ada", "Ada e Bruno", "Ada, Bruno e Carla"
+  function listNames(names) {
+    return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+  }
+
   function toast(msg) {
     let el = document.getElementById('toast');
     if (!el) {
@@ -448,6 +456,8 @@
 
     if (step === 'topics') renderTopicBoard();
     if (step === 'details') {
+      document.getElementById('detail-room').classList.toggle('hidden', Boolean(changingFrom)); // la stanza resta la stessa
+      document.getElementById('btn-create-confirm').textContent = changingFrom ? 'Giochiamo a questo' : 'Crea la partita';
       refreshLevel();
       const isImpostor = createSettings.mode === 'impostor';
       document.querySelectorAll('.detail[data-for]').forEach((el) => {
@@ -534,14 +544,34 @@
   // ---- Navigazione -------------------------------------------------------
   document.getElementById('btn-goto-create').addEventListener('click', () => {
     if (!requireNickname()) return;
+    changingFrom = null;
     showScreen('screen-create');
     goToCreateStep('mode');
   });
-  // Indietro torna al passo prima, e dal primo passo alla home.
+  // Cambiare gioco usa le stesse schermate, già pronte sulle scelte della partita di prima.
+  function openChangeGame() {
+    if (!room) return;
+    changingFrom = document.body.dataset.screen;
+    ['mode', 'difficulty', 'hostMode', 'winningScore', 'impostorManches', 'impostorGiri'].forEach((k) => { createSettings[k] = room[k]; });
+    createSettings.categories = [...room.categories];
+    const light = (id, value) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => b.classList.toggle('active', b.dataset.value === String(value)));
+    light('opt-difficulty', createSettings.difficulty);
+    light('opt-hostmode', createSettings.hostMode);
+    light('opt-winningscore', createSettings.winningScore);
+    light('opt-manches', createSettings.impostorManches);
+    light('opt-giri', createSettings.impostorGiri);
+    document.querySelectorAll('#opt-mode .key').forEach((k) => k.classList.remove('selected'));
+    showScreen('screen-create');
+    goToCreateStep('mode');
+  }
+  ['btn-change-lobby', 'btn-change-final', 'btn-change-pause'].forEach((id) => {
+    document.getElementById(id).addEventListener('click', openChangeGame);
+  });
+  // Indietro torna al passo prima, e dal primo passo alla schermata da cui si era partiti.
   document.getElementById('btn-create-back').addEventListener('click', () => {
     const steps = createSteps();
     const at = steps.indexOf(createStep);
-    if (at <= 0) return showScreen('screen-home');
+    if (at <= 0) return showScreen(changingFrom || 'screen-home');
     goToCreateStep(steps[at - 1]);
   });
 
@@ -719,15 +749,16 @@
   }
 
   document.getElementById('btn-create-confirm').addEventListener('click', () => {
-    socket.emit(
-      'lobby:create',
-      { nickname: myNickname, visibility: createSettings.visibility, mode: createSettings.mode, difficulty: createSettings.difficulty, categories: createSettings.categories, hostMode: createSettings.hostMode, winningScore: createSettings.winningScore, impostorManches: createSettings.impostorManches, impostorGiri: createSettings.impostorGiri, seen: seenForServer() },
-      (res) => {
-        if (res.error) return setError('create-error', res.error);
-        takeSeat(res);
-        showScreen('screen-lobby');
-      }
-    );
+    if (changingFrom) {
+      // In sala d'attesa porta tutti, chi sceglie compreso, l'evento lobby:open.
+      socket.emit('room:changeGame', createSettings, (res) => { if (res && res.error) setError('create-error', res.error); });
+      return;
+    }
+    socket.emit('lobby:create', { ...createSettings, nickname: myNickname, seen: seenForServer() }, (res) => {
+      if (res.error) return setError('create-error', res.error);
+      takeSeat(res);
+      showScreen('screen-lobby');
+    });
   });
 
   // ---- Unione con codice ------------------------------------------------
@@ -809,25 +840,44 @@
   // server: prima il pulsante si decideva una volta sola all'ingresso, e restava in mano a chi
   // non poteva più usarlo mentre chi avrebbe potuto non lo vedeva.
   function applyRoom(summary) {
+    room = summary;
     const me = summary.players.find((p) => p.id === myId);
     const starter = summary.players.find((p) => p.isHost);
     isHost = Boolean(me && me.isHost);
     const who = starter ? starter.nickname : 'chi ha creato la stanza';
-    document.getElementById('btn-start-game').classList.toggle('hidden', !isHost);
-    document.getElementById('btn-play-again').classList.toggle('hidden', !isHost);
+    ['btn-start-game', 'btn-change-lobby', 'btn-play-again', 'btn-change-final']
+      .forEach((id) => document.getElementById(id).classList.toggle('hidden', !isHost));
+    document.getElementById('game-match-label').textContent = `Partita ${summary.matchNumber || 1}`;
     const lobbyWait = document.getElementById('lobby-wait-msg');
     const finalWait = document.getElementById('final-wait-msg');
     lobbyWait.classList.toggle('hidden', isHost);
     finalWait.classList.toggle('hidden', isHost);
     lobbyWait.textContent = `Si comincia quando ${who} avvia la partita.`;
-    finalWait.textContent = `Si rigioca quando ${who} avvia una nuova partita.`;
+    finalWait.textContent = `Ora ${who} sceglie: rigiocare o cambiare gioco.`;
     setError('lobby-error', '');
     renderLobby(summary);
+    if (iHaveLeftMatch && lastProgress) renderOutside(lastProgress); // può essere cambiato chi decide
     // È appena caduto qualcuno: se è una scheda di questo browser lo si dice subito.
     if (summary.players.some((p) => !p.connected && !p.asleep)) vouchForSiblings();
   }
 
+  // La classifica della serata, in sala d'attesa e a fine partita. Pari punti, pari posto.
+  function renderSessionBoard(listId, board) {
+    const list = document.getElementById(listId);
+    list.innerHTML = '';
+    board.forEach((p) => {
+      const li = document.createElement('li');
+      const rank = board.findIndex((x) => x.sessionScore === p.sessionScore) + 1;
+      if (rank === 1 && p.sessionScore > 0) li.className = 'top';
+      li.innerHTML = `<span class="sb-rank">${rank}</span><span class="sb-name">${escapeHtml(p.nickname)}</span><span class="sb-pts">${p.sessionScore}</span>`;
+      list.appendChild(li);
+    });
+  }
+
   function renderLobby(summary) {
+    const board = summary.sessionBoard || [];
+    document.getElementById('lobby-session').classList.toggle('hidden', !board.length);
+    renderSessionBoard('lobby-session-standings', board);
     const codeWrap = document.getElementById('lobby-code-wrap');
     if (summary.visibility === 'private') {
       codeWrap.classList.remove('hidden');
@@ -874,6 +924,22 @@
     applyRoom(summary);
   });
 
+  // Si cambia gioco: tutti di nuovo in sala d'attesa, da qualunque schermata, con i punti presi.
+  socket.on('lobby:open', (summary) => {
+    if (summary.code !== currentRoomCode) return;
+    openLobby();
+    applyRoom(summary);
+    if (!isHost) toast(`Si cambia: ora si gioca a ${modeLabel(summary.mode)}`);
+  });
+
+  function openLobby() {
+    iHaveLeftMatch = false;
+    lastProgress = null;
+    changingFrom = null;
+    clearGame();
+    showScreen('screen-lobby');
+  }
+
   document.getElementById('btn-start-game').addEventListener('click', () => {
     socket.emit('lobby:start', (res) => {
       if (res.error) setError('lobby-error', res.error);
@@ -904,6 +970,28 @@
       fill.classList.toggle('urgent', remaining > 0 && remaining <= 3000);
       if (remaining <= 0) stopTimer();
     }, 100);
+  }
+
+  // Toglie dalla schermata di gioco tutto quello che ci ha lasciato la partita di prima: la
+  // prossima può essere un gioco diverso.
+  function clearGame() {
+    stopTimer();
+    hideResultPause();
+    hidePausePanel();
+    inBrainfight = false;
+    bfCanAnswer = false;
+    gridLive = false;
+    impostorRole = null;
+    readyRequiredIds = null;
+    lastScoreboardOrder = [];
+    eliminationRoster = new Map();
+    clearTimeout(hostBubbleTimeout);
+    ['host-bubble', 'buzz-wrap', 'brainfight-scores', 'grid-wrap', 'impostor-wrap', 'elimination-chips', 'spectator-banner', 'exit-menu']
+      .forEach((id) => document.getElementById(id).classList.add('hidden'));
+    ['mini-scoreboard', 'impostor-board', 'impostor-role', 'question-text', 'game-progress', 'game-category', 'game-phase-label']
+      .forEach((id) => { document.getElementById(id).textContent = ''; });
+    impostorHidePanels();
+    document.querySelector('.answers-grid').style.display = '';
   }
 
   function hideResultPause() {
@@ -1120,6 +1208,7 @@
     gridLive = true;
     showScreen('screen-game');
     hideResultPause();
+    document.getElementById('impostor-wrap').classList.add('hidden');
     inBrainfight = true;
     gridSuggestions = data.suggestions || [];
     gridFilled = new Set();
@@ -1163,6 +1252,11 @@
         gridFilled.add(cellIndex);
       });
       document.getElementById('grid-status').textContent = `${gridFilled.size}/4 caselle completate`;
+      if (data.yourGaveUp) {
+        gridLive = false;
+        giveUpBtn.disabled = true;
+        giveUpBtn.textContent = 'Ti sei arreso';
+      }
     }
 
     renderBrainfightScores(data.scores);
@@ -1325,7 +1419,7 @@
     inBrainfight = true;
     bfWinningScore = data.winningScore || 3;
     const traguardo = data.winningScore || 3;
-    toast(`Fase finale: brainfighting! Vince chi arriva a ${traguardo} ${traguardo === 1 ? 'punto' : 'punti'}.`);
+    if (!data.resumed) toast(`Fase finale: brainfighting! Vince chi arriva a ${traguardo} ${traguardo === 1 ? 'punto' : 'punti'}.`);
     renderBrainfightScores(data.participants.map((p) => ({ id: p.id, nickname: p.nickname, score: 0 })));
   });
 
@@ -1391,10 +1485,12 @@
       : `${data.nickname} si è prenotato/a...`;
 
     // Countdown breve: dopo il buzz si hanno solo pochi secondi per rispondere.
-    if (data.answerTimeMs) startTimer(data.answerTimeMs);
+    const left = data.resumed ? data.timeLimitMs : data.answerTimeMs;
+    if (left) startTimer(left);
   });
 
   socket.on('brainfight:result', (data) => {
+    stopTimer();
     const buttons = document.querySelectorAll('.answer-btn');
     buttons.forEach((btn) => {
       const text = btn.querySelector('.answer-label-text').textContent;
@@ -1515,12 +1611,36 @@
   document.getElementById('btn-exit-cancel').addEventListener('click', () => {
     document.getElementById('exit-menu').classList.add('hidden');
   });
-  document.getElementById('btn-leave-match').addEventListener('click', () => {
+  function leaveMatch() {
     document.getElementById('exit-menu').classList.add('hidden');
     socket.emit('match:leave', (res) => {
       if (res && res.error) return toast(res.error);
       showOutside(res.progress);
     });
+  }
+  document.getElementById('btn-leave-match').addEventListener('click', leaveMatch);
+
+  // ---- Partita ferma ------------------------------------------------------
+  // Dentro è rimasto un solo giocatore in gara e gli altri sono usciti: tutto si ferma finché uno
+  // rientra, escono tutti, o chi è rimasto decide di continuare da solo.
+  socket.on('match:paused', (data) => {
+    if (iHaveLeftMatch) return;
+    stopTimer();
+    const canGoOn = data.canGoOn.includes(myId);
+    const one = data.out.length === 1;
+    const who = data.out.length ? `${listNames(data.out)} ${one ? 'è uscito' : 'sono usciti'} dalla partita.` : 'Gli altri sono usciti dalla partita.';
+    document.getElementById('pause-text').textContent = `${who} Se esci anche tu potete riprendere più tardi, o cambiare gioco tenendo i punti della serata.`;
+    const goOn = document.getElementById('btn-pause-goon');
+    goOn.classList.toggle('hidden', !canGoOn);
+    goOn.textContent = one ? `Continua senza ${data.out[0]}` : 'Continua senza di loro';
+    document.getElementById('pause-panel').classList.remove('hidden');
+  });
+  function hidePausePanel() {
+    document.getElementById('pause-panel').classList.add('hidden');
+  }
+  document.getElementById('btn-pause-leave').addEventListener('click', leaveMatch);
+  document.getElementById('btn-pause-goon').addEventListener('click', () => {
+    socket.emit('match:goOn', (res) => { if (res && res.error) toast(res.error); });
   });
 
   // Uscita voluta dalla stanza: la sessione salvata va cancellata, altrimenti alla riapertura il
@@ -1544,6 +1664,7 @@
   // da qui rientra. Il server gli manda solo l'andamento, niente domande né parole segrete.
   function showOutside(progress) {
     iHaveLeftMatch = true;
+    hidePausePanel();
     hideResultPause();
     stopTimer();
     document.getElementById('host-bubble').classList.add('hidden');
@@ -1552,6 +1673,7 @@
   }
 
   function renderOutside(data) {
+    lastProgress = data;
     document.getElementById('outside-plate').innerHTML = modePlate(data.mode);
     document.getElementById('outside-match').textContent = `Partita ${data.matchNumber || 1}`;
     document.getElementById('outside-phase').textContent = data.phase;
@@ -1570,8 +1692,29 @@
 
     const me = data.players.find((p) => p.id === myId);
     const canPlay = Boolean(me && me.canPlay);
+    const show = (id, on) => document.getElementById(id).classList.toggle('hidden', !on);
+    const note = document.getElementById('outside-note');
+    const hint = document.getElementById('outside-hint');
     document.getElementById('btn-return-match').textContent = canPlay ? 'Rientra in partita' : 'Torna a guardare';
-    document.getElementById('outside-note').textContent = canPlay ? data.note : 'Sei stato eliminato: puoi guardare come va a finire.';
+
+    // Usciti tutti: la partita è ferma, e chi conduce sceglie se riprenderla o cambiare gioco.
+    const everyoneOut = data.paused === 'tutti';
+    document.getElementById('outside-title').textContent = everyoneOut ? 'Partita in pausa' : 'Fuori dalla partita';
+    show('btn-return-match', !everyoneOut);
+    show('btn-resume-match', everyoneOut && isHost);
+    show('btn-change-pause', everyoneOut && isHost);
+    if (everyoneOut) {
+      const starter = room && room.players.find((p) => p.isHost);
+      note.textContent = isHost
+        ? 'Siete usciti tutti. Riprendendo si riparte da dove eravate.'
+        : `Siete usciti tutti. Ora ${starter ? starter.nickname : 'chi ha creato la stanza'} sceglie: riprendere la partita o cambiare gioco.`;
+      hint.textContent = isHost ? 'Cambiando gioco questa partita si chiude senza punti serata. Quelli già presi restano.' : '';
+      return;
+    }
+    const inside = data.inside || [];
+    if (data.paused) note.textContent = inside.length === 1 ? `Partita ferma: dentro è rimasto solo ${inside[0]}.` : 'Partita ferma: chi era in gara è uscito.';
+    else note.textContent = canPlay ? data.note : 'Sei stato eliminato: puoi guardare come va a finire.';
+    hint.textContent = inside.length ? `Per cambiare gioco dovete uscire tutti: ${inside.length === 1 ? 'manca' : 'mancano'} ${listNames(inside)}.` : '';
   }
 
   function returnToMatch() {
@@ -1581,6 +1724,9 @@
     });
   }
   document.getElementById('btn-return-match').addEventListener('click', returnToMatch);
+  document.getElementById('btn-resume-match').addEventListener('click', () => {
+    socket.emit('match:resume', (res) => { if (res && res.error) toast(res.error); });
+  });
 
   socket.on('match:progress', (data) => {
     if (!iHaveLeftMatch) return;
@@ -1609,7 +1755,7 @@
   socket.on('elimination:start', (data) => {
     hideResultPause();
     eliminationRoster = new Map();
-    (data.qualifiers || []).forEach((q) => eliminationRoster.set(q.id, { nickname: q.nickname, out: false }));
+    (data.qualifiers || []).forEach((q) => eliminationRoster.set(q.id, { nickname: q.nickname, out: Boolean(q.out) }));
     const list = document.getElementById('elimination-qualifiers');
     list.innerHTML = '';
     eliminationRoster.forEach((p) => {
@@ -1622,8 +1768,10 @@
 
   socket.on('elimination:status', (data) => {
     const eliminatedIds = new Set((data.eliminatedNow || []).map((p) => p.id));
+    const backIds = new Set((data.back || []).map((p) => p.id)); // usciti per la pausa, di nuovo in gara
     eliminationRoster.forEach((p, id) => {
       if (eliminatedIds.has(id)) p.out = true;
+      if (backIds.has(id)) p.out = false;
     });
     renderEliminationChips(eliminatedIds);
   });
@@ -1669,11 +1817,12 @@
     if (!names || !names.length) return 'Nessun vincitore';
     if (names.length === 1) return `Vince ${names[0]}`;
     if (names.length > 3) return `Pareggio in ${names.length}`;
-    return `Vincono ${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+    return `Vincono ${listNames(names)}`;
   }
 
   socket.on('game:final', (data) => {
     hideResultPause();
+    hidePausePanel();
     inBrainfight = false;
     bfCanAnswer = false;
     document.getElementById('buzz-wrap').classList.add('hidden');
@@ -1696,15 +1845,7 @@
       list.appendChild(li);
     });
 
-    const sessionList = document.getElementById('session-standings');
-    sessionList.innerHTML = '';
-    (data.sessionBoard || []).forEach((p, i, board) => {
-      const li = document.createElement('li');
-      const rank = board.findIndex((x) => x.sessionScore === p.sessionScore) + 1; // pari punti, pari posto
-      if (rank === 1 && p.sessionScore > 0) li.className = 'top';
-      li.innerHTML = `<span class="sb-rank">${rank}</span><span class="sb-name">${escapeHtml(p.nickname)}</span><span class="sb-pts">${p.sessionScore}</span>`;
-      sessionList.appendChild(li);
-    });
+    renderSessionBoard('session-standings', data.sessionBoard || []);
 
     // Statistiche della serata: i "premi" calcolati sull'intera sessione.
     const awardsWrap = document.getElementById('session-awards-wrap');
@@ -1741,6 +1882,7 @@
   // normali: qui ci limitiamo a portare il giocatore sullo schermo giusto e a ripulire lo
   // stato locale rimasto dalla sessione precedente.
   socket.on('game:resume', (data) => {
+    hidePausePanel();
     showScreen('screen-game');
     enterRoom();
     answered = false;
@@ -1755,7 +1897,8 @@
   // Porta sulla schermata giusta chi è appena rientrato. In partita la disegna il server (vedi
   // game:resume), qui restano la sala d'attesa e quella di chi era uscito dalla partita.
   function showWhereIAm(res) {
-    if (res.state === 'lobby') showScreen('screen-lobby');
+    if (changingFrom && document.body.dataset.screen === 'screen-create') return; // sta scegliendo il prossimo gioco
+    if (res.state === 'lobby') openLobby();
     else if (res.you.leftMatch && res.progress) showOutside(res.progress);
   }
 
@@ -1793,8 +1936,10 @@
     currentRoomCode = null;
     myToken = null;
     iHaveLeftMatch = false;
-    hideResultPause();
-    stopTimer();
+    room = null;
+    lastProgress = null;
+    changingFrom = null;
+    clearGame();
     document.getElementById('host-bubble').classList.add('hidden');
     document.getElementById('exit-menu-wrap').classList.add('hidden');
     showScreen('screen-home');
@@ -1861,6 +2006,8 @@
     impEl('spectator-banner').classList.add('hidden');
     impEl('elimination-chips').classList.add('hidden');
     impEl('brainfight-scores').classList.add('hidden');
+    impEl('mini-scoreboard').classList.remove('hidden'); // la sfida finale di prima la nascondeva
+    impEl('game-phase-label').textContent = 'Impostore';
   }
 
   function impostorHidePanels() {

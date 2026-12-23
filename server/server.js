@@ -70,7 +70,13 @@ function sit(socket, room, player) {
   socket.join(player.leftMatch && isPlayingNow(room) ? outside(room.code) : room.code);
 }
 
-const isPlayingNow = (room) => room.state !== 'lobby' && room.state !== 'finished';
+const isPlayingNow = (room) => room.isInMatch();
+
+// Riporta nel canale della partita chi la seguiva da fuori: si ricomincia, o si cambia, insieme.
+function gather(room) {
+  io.in(outside(room.code)).socketsJoin(room.code);
+  io.in(outside(room.code)).socketsLeave(outside(room.code));
+}
 
 // Quello che serve al telefono per sapere chi è, e per dimostrarlo al prossimo rientro.
 const youAre = (room, player) => ({
@@ -119,6 +125,11 @@ function publicLobbies() {
     }));
 }
 
+const reportError = (room) => (err) => {
+  console.error('Errore durante la partita', room.code, err);
+  io.to(room.code).emit('error', { message: 'Si è verificato un errore nella partita.' });
+};
+
 function broadcastLobbyState(room) {
   room.refreshHost();
   io.to(room.code).to(outside(room.code)).emit('lobby:update', room.publicSummary());
@@ -139,9 +150,9 @@ io.on('connection', (socket) => {
     broadcastLobbyState(room);
   };
 
-  socket.on('lobby:create', ({ nickname, visibility, mode, difficulty, categories, hostMode, winningScore, impostorManches, impostorGiri, seen }, cb) => {
+  socket.on('lobby:create', ({ nickname, visibility, seen, ...settings }, cb) => {
     if (!nickname || !nickname.trim()) return cb && cb({ error: 'Nickname mancante' });
-    const room = openRoom(generateCode(), null, { visibility, mode, difficulty, categories, hostMode, winningScore, impostorManches, impostorGiri });
+    const room = openRoom(generateCode(), null, { visibility, ...settings });
     enter(room, nickname, seen, cb);
   });
 
@@ -245,53 +256,58 @@ io.on('connection', (socket) => {
     const { room, player } = seatOf(socket);
     if (!room) return cb && cb({ error: 'Stanza non trovata' });
     if (room.hostId !== player.id) return cb && cb({ error: `La partita la può avviare solo ${room.hostName}` });
-    // Contano anche i posti di chi è caduto da poco: hanno la tolleranza per tornare.
-    if (room.players.size < 2) return cb && cb({ error: 'Servono almeno 2 giocatori per iniziare' });
     if (room.state !== 'lobby') return cb && cb({ error: 'Partita già avviata' });
+    // Contano anche i posti di chi è caduto da poco: hanno la tolleranza per tornare.
+    const problem = room.whyNotStart();
+    if (problem) return cb && cb({ error: problem });
     cb && cb({ ok: true });
-    room.run(io).catch((err) => {
-      console.error('Errore durante la partita', room.code, err);
-      io.to(room.code).emit('error', { message: 'Si è verificato un errore nella partita.' });
-    });
+    room.run(io).catch(reportError(room));
     io.emit('lobby:publicList', publicLobbies());
   });
 
-  socket.on('game:answer', ({ answerIndex }) => {
+  // Il posto di chi sta facendo una mossa di gioco. A partita ferma non se ne accettano.
+  const playingSeat = (cb) => {
     const { room, player } = seatOf(socket);
+    const error = !room ? 'Stanza non trovata' : (room.paused ? 'La partita è in pausa' : null);
+    if (!error) return { room, player };
+    if (cb) cb({ error });
+    return {};
+  };
+
+  socket.on('game:answer', ({ answerIndex }) => {
+    const { room, player } = playingSeat();
     if (room) room.submitAnswer(player.id, answerIndex);
   });
 
   // Fase "brainfighting": il giocatore preme il pulsante rosso per prenotarsi.
   socket.on('game:buzz', () => {
-    const { room, player } = seatOf(socket);
+    const { room, player } = playingSeat();
     if (room) room.buzz(player.id);
   });
 
   // Fase "brainfighting": il giocatore che si è prenotato sceglie una risposta.
   socket.on('game:brainfightAnswer', ({ answerIndex }) => {
-    const { room, player } = seatOf(socket);
+    const { room, player } = playingSeat();
     if (room) room.submitBrainfightAnswer(player.id, answerIndex);
   });
 
   // Sfida a griglia: il giocatore prova a riempire una casella.
   socket.on('grid:answer', ({ cellIndex, answer }, cb) => {
-    const { room, player } = seatOf(socket);
-    if (!room) return cb && cb({ error: 'Stanza non trovata' });
-    room.submitGridAnswer(player.id, cellIndex, answer, cb);
+    const { room, player } = playingSeat(cb);
+    if (room) room.submitGridAnswer(player.id, cellIndex, answer, cb);
   });
 
   // Sfida a griglia: il giocatore libera una casella già riempita, per spostarne il nome.
   socket.on('grid:clear', ({ cellIndex } = {}, cb) => {
-    const { room, player } = seatOf(socket);
-    if (!room) return cb && cb({ error: 'Stanza non trovata' });
-    room.clearGridCell(player.id, cellIndex, cb);
+    const { room, player } = playingSeat(cb);
+    if (room) room.clearGridCell(player.id, cellIndex, cb);
   });
 
   // Sfida a griglia: il giocatore getta la spugna. Tiene le caselle già completate, ma smette
   // di poterne aggiungere; se si arrendono tutti la griglia si chiude senza aspettare il tempo.
   socket.on('grid:giveUp', (_payload, cb) => {
-    const { room, player } = seatOf(socket);
-    if (!room) return cb && cb({ error: 'Stanza non trovata' });
+    const { room, player } = playingSeat(cb);
+    if (!room) return;
     const res = room.giveUpGrid(player.id, cb);
     if (res) {
       io.to(room.code).emit('grid:gaveUp', { ...room.gridGiveUpStatus(), nickname: res.nickname, id: player.id });
@@ -302,9 +318,8 @@ io.on('connection', (socket) => {
   // Le risposte tornano solo a chi le manda: la parola segreta e i tiri della morra non devono
   // mai finire in un evento di stanza.
   const withRoom = (fn) => (payload, cb) => {
-    const { room, player } = seatOf(socket);
-    if (!room) return cb && cb({ error: 'Stanza non trovata' });
-    fn(room, payload || {}, cb, player.id);
+    const { room, player } = playingSeat(cb);
+    if (room) fn(room, payload || {}, cb, player.id);
   };
 
   socket.on('impostor:submitWord', withRoom((room, { word }, cb, me) => {
@@ -330,7 +345,7 @@ io.on('connection', (socket) => {
 
   // Il giocatore conferma di essere pronto a passare alla domanda successiva.
   socket.on('game:ready', () => {
-    const { room, player } = seatOf(socket);
+    const { room, player } = playingSeat();
     if (room) room.markReady(player.id);
   });
 
@@ -352,11 +367,45 @@ io.on('connection', (socket) => {
   socket.on('match:return', (cb) => {
     const { room, player } = seatOf(socket);
     if (!room) return cb && cb({ error: 'Stanza non trovata' });
+    if (room.paused && room.paused.kind === 'tutti') return cb && cb({ error: `Siete usciti tutti: decide ${room.hostName} se riprendere` });
     socket.join(room.code);
     socket.leave(outside(room.code));
     const playing = room.returnToMatch(player.id);
     cb && cb({ ok: true, playing });
     if (room.state !== 'lobby') room.resumeFor(io, player.id);
+    broadcastLobbyState(room);
+  });
+
+  // Dentro è rimasto uno solo, e non vuole aspettare chi è uscito.
+  socket.on('match:goOn', (cb) => {
+    const { room, player } = seatOf(socket);
+    const ok = Boolean(room) && room.goOnAlone(player.id);
+    if (cb) cb(ok ? { ok } : { error: 'La partita non è più in pausa' });
+  });
+
+  // Erano usciti tutti, ma solo per una pausa: chi conduce fa ripartire la partita da dov'era.
+  socket.on('match:resume', (cb) => {
+    const { room, player } = seatOf(socket);
+    if (!room) return cb && cb({ error: 'Stanza non trovata' });
+    if (room.hostId !== player.id) return cb && cb({ error: `Può farlo solo ${room.hostName}` });
+    if (!room.paused || room.paused.kind !== 'tutti') return cb && cb({ error: 'La partita non è in pausa' });
+    if (room.connectedCount < 2) return cb && cb({ error: 'Per riprendere aspetta che torni almeno un altro giocatore' });
+    gather(room);
+    room.resumeMatch(io);
+    cb && cb({ ok: true });
+    broadcastLobbyState(room);
+  });
+
+  // Chi conduce sceglie un altro gioco, senza cambiare stanza: si torna tutti in sala d'attesa con
+  // i punti della serata, e chi arriva adesso può entrare col codice.
+  socket.on('room:changeGame', (settings, cb) => {
+    const { room, player } = seatOf(socket);
+    if (!room) return cb && cb({ error: 'Stanza non trovata' });
+    if (room.hostId !== player.id) return cb && cb({ error: `Il gioco lo sceglie ${room.hostName}` });
+    if (!room.changeGame(io, settings || {})) return cb && cb({ error: 'Per cambiare gioco dovete prima uscire tutti dalla partita' });
+    gather(room);
+    cb && cb({ ok: true });
+    io.to(room.code).emit('lobby:open', room.publicSummary());
     broadcastLobbyState(room);
   });
 
@@ -366,12 +415,12 @@ io.on('connection', (socket) => {
     if (!room) return cb && cb({ error: 'Stanza non trovata' });
     if (room.hostId !== player.id) return cb && cb({ error: `Una nuova partita la può avviare solo ${room.hostName}` });
     if (room.state !== 'finished') return cb && cb({ error: 'La partita in corso non è ancora finita' });
-    // Si riparte tutti dentro, anche chi era rimasto fuori dalla precedente.
-    io.in(outside(room.code)).socketsJoin(room.code);
-    io.in(outside(room.code)).socketsLeave(outside(room.code));
-    const started = room.startNextMatch(io);
-    if (!started) return cb && cb({ error: 'Impossibile avviare una nuova partita' });
+    const problem = room.whyNotStart();
+    if (problem) return cb && cb({ error: problem });
+    gather(room); // si riparte tutti dentro, anche chi era rimasto fuori dalla precedente
+    room.startNextMatch(io);
     cb && cb({ ok: true });
+    broadcastLobbyState(room);
   });
 
   // Il giocatore lascia del tutto la stanza, per sua scelta: il posto si libera subito.

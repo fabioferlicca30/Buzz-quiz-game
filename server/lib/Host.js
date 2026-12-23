@@ -318,6 +318,28 @@ const LINES = {
       'Il campione è {name}. Per gli altri mi dispiace, ma non troppo.',
     ],
   },
+  matchResumed: {
+    family: [
+      'Si riprende da dove eravamo. Io non mi sono mosso, voi invece vi ho visti.',
+      'Finita la pausa! Occhi sullo schermo, il tempo ricomincia a correre.',
+      'Rieccovi. Stavo quasi per giocare da solo, e avrei vinto.',
+    ],
+    unfiltered: [
+      'Finita la pausa, chiappe sulla sedia: si riprende da dove eravamo.',
+      'Rieccovi, finalmente. Quanto cazzo ci vuole per una pausa?',
+      'Si riprende. Se avete cercato le risposte in bagno, fate schifo.',
+    ],
+  },
+  backInRace: {
+    family: [
+      'Di nuovo in gara: {names}. Uscire per la pausa non conta come sbagliare.',
+      'Rientro ufficiale per {names}: la pausa non elimina nessuno.',
+    ],
+    unfiltered: [
+      'Di nuovo in gara: {names}. La pausa non elimina nessuno, purtroppo.',
+      'Rientro ufficiale per {names}. Vi salva la pausa, non il cervello.',
+    ],
+  },
   sessionLeaderRoast: {
     family: [
       'Occhio a {name}: comanda la classifica generale della serata e già si sente un fenomeno.',
@@ -576,6 +598,8 @@ const MOODS = {
   matchWin: 'hype',
   finalWinner: 'celebrate',
   finalTie: 'celebrate',
+  matchResumed: 'happy',
+  backInRace: 'happy',
   sessionLeaderRoast: 'hype',
   sessionLastRoast: 'evil',
   brainfightingStart: 'evil',

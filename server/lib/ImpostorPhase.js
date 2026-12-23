@@ -27,27 +27,23 @@ function T(room, key) {
   return Number.isFinite(override) ? override : TIMINGS[key];
 }
 
-function wait(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 // Attesa generica con scadenza: si chiude quando `isDone()` dice di sì (perché è arrivato
-// l'ultimo input che serviva) oppure quando scade il tempo. Il "watcher" viene richiamato dal
-// server a ogni input dei giocatori.
+// l'ultimo input che serviva) oppure quando scade il tempo, e dice quale delle due è stata: true
+// se era tutto pronto. Il "watcher" viene richiamato dal server a ogni input dei giocatori.
 function waitForInputs(room, watcherName, isDone, timeoutMs) {
-  return new Promise((resolve) => {
+  return room.clock.hold(new Promise((resolve) => {
     let settled = false;
-    const done = () => {
+    const done = (ready) => {
       if (settled) return;
       settled = true;
       room[watcherName] = null;
-      clearTimeout(timer);
-      resolve();
+      room.clock.cancel(timer);
+      resolve(ready);
     };
-    room[watcherName] = () => { if (isDone()) done(); };
-    const timer = setTimeout(done, timeoutMs);
-    if (isDone()) done();
-  });
+    room[watcherName] = () => { if (isDone()) done(true); };
+    const timer = room.clock.after(timeoutMs, () => done(false), { deadline: true });
+    if (isDone()) done(true);
+  }));
 }
 
 const ImpostorPhase = {
@@ -215,7 +211,7 @@ const ImpostorPhase = {
       players: players.map((id) => ({ id, nickname: this.nicknameOf(id) })),
     });
     io.to(this.code).emit('host:say', host.say('impostorStart', { giri: this.impostorGiri === 1 ? 'Un giro solo' : `${this.impostorGiri} giri` }, { mode: this.hostMode }));
-    await wait(T(this, 'intro'));
+    await this.clock.wait(T(this, 'intro'));
 
     await this.runImpostorWordRounds(io);
     const accusedId = await this.runImpostorVote(io);
@@ -226,8 +222,9 @@ const ImpostorPhase = {
     return round;
   },
 
-  // I giri di parole (li sceglie chi crea la stanza). Chi apre cambia a ogni giro: parlare per ultimi avendo già sentito
-  // tutti è un vantaggio troppo grosso per lasciarlo sempre alla stessa persona.
+  // I giri di parole (li sceglie chi crea la stanza). Chi apre cambia a ogni giro: parlare per
+  // ultimi avendo già sentito tutti è un vantaggio troppo grosso per lasciarlo sempre alla stessa
+  // persona.
   async runImpostorWordRounds(io) {
     const r = this.impostorRound;
 
@@ -235,28 +232,39 @@ const ImpostorPhase = {
       r.giro = giro;
       r.order = imp.turnOrder(r.players, giro);
 
+      const missed = [];
       for (const playerId of r.order) {
-        const player = this.players.get(playerId);
-        // Chi è caduto da poco viene aspettato (il tempo del turno resta il tetto); chi è
-        // assente da oltre la tolleranza, o è uscito dalla partita, salta il turno.
-        if (!this.isPlaying(player)) continue;
-
-        r.currentPlayerId = playerId;
-        const before = r.submissions.length;
-        this.broadcastImpostorBoard(io, { timeLimitMs: T(this, 'word'), startTs: Date.now() });
-
-        await waitForInputs(this, '_impostorWatcher', () => r.submissions.length > before || !this.isPlaying(player), T(this, 'word'));
-
-        // Tempo scaduto senza consegna: si annota il passo e si va avanti, per non piantare
-        // la partita su chi ha messo via il telefono.
-        if (r.submissions.length === before) {
-          r.submissions.push({ playerId, giro, word: '—' });
-        }
+        if (!(await this.runImpostorTurn(io, playerId))) missed.push(playerId);
       }
+      // Chi era fuori quando toccava a lui, se è rientrato prima della fine del giro, parla adesso:
+      // uscendo tutti per una pausa, il primo che esce perderebbe la parola.
+      for (const playerId of missed) await this.runImpostorTurn(io, playerId);
     }
 
     r.currentPlayerId = null;
     this.broadcastImpostorBoard(io);
+  },
+
+  // Il turno di uno. Restituisce false se non l'ha avuto, perché non c'era o perché è uscito.
+  async runImpostorTurn(io, playerId) {
+    const r = this.impostorRound;
+    const player = this.players.get(playerId);
+    // Chi è caduto da poco viene aspettato (il tempo del turno resta il tetto); chi è assente da
+    // oltre la tolleranza, o è uscito dalla partita, salta il turno.
+    if (!this.isPlaying(player)) return false;
+
+    r.currentPlayerId = playerId;
+    const before = r.submissions.length;
+    this.broadcastImpostorBoard(io, { timeLimitMs: T(this, 'word'), startTs: Date.now() });
+
+    const ready = await waitForInputs(this, '_impostorWatcher', () => r.submissions.length > before || !this.isPlaying(player), T(this, 'word'));
+
+    if (r.submissions.length > before) return true;
+    if (ready) return false; // è uscito prima di parlare
+    // Tempo scaduto senza consegna: si annota il passo e si va avanti, per non piantare la
+    // partita su chi ha messo via il telefono.
+    r.submissions.push({ playerId, giro: r.giro, word: '—' });
+    return true;
   },
 
   // ---- Voto e spareggio ----------------------------------------------------
@@ -290,7 +298,7 @@ const ImpostorPhase = {
       counts: [...tally.counts.entries()].map(([id, n]) => ({ id, nickname: this.nicknameOf(id), votes: n })),
       tied: tally.tied.map((id) => ({ id, nickname: this.nicknameOf(id) })),
     });
-    await wait(T(this, 'reveal'));
+    await this.clock.wait(T(this, 'reveal'));
 
     if (tally.accusedId) return tally.accusedId;
     if (tally.noVotes) return null; // non ha votato nessuno: nessuna accusa
@@ -331,7 +339,7 @@ const ImpostorPhase = {
         safeIds: outcome.safeIds,
         stillIn: outcome.stillIn,
       });
-      await wait(T(this, 'reveal'));
+      await this.clock.wait(T(this, 'reveal'));
 
       if (outcome.decided && outcome.stillIn.length) stillIn = outcome.stillIn;
 
@@ -410,7 +418,7 @@ const ImpostorPhase = {
     const said = host.say(line, { name: this.nicknameOf(r.impostorId), word: r.word }, { mode: this.hostMode });
     // All'ultima manche i coriandoli li fa la schermata finale, che arriva subito dopo.
     io.to(this.code).emit('host:say', { ...said, party: said.party && r.manche < r.totalManches });
-    await wait(T(this, 'reveal'));
+    await this.clock.wait(T(this, 'reveal'));
   },
 
   // Tra una manche e l'altra manca il numero, ma solo perché qualcuno è uscito a guardare la
@@ -455,7 +463,7 @@ const ImpostorPhase = {
       if (manche < total) {
         this.resetReadyTracking();
         io.to(this.code).emit('game:readyStatus', this.readyStatusPayload());
-        await wait(600);
+        await this.clock.wait(600);
         await this.waitForReady(io, 45000);
       }
     }

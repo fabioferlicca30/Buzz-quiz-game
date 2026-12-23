@@ -3,6 +3,8 @@ const questionBank = require('./QuestionBank');
 const brainfightingBank = require('./BrainfightingBank');
 const gridGame = require('./GridGame');
 const { ImpostorPhase } = require('./ImpostorPhase');
+const { MatchPause } = require('./MatchPause');
+const { MatchClock } = require('./MatchClock');
 const { ROUNDS_PER_MATCH: DEFAULT_GIRI } = require('./ImpostorGame');
 const { SessionMemory } = require('./SessionMemory');
 const host = require('./Host');
@@ -57,10 +59,6 @@ const GRID_TIME_MS = 180000; // 3 minuti per completare una griglia 2x2
 const DIFFICULTIES = ['misto', 'facile', 'medio', 'difficile', 'superdifficile', 'impossibile'];
 const GRID_CHANCE = 0.5; // probabilità di proporre una griglia invece di un problema a buzz, se la categoria la supporta
 
-function wait(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 // Il gettone è il segreto che dimostra "questo posto è mio": lo conosce solo la scheda che ci è
 // seduta. L'id invece è pubblico, compare negli eventi e non dà nessun diritto.
 const newToken = () => crypto.randomBytes(12).toString('hex');
@@ -75,22 +73,7 @@ class GameRoom {
   constructor(code, hostId, settings) {
     this.code = code;
     this.visibility = settings.visibility === 'public' ? 'public' : 'private';
-    this.mode = ['classic', 'brainfight', 'impostor'].includes(settings.mode) ? settings.mode : 'rush'; // 'rush' | 'classic' | 'brainfight' | 'impostor'
-    // Livello e discipline arrivano dal telefono di chi crea la stanza e finiscono sugli schermi
-    // degli altri (sala d'attesa, elenco pubblico): si accettano solo valori che esistono davvero.
-    this.difficulty = DIFFICULTIES.includes(settings.difficulty) ? settings.difficulty : 'misto';
-    const known = new Set([...questionBank.getCategories(), ...brainfightingBank.getCategories(), ...gridGame.supportedCategories()]);
-    this.categories = Array.isArray(settings.categories)
-      ? [...new Set(settings.categories.filter((c) => known.has(c)))]
-      : []; // [] = "tutte"
-    this.hostMode = settings.hostMode === 'unfiltered' ? 'unfiltered' : 'family'; // presentatore: 'family' o 'unfiltered' (non family friendly)
-    // Punti necessari per vincere il brainfighting: lo sceglie chi crea la stanza, perché è
-    // ciò che decide quanto dura la sfida finale. Fuori dall'intervallo si ricade sul default.
-    this.winningScore = clampWinningScore(settings.winningScore);
-    // Modalità impostore: quante manche prima di chiudere. 0 = una a testa, così tutti fanno
-    // l'impostore lo stesso numero di volte.
-    this.impostorManches = clampManches(settings.impostorManches);
-    this.impostorGiri = clampGiri(settings.impostorGiri); // quante parole a testa prima di votare
+    this.applySettings(settings);
     this.impostorTimesAsImpostor = new Map();
     this.impostorRound = null;
     this._impostorWatcher = null;
@@ -109,7 +92,13 @@ class GameRoom {
     this.onChange = null;
     this.onProgress = null;
     this.stage = null;
-    this.state = 'lobby'; // lobby | phase1 | elimination | finished
+    this.state = 'lobby'; // lobby | phase1 | elimination | impostor | finished
+    // Tutte le attese della partita passano da qui, così la si può fermare (vedi MatchPause).
+    this.clock = new MatchClock();
+    this.io = null; // quello della partita in corso
+    this.paused = null; // { kind: 'tutti' | 'soli', since } quando la partita è ferma
+    this.goOnWithout = new Set(); // chi è fuori e chi è rimasto ha deciso di non aspettare
+    this.comingBack = new Set(); // chi torna tra i sopravvissuti al prossimo round
     // Tutto ciò che è già uscito nella serata: domande, problemi, caselle, parole. Comprende
     // quello che i giocatori hanno visto in ALTRE stanze (vedi SessionMemory e learnFrom) e non
     // viene mai azzerato tra una partita e l'altra.
@@ -164,6 +153,26 @@ class GameRoom {
     // griglia, attesa del buzz).
     this.resumeContext = null;
     this.resumeStep = []; // lista: es. domanda + esito, per ricostruire la pausa per intero
+  }
+
+  // A cosa si gioca e come: scelto da chi crea la stanza, e di nuovo ogni volta che si cambia gioco.
+  applySettings(settings) {
+    this.mode = ['classic', 'brainfight', 'impostor'].includes(settings.mode) ? settings.mode : 'rush'; // 'rush' | 'classic' | 'brainfight' | 'impostor'
+    // Livello e discipline arrivano dal telefono di chi crea la stanza e finiscono sugli schermi
+    // degli altri (sala d'attesa, elenco pubblico): si accettano solo valori che esistono davvero.
+    this.difficulty = DIFFICULTIES.includes(settings.difficulty) ? settings.difficulty : 'misto';
+    const known = new Set([...questionBank.getCategories(), ...brainfightingBank.getCategories(), ...gridGame.supportedCategories()]);
+    this.categories = Array.isArray(settings.categories)
+      ? [...new Set(settings.categories.filter((c) => known.has(c)))]
+      : []; // [] = "tutte"
+    this.hostMode = settings.hostMode === 'unfiltered' ? 'unfiltered' : 'family'; // presentatore: 'family' o 'unfiltered' (non family friendly)
+    // Punti necessari per vincere il brainfighting: lo sceglie chi crea la stanza, perché è
+    // ciò che decide quanto dura la sfida finale. Fuori dall'intervallo si ricade sul default.
+    this.winningScore = clampWinningScore(settings.winningScore);
+    // Modalità impostore: quante manche prima di chiudere. 0 = una a testa, così tutti fanno
+    // l'impostore lo stesso numero di volte.
+    this.impostorManches = clampManches(settings.impostorManches);
+    this.impostorGiri = clampGiri(settings.impostorGiri); // quante parole a testa prima di votare
   }
 
   // Un giocatore entra e porta con sé ciò che ha già visto nella serata, magari in un'altra
@@ -227,7 +236,10 @@ class GameRoom {
     seat.connected = true;
     seat.disconnectedAt = null;
     this.clearTimers(seat);
+    // Erano usciti tutti mentre lui non c'era: li raggiunge fuori, dove si decide cosa fare.
+    if (this.paused && this.paused.kind === 'tutti') seat.leftMatch = true;
     this.refreshHost();
+    this.reviewPause({ skip: seat.id });
     return { player: seat, replaced };
   }
 
@@ -266,6 +278,7 @@ class GameRoom {
     player.leftMatch = true;
     player.gone = true;
     this.refreshHost();
+    this.reviewPause();
     this.wakeWaiters();
     this.progressChanged();
   }
@@ -313,7 +326,9 @@ class GameRoom {
       impostorManches: this.impostorManches,
       impostorGiri: this.impostorGiri,
       state: this.state,
+      paused: this.paused ? this.paused.kind : null,
       matchNumber: this.matchNumber,
+      sessionBoard: this.sessionBoardSoFar(),
       players: this.playerList.filter((p) => !p.gone).map((p) => ({
         id: p.id,
         nickname: p.nickname,
@@ -350,6 +365,17 @@ class GameRoom {
       .sort((a, b) => b.sessionScore - a.sessionScore);
   }
 
+  // La stessa classifica per la sala d'attesa: vuota finché nessuno ha preso punti, e senza chi è
+  // passato di lì senza giocare.
+  sessionBoardSoFar() {
+    if (![...this.sessionScores.values()].some((n) => n > 0)) return [];
+    const seated = this.playerList.filter((p) => !p.gone).map((p) => p.nickname);
+    const scored = [...this.sessionScores.keys()].filter((name) => this.sessionScores.get(name) > 0);
+    return [...new Set([...scored, ...seated])]
+      .map((nickname) => ({ nickname, sessionScore: this.sessionScores.get(nickname) || 0 }))
+      .sort((a, b) => b.sessionScore - a.sessionScore);
+  }
+
   // Riepilogo statistico della serata: i "premi" da leggere a fine sessione.
   // Restituisce solo le voci che hanno davvero un vincitore (niente premi a vuoto).
   sessionAwards() {
@@ -382,14 +408,14 @@ class GameRoom {
       'Mano pesante',
       all,
       { filter: (s) => s.wrong > 0, sort: (a, b) => b.wrong - a.wrong },
-      (s) => `${s.wrong} risposte sbagliate`
+      (s) => (s.wrong === 1 ? '1 risposta sbagliata' : `${s.wrong} risposte sbagliate`)
     );
 
     pushBest(
       'Mister punti',
       all,
       { filter: (s) => s.pointsGained > 0, sort: (a, b) => b.pointsGained - a.pointsGained },
-      (s) => `${s.pointsGained} punti raccolti in totale`
+      (s) => (s.pointsGained === 1 ? '1 punto raccolto in totale' : `${s.pointsGained} punti raccolti in totale`)
     );
 
     pushBest(
@@ -403,7 +429,7 @@ class GameRoom {
       'Colto in flagrante',
       all,
       { filter: (s) => s.timedOut > 0, sort: (a, b) => b.timedOut - a.timedOut },
-      (s) => `${s.timedOut} volte senza rispondere in tempo`
+      (s) => (s.timedOut === 1 ? 'Una volta senza rispondere in tempo' : `${s.timedOut} volte senza rispondere in tempo`)
     );
 
     return awards;
@@ -425,13 +451,13 @@ class GameRoom {
   // la domanda si chiude appena tutti hanno risposto, senza aspettare il tempo residuo.
   // Chi abbandona la partita mentre la domanda è in corso non viene più aspettato.
   waitForAnswers(eligibleIds, timeoutMs) {
-    return new Promise((resolve) => {
+    return this.clock.hold(new Promise((resolve) => {
       let settled = false;
       const finish = () => {
         if (settled) return;
         settled = true;
         this._answerWatcher = null;
-        clearTimeout(timer);
+        this.clock.cancel(timer);
         resolve();
       };
       this._answerWatcher = () => {
@@ -440,9 +466,9 @@ class GameRoom {
         });
         if (stillPending.length === 0) finish();
       };
-      const timer = setTimeout(finish, timeoutMs);
+      const timer = this.clock.after(timeoutMs, finish, { deadline: true });
       this._answerWatcher();
-    });
+    }));
   }
 
   // ---- Gestione del pulsante "Pronto" tra una domanda e l'altra ----------
@@ -479,17 +505,26 @@ class GameRoom {
     player._graceTimer = setTimeout(() => {
       player._graceTimer = null;
       if (player.connected) return;
+      this.reviewPause();
       this.wakeWaiters();
       this.changed(); // se era chi avvia la partita, ora tocca a qualcun altro
       this.progressChanged();
     }, RECONNECT_GRACE_MS + 50);
-    if (this.state === 'lobby') {
-      player._seatTimer = setTimeout(() => {
-        if (player.connected || this.state !== 'lobby') return;
-        this.removePlayer(player.id);
-        this.changed();
-      }, LOBBY_SEAT_MS);
-    }
+    if (this.state === 'lobby') this.holdLobbySeat(player);
+  }
+
+  holdLobbySeat(player) {
+    clearTimeout(player._seatTimer);
+    player._seatTimer = setTimeout(() => {
+      if (player.connected || this.state !== 'lobby') return;
+      this.removePlayer(player.id);
+      this.changed();
+    }, LOBBY_SEAT_MS);
+  }
+
+  // Caduto, ma da così poco che il posto è ancora suo.
+  isRecentlyOut(p) {
+    return !p.gone && !p.connected && Boolean(p.disconnectedAt) && Date.now() - p.disconnectedAt < LOBBY_SEAT_MS;
   }
 
   // Una scheda garantisce per le altre aperte nello stesso browser. Tablet e telefoni addormentano
@@ -512,8 +547,7 @@ class GameRoom {
   // prima ancora della prima domanda.
   renewGrace() {
     for (const p of this.playerList) {
-      const recent = !p.gone && !p.connected && p.disconnectedAt && Date.now() - p.disconnectedAt < LOBBY_SEAT_MS;
-      if (!recent) continue;
+      if (!this.isRecentlyOut(p)) continue;
       const { asleep } = p;
       this.markDisconnected(p);
       p.asleep = asleep;
@@ -523,6 +557,7 @@ class GameRoom {
   // Sveglia ogni attesa in corso perché ricontrolli chi c'è: serve quando qualcuno rientra o
   // quando scade la sua tolleranza.
   wakeWaiters() {
+    if (this.paused) return; // la partita è ferma: si ricontrolla alla ripresa
     if (this._readyWatcher) this._readyWatcher();
     if (this._answerWatcher) this._answerWatcher();
     if (this._impostorWatcher) this._impostorWatcher();
@@ -578,9 +613,9 @@ class GameRoom {
     this.resumeStep = [{ name, payload, ts: Date.now(), duration }];
   }
 
-  appendStep(name, payload) {
+  appendStep(name, payload, duration = null) {
     if (!Array.isArray(this.resumeStep)) this.resumeStep = [];
-    this.resumeStep.push({ name, payload, ts: Date.now(), duration: null });
+    this.resumeStep.push({ name, payload, ts: Date.now(), duration });
   }
 
   clearResume() {
@@ -603,7 +638,7 @@ class GameRoom {
   // Se rientrasse adesso, giocherebbe? Altrimenti può solo guardare.
   canStillPlay(player) {
     if (!player || player.eliminated) return false;
-    return !this.activeCompetitorIds || this.activeCompetitorIds.has(player.id);
+    return !this.activeCompetitorIds || this.activeCompetitorIds.has(player.id) || this.comingBack.has(player.id);
   }
 
   progress() {
@@ -654,7 +689,17 @@ class GameRoom {
         canPlay: this.canStillPlay(p),
       }))
       .sort((a, b) => Number(b.canPlay) - Number(a.canPlay) || b.points - a.points);
-    return { matchNumber: this.matchNumber, mode: this.mode, finished: this.state === 'finished', phase, where, note, players };
+    return {
+      matchNumber: this.matchNumber,
+      mode: this.mode,
+      finished: this.state === 'finished',
+      paused: this.paused ? this.paused.kind : null,
+      inside: this.insidePlayers().map((p) => p.nickname), // finché c'è qualcuno dentro non si cambia gioco
+      phase,
+      where,
+      note,
+      players,
+    };
   }
 
   // Rimanda a un singolo socket ciò che la stanza ha già visto, con i tempi ricalcolati su
@@ -662,11 +707,12 @@ class GameRoom {
   // chiusa la vede "congelata", con la sua risposta se aveva fatto in tempo a darla.
   resumeFor(io, id) {
     const player = this.players.get(id);
+    const now = this.paused ? this.paused.since : Date.now(); // a partita ferma il tempo non passa
     const send = (saved) => {
       if (!saved) return;
       let payload = { ...saved.payload, resumed: true };
       if (saved.duration) {
-        const remaining = Math.max(0, saved.duration - (Date.now() - saved.ts));
+        const remaining = Math.max(0, saved.duration - (now - saved.ts));
         const frozen = saved.name === 'game:question' ? !this.acceptingAnswers : remaining <= 0;
         payload.timeLimitMs = frozen ? 0 : remaining;
         payload.startTs = Date.now();
@@ -679,6 +725,7 @@ class GameRoom {
       if (saved.name === 'grid:start') {
         const prog = this.gridProgress.get(id);
         payload.yourFilled = prog ? [...prog.filled.entries()] : [];
+        payload.yourGaveUp = Boolean(prog && prog.gaveUp);
       }
       io.to(id).emit(saved.name, payload);
     };
@@ -695,15 +742,20 @@ class GameRoom {
       this.emitImpostorRole(io, id);
     }
     send(this.resumeContext);
+    // Al voto servono le parole di tutti: chi ha ricaricato la pagina non le avrebbe più davanti.
+    if (this.impostorRound && ['vote', 'rps', 'guess'].includes(this.impostorRound.phase)) {
+      io.to(id).emit('impostor:board', { ...this.impostorBoard(), resumed: true });
+    }
     for (const step of this.resumeStep || []) send(step);
     // L'impostore scoperto che ricarica deve ritrovare la casella per l'ultimo tentativo: è un
     // invito mandato solo a lui, quindi non sta tra gli eventi di stanza conservati.
     if (this.impostorRound && this.impostorRound.phase === 'guess' && this.impostorRound.impostorId === id) {
       const saved = (this.resumeStep || [])[0];
-      const left = saved && saved.duration ? Math.max(0, saved.duration - (Date.now() - saved.ts)) : 0;
+      const left = saved && saved.duration ? Math.max(0, saved.duration - (now - saved.ts)) : 0;
       io.to(id).emit('impostor:guessPrompt', { timeLimitMs: left, startTs: Date.now(), resumed: true });
     }
     io.to(id).emit('game:readyStatus', this.readyStatusPayload());
+    if (this.paused) io.to(id).emit('match:paused', this.pausePayload());
   }
 
   // Il giocatore esce dalla partita in corso ma resta nella stanza: la segue da fuori, nessuno lo
@@ -712,6 +764,8 @@ class GameRoom {
     const player = this.players.get(id);
     if (!player) return false;
     player.leftMatch = true;
+    player.leftAt = Date.now();
+    this.reviewPause(); // se era l'ultimo, o il penultimo, la partita si ferma qui
     this.wakeWaiters();
     this.progressChanged();
     return true;
@@ -723,6 +777,8 @@ class GameRoom {
     const player = this.players.get(id);
     if (!player) return false;
     player.leftMatch = false;
+    player.leftAt = null;
+    this.goOnWithout.delete(id);
     // Domanda del torneo ancora aperta: può rispondere anche a questa.
     const waiting = this.currentEligibleIds;
     if (this.state === 'phase1' && this.acceptingAnswers && waiting && !waiting.includes(id)) {
@@ -730,6 +786,7 @@ class GameRoom {
       const open = (this.resumeStep || [])[0];
       if (open && open.name === 'game:question') open.payload = { ...open.payload, eligibleIds: [...waiting] };
     }
+    this.reviewPause({ skip: id }); // il suo schermo lo ridisegna il server subito dopo
     this.wakeWaiters();
     this.progressChanged();
     return this.canStillPlay(player);
@@ -738,17 +795,17 @@ class GameRoom {
   // Chiamato anche alla disconnessione di un giocatore, così non si resta bloccati ad
   // aspettare il "pronto" di qualcuno che se n'è appena andato.
   notifyReadyWatcher() {
-    if (this._readyWatcher) this._readyWatcher();
+    if (this._readyWatcher && !this.paused) this._readyWatcher();
   }
 
   waitForReady(io, timeoutMs) {
-    return new Promise((resolve) => {
+    return this.clock.hold(new Promise((resolve) => {
       let settled = false;
       const finish = () => {
         if (settled) return;
         settled = true;
         this._readyWatcher = null;
-        clearTimeout(timer);
+        this.clock.cancel(timer);
         resolve();
       };
       this._readyWatcher = () => {
@@ -757,9 +814,9 @@ class GameRoom {
         if (requiredIds.length > 0 && requiredIds.every((id) => this.readyPlayers.has(id))) finish();
         if (requiredIds.length === 0) finish(); // nessuno resta da aspettare
       };
-      const timer = setTimeout(finish, timeoutMs);
+      const timer = this.clock.after(timeoutMs, finish, { deadline: true });
       this._readyWatcher();
-    });
+    }));
   }
 
   // Emette le battute del presentatore una dopo l'altra, con una piccola pausa tra la prima
@@ -767,7 +824,7 @@ class GameRoom {
   async emitHostMessages(io, messages) {
     for (let i = 0; i < messages.length; i++) {
       io.to(this.code).emit('host:say', messages[i]);
-      if (i < messages.length - 1) await wait(HOST_BEAT_GAP_MS);
+      if (i < messages.length - 1) await this.clock.wait(HOST_BEAT_GAP_MS);
     }
   }
 
@@ -796,18 +853,13 @@ class GameRoom {
 
   // ---- Ciclo principale di UNA partita -----------------------------------
   async run(io) {
+    this.io = io;
+    this.dropMatch(); // niente deve restare della partita di prima
     this.state = 'phase1';
-    // Nuova partita: tutti tornano in gara e lo schermo da ricostruire per chi rientra riparte
-    // pulito (altrimenti chi era eliminato nella partita precedente resterebbe "spettatore").
-    this.activeCompetitorIds = null;
-    this.currentEligibleIds = null;
-    this.bfParticipantIds = null;
-    this.bfScores = null;
-    this.clearResume();
     this.renewGrace();
     this.setStage({ kind: 'start' });
     io.to(this.code).emit('host:say', host.say('welcome', {}, { mode: this.hostMode }));
-    await wait(1200);
+    await this.clock.wait(1200);
 
     // Da seconda partita in poi, il presentatore prende in giro chi comanda/è ultimo in classifica di sessione.
     if (this.matchNumber > 1) {
@@ -819,7 +871,7 @@ class GameRoom {
           ? host.say('sessionLeaderRoast', { name: leader.nickname }, { mode: this.hostMode })
           : host.say('sessionLastRoast', { name: last.nickname }, { mode: this.hostMode });
         io.to(this.code).emit('host:say', line);
-        await wait(2500);
+        await this.clock.wait(2500);
       }
     }
 
@@ -858,7 +910,7 @@ class GameRoom {
         scoringMode: this.mode,
         phase: 'phase1',
       });
-      await wait(READY_PRE_DELAY_MS);
+      await this.clock.wait(READY_PRE_DELAY_MS);
       await this.waitForReady(io, READY_TIMEOUT_MS);
     }
 
@@ -1069,7 +1121,10 @@ class GameRoom {
     const playing = present.filter((p) => !p.leftMatch);
     const standings = [...playing, ...present.filter((p) => p.leftMatch)];
     const n = playing.length;
-    const qualifiersCount = Math.min(n, Math.max(2, Math.ceil(n / 2)));
+    let qualifiersCount = Math.min(n, Math.max(2, Math.ceil(n / 2)));
+    // Chi è a pari punti con l'ultimo che passa, passa anche lui: altrimenti a decidere sarebbe
+    // l'ordine di ingresso nella stanza.
+    while (qualifiersCount < n && playing[qualifiersCount].score === playing[qualifiersCount - 1].score) qualifiersCount += 1;
     const qualifiers = standings.slice(0, qualifiersCount);
     const nonQualified = standings.slice(qualifiersCount);
 
@@ -1079,12 +1134,11 @@ class GameRoom {
     }
     this.progressChanged();
 
-    io.to(this.code).emit('phase1:end', {
-      standings,
-      qualifiers: qualifiers.map((q) => q.id),
-    });
+    const phase1Payload = { standings, qualifiers: qualifiers.map((q) => q.id) };
+    io.to(this.code).emit('phase1:end', phase1Payload);
+    this.rememberStep('phase1:end', phase1Payload);
     io.to(this.code).emit('host:say', host.say('phase1End', {}, { mode: this.hostMode }));
-    await wait(BIG_PAUSE_MS);
+    await this.clock.wait(BIG_PAUSE_MS);
 
     const nonQualifiedIds = nonQualified.map((p) => p.id);
 
@@ -1097,10 +1151,10 @@ class GameRoom {
 
     this.state = 'elimination';
     io.to(this.code).emit('host:say', host.say('tournamentStart', {}, { mode: this.hostMode }));
-    io.to(this.code).emit('elimination:start', {
-      qualifiers: qualifiers.map((q) => ({ id: q.id, nickname: q.nickname })),
-    });
-    await wait(2000);
+    const startPayload = { qualifiers: qualifiers.map((q) => ({ id: q.id, nickname: q.nickname, out: false })) };
+    io.to(this.code).emit('elimination:start', startPayload);
+    this.rememberContext('elimination:start', startPayload);
+    await this.clock.wait(2000);
 
     const eliminationOrder = await this.runElimination(io, qualifiers.map((q) => q.id));
     const finalOrder = [...eliminationOrder, ...nonQualifiedIds];
@@ -1127,6 +1181,7 @@ class GameRoom {
         droppedOut.map((id) => this.players.get(id)).filter(Boolean).forEach((p) => {
           p.eliminated = true;
           p.eliminationRound = roundIndex;
+          p.outByLeaving = p.leftMatch;
         });
         active = active.filter((id) => !droppedOut.includes(id));
         eliminatedRounds.push(droppedOut);
@@ -1214,6 +1269,7 @@ class GameRoom {
           if (p) {
             p.eliminated = true;
             p.eliminationRound = roundIndex;
+            p.outByLeaving = p.leftMatch && !this.currentAnswers.has(id);
           }
         }
         eliminatedRounds.push(wrongIds);
@@ -1237,6 +1293,7 @@ class GameRoom {
         eliminatedNow: eliminatedNow.map((id) => ({ id, nickname: this.players.get(id)?.nickname || '???' })),
       };
       io.to(this.code).emit('elimination:status', elimStatusPayload);
+      this.markOut(eliminatedNow, true);
       this.appendStep('elimination:status', elimStatusPayload);
 
       // Chi è appena stato eliminato diventa spettatore anche ai fini del "Pronto": da qui in
@@ -1249,8 +1306,22 @@ class GameRoom {
       await this.emitHostMessages(io, elimMessages);
 
       roundIndex++;
-      await wait(READY_PRE_DELAY_MS);
+      await this.clock.wait(READY_PRE_DELAY_MS);
       await this.waitForReady(io, READY_TIMEOUT_MS);
+
+      // Usciti tutti per una pausa: chi era uscito per primo, e per questo risultava eliminato,
+      // torna tra i sopravvissuti (vedi takeBackEarlyLeavers).
+      if (this.comingBack.size) {
+        const back = [...this.comingBack].filter((id) => !active.includes(id));
+        this.comingBack.clear();
+        eliminatedRounds.forEach((group, i) => { eliminatedRounds[i] = group.filter((id) => !back.includes(id)); });
+        active = [...active, ...back];
+        this.activeCompetitorIds = new Set(active);
+        this.markOut(back, false);
+        io.to(this.code).emit('elimination:status', { back: back.map((id) => ({ id })) });
+        const names = back.map((id) => this.players.get(id)?.nickname || '???').join(', ');
+        if (back.length) io.to(this.code).emit('host:say', host.say('backInRace', { names }, { mode: this.hostMode }));
+      }
     }
 
     let winnerId = active[0] || null;
@@ -1296,22 +1367,29 @@ class GameRoom {
     if (winnerId && !goToBrainfighting) {
       const champion = this.players.get(winnerId);
       io.to(this.code).emit('host:say', host.say('eliminationChampion', { name: champion ? champion.nickname : 'il vincitore' }, { mode: this.hostMode }));
-      await wait(2500);
+      await this.clock.wait(2500);
     }
 
     return finalOrder;
   }
 
+  // Tiene aggiornato l'elenco dei sopravvissuti che riceve chi rientra.
+  markOut(ids, out) {
+    const ctx = this.resumeContext;
+    if (!ctx || ctx.name !== 'elimination:start') return;
+    ctx.payload = { qualifiers: ctx.payload.qualifiers.map((q) => (ids.includes(q.id) ? { ...q, out } : q)) };
+  }
+
   // Aspetta che uno dei giocatori idonei prema il pulsante "buzz", oppure che scada `timeoutMs`.
   waitForBuzz(eligibleIds, timeoutMs) {
-    return new Promise((resolve) => {
+    return this.clock.hold(new Promise((resolve) => {
       let settled = false;
       const finish = (winnerId) => {
         if (settled) return;
         settled = true;
         this._buzzWatcher = null;
         this._buzzCheck = null;
-        clearTimeout(timer);
+        this.clock.cancel(timer);
         resolve(winnerId || null);
       };
       this._buzzWatcher = (id) => {
@@ -1321,8 +1399,8 @@ class GameRoom {
       this._buzzCheck = () => {
         if (!eligibleIds.some((id) => this.isPlaying(this.players.get(id)))) finish(null);
       };
-      const timer = setTimeout(() => finish(null), timeoutMs);
-    });
+      const timer = this.clock.after(timeoutMs, () => finish(null), { deadline: true });
+    }));
   }
 
   // Chiamato quando un giocatore preme il pulsante "buzz". Vince chi arriva primo: le
@@ -1333,20 +1411,20 @@ class GameRoom {
 
   // Aspetta che il giocatore che si è prenotato scelga una risposta, oppure che scada `timeoutMs`.
   waitForBrainfightAnswer(buzzerId, timeoutMs) {
-    return new Promise((resolve) => {
+    return this.clock.hold(new Promise((resolve) => {
       let settled = false;
       const finish = (answerIndex) => {
         if (settled) return;
         settled = true;
         this._bfAnswerWatcher = null;
-        clearTimeout(timer);
+        this.clock.cancel(timer);
         resolve(answerIndex === undefined || answerIndex === null ? null : answerIndex);
       };
       this._bfAnswerWatcher = (socketId, answerIndex) => {
         if (socketId === buzzerId) finish(answerIndex);
       };
-      const timer = setTimeout(() => finish(null), timeoutMs);
-    });
+      const timer = this.clock.after(timeoutMs, () => finish(null), { deadline: true });
+    }));
   }
 
   // Chiamato quando il giocatore prenotato sceglie una delle opzioni mostrate.
@@ -1375,7 +1453,7 @@ class GameRoom {
 
       if (eligibleToBuzz.length === 0 || wrongCount >= BRAINFIGHT_MAX_WRONG_PER_PROBLEM) {
         await this.emitHostMessages(io, [host.say('brainfightAllWrongThisProblem', {}, ctx)]);
-        await wait(1500);
+        await this.clock.wait(1500);
         return { winnerId: null };
       }
 
@@ -1400,19 +1478,21 @@ class GameRoom {
 
       if (!buzzerId) {
         await this.emitHostMessages(io, [host.say('brainfightNobodyBuzzed', {}, ctx)]);
-        await wait(1500);
+        await this.clock.wait(1500);
         return { winnerId: null };
       }
 
       this.buzzedPlayerId = buzzerId;
       const buzzerNickname = this.players.get(buzzerId)?.nickname || '???';
-      io.to(this.code).emit('brainfight:buzzed', {
+      const buzzedPayload = {
         playerId: buzzerId,
         nickname: buzzerNickname,
         answers: remainingAnswers,
         text: question.text,
         answerTimeMs: BRAINFIGHT_ANSWER_LOCK_MS,
-      });
+      };
+      io.to(this.code).emit('brainfight:buzzed', buzzedPayload);
+      this.appendStep('brainfight:buzzed', buzzedPayload, BRAINFIGHT_ANSWER_LOCK_MS);
 
       const answerIndex = await this.waitForBrainfightAnswer(buzzerId, BRAINFIGHT_ANSWER_LOCK_MS);
       const pickedText = answerIndex !== null ? remainingAnswers[answerIndex] : null;
@@ -1421,14 +1501,9 @@ class GameRoom {
       if (isCorrect) {
         const newScore = (scores.get(buzzerId) || 0) + 1;
         scores.set(buzzerId, newScore);
-        io.to(this.code).emit('brainfight:result', {
-          playerId: buzzerId,
-          nickname: buzzerNickname,
-          correct: true,
-          correctText,
-          pickedText,
-          scores: scoreList(),
-        });
+        const rightPayload = { playerId: buzzerId, nickname: buzzerNickname, correct: true, correctText, pickedText, scores: scoreList() };
+        io.to(this.code).emit('brainfight:result', rightPayload);
+        this.appendStep('brainfight:result', rightPayload);
         await this.emitHostMessages(io, [host.say('brainfightCorrect', { name: buzzerNickname }, ctx)]);
         // Chi ha raggiunto il traguardo lo decide runBrainfighting guardando i punti di tutti.
         return { winnerId: null };
@@ -1437,14 +1512,9 @@ class GameRoom {
       wrongCount++;
       failedThisProblem.add(buzzerId);
       if (pickedText) remainingAnswers = remainingAnswers.filter((a) => a !== pickedText);
-      io.to(this.code).emit('brainfight:result', {
-        playerId: buzzerId,
-        nickname: buzzerNickname,
-        correct: false,
-        pickedText,
-        optionsRemaining: remainingAnswers.length,
-        scores: scoreList(),
-      });
+      const wrongPayload = { playerId: buzzerId, nickname: buzzerNickname, correct: false, pickedText, optionsRemaining: remainingAnswers.length, scores: scoreList() };
+      io.to(this.code).emit('brainfight:result', wrongPayload);
+      this.appendStep('brainfight:result', wrongPayload);
 
       let wrongMessage;
       if (pickedText && question.wrongRoasts && question.wrongRoasts[pickedText]) {
@@ -1500,13 +1570,13 @@ class GameRoom {
     // La griglia finisce quando qualcuno la completa, quando si sono arresi tutti, o allo
     // scadere del tempo. Non serve che tutti finiscano: chi ha esaurito le idee si arrende e
     // non fa aspettare gli altri fino allo scadere.
-    await new Promise((resolve) => {
+    await this.clock.hold(new Promise((resolve) => {
       let settled = false;
       const settle = () => {
         if (settled) return;
         settled = true;
         this._gridWatcher = null;
-        clearTimeout(timer);
+        this.clock.cancel(timer);
         resolve();
       };
       this._gridWatcher = () => {
@@ -1516,8 +1586,8 @@ class GameRoom {
         const still = participantIds.filter((id) => this.isPlaying(this.players.get(id)));
         if (still.every((id) => !this.gridProgress.get(id) || this.gridProgress.get(id).gaveUp)) return settle();
       };
-      const timer = setTimeout(settle, GRID_TIME_MS);
-    });
+      const timer = this.clock.after(GRID_TIME_MS, settle, { deadline: true });
+    }));
 
     const ctx = { category: grid.category, mode: this.hostMode };
 
@@ -1539,7 +1609,7 @@ class GameRoom {
 
     this.currentGrid = null;
 
-    io.to(this.code).emit('grid:end', {
+    const gridEndPayload = {
       winnerIds,
       winners: winnerIds.map((id) => ({ id, nickname: this.players.get(id)?.nickname || '???' })),
       best,
@@ -1551,7 +1621,9 @@ class GameRoom {
         gaveUp: Boolean(this.gridProgress.get(id)?.gaveUp),
       })),
       scores: scoreList(),
-    });
+    };
+    io.to(this.code).emit('grid:end', gridEndPayload);
+    this.appendStep('grid:end', gridEndPayload);
 
     if (winnerIds.length === 0) {
       await this.emitHostMessages(io, [host.say('gridNobodyFinished', {}, ctx)]);
@@ -1562,7 +1634,7 @@ class GameRoom {
       const line = host.say('gridWinner', { name: names }, ctx);
       await this.emitHostMessages(io, [{ ...line, party: line.party && !decisive }]);
     }
-    await wait(1500);
+    await this.clock.wait(1500);
     return { winnerIds };
   }
 
@@ -1654,7 +1726,7 @@ class GameRoom {
     this.rememberContext('brainfight:start', bfStartPayload);
     this.setStage({ kind: 'final' });
     io.to(this.code).emit('host:say', host.say('brainfightingStart', { punti: this.winningScoreText() }, { mode: this.hostMode }));
-    await wait(BIG_PAUSE_MS);
+    await this.clock.wait(BIG_PAUSE_MS);
 
     let problemIndex = 0;
     let winnerId = null;
@@ -1717,7 +1789,7 @@ class GameRoom {
         problemIndex++;
         this.resetReadyTracking();
         io.to(this.code).emit('game:readyStatus', this.readyStatusPayload());
-        await wait(READY_PRE_DELAY_MS);
+        await this.clock.wait(READY_PRE_DELAY_MS);
         await this.waitForReady(io, READY_TIMEOUT_MS);
       }
     }
@@ -1732,7 +1804,7 @@ class GameRoom {
     if (winnerId) {
       const champion = this.players.get(winnerId);
       io.to(this.code).emit('host:say', host.say('brainfightWinner', { name: champion ? champion.nickname : 'il vincitore', punti: this.winningScoreText() }, { mode: this.hostMode }));
-      await wait(2500);
+      await this.clock.wait(2500);
     }
 
     return { winnerId, scores };
@@ -1809,16 +1881,7 @@ class GameRoom {
   startNextMatch(io) {
     if (this.state !== 'finished') return false;
     this.matchNumber += 1;
-    this.phase1Index = 0;
-    this.previousLeaderId = null;
-    for (const p of this.playerList) {
-      if (p.gone) { this.players.delete(p.id); continue; } // se n'era andato: i suoi punti di serata restano
-      p.score = 0;
-      p.eliminated = false;
-      p.qualified = false;
-      p.eliminationRound = null;
-      p.leftMatch = false;
-    }
+    this.resetPlayers();
     this.state = 'lobby';
     this.run(io).catch((err) => {
       console.error('Errore durante la partita', this.code, err);
@@ -1826,10 +1889,26 @@ class GameRoom {
     });
     return true;
   }
+
+  // Si riparte alla pari. Chi se n'era andato sparisce, ma i suoi punti di serata restano.
+  resetPlayers() {
+    this.phase1Index = 0;
+    this.previousLeaderId = null;
+    for (const p of this.playerList) {
+      if (p.gone) { this.players.delete(p.id); continue; }
+      p.score = 0;
+      p.eliminated = false;
+      p.qualified = false;
+      p.eliminationRound = null;
+      p.outByLeaving = false;
+      p.leftMatch = false;
+      p.leftAt = null;
+    }
+  }
 }
 
-// I metodi della modalità impostore vivono in ImpostorPhase.js, ma sono metodi di stanza a
-// tutti gli effetti: qui vengono innestati sul prototipo.
-Object.assign(GameRoom.prototype, ImpostorPhase);
+// La modalità impostore vive in ImpostorPhase.js, la pausa e il cambio di gioco in MatchPause.js,
+// ma sono metodi di stanza a tutti gli effetti: qui vengono innestati sul prototipo.
+Object.assign(GameRoom.prototype, ImpostorPhase, MatchPause);
 
 module.exports = { GameRoom, roundDifficulty };

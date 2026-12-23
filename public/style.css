@@ -253,6 +253,8 @@ input::placeholder { color: #5a5fa8; }
 input:focus, select:focus { outline: none; border-color: var(--gold); }
 
 .error { color: var(--red-hi); text-align: center; min-height: 1.2em; margin-top: 10px; font-weight: 600; }
+#lobby-error { margin: 16px 0 4px; line-height: 1.4; }
+#lobby-error:empty { display: none; }
 .success { color: var(--k-green-hi); text-align: center; font-weight: 700; }
 .muted { color: var(--lilac); }
 .muted.small { font-size: 0.82rem; margin: 8px 0 0; color: var(--dim); line-height: 1.45; }
@@ -492,7 +494,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
 .player-list .pl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .player-list .pl-off { margin-left: 4px; color: var(--dim); font-weight: 500; font-size: 0.85rem; }
 .player-list .host-tag { color: var(--gold); font-size: 0.82rem; font-weight: 600; }
-#lobby-wait-msg, #final-wait-msg, #outside-note { text-align: center; font-size: 0.9rem; margin: 14px 0 0; }
+#lobby-wait-msg, #final-wait-msg, #outside-note, #outside-hint { text-align: center; font-size: 0.9rem; margin: 14px 0 0; }
 .player-list .pl-remove {
   margin-left: 12px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
   border: 2px solid var(--panel-edge); background: none; color: var(--lilac);
@@ -627,6 +629,10 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
 }
 /* "Esci dalla partita" ha senso solo mentre se ne sta giocando una. */
 body:is([data-screen="screen-lobby"], [data-screen="screen-final"], [data-screen="screen-outside"]) #btn-leave-match { display: none; }
+.exit-hint { margin: 0 4px 6px; max-width: 210px; font-size: 0.8rem; line-height: 1.4; color: var(--lilac); }
+body:is([data-screen="screen-lobby"], [data-screen="screen-final"], [data-screen="screen-outside"]) .exit-hint { display: none; }
+/* Scegliendo il gioco, in quell'angolo c'è già la freccia per tornare indietro. */
+body[data-screen="screen-create"] .exit-menu-wrap { display: none; }
 .exit-menu button:hover { background: rgba(255, 255, 255, 0.12); }
 .exit-menu button.danger { background: var(--red); color: #fff; }
 .exit-menu button.ghost { background: none; color: var(--lilac); }
@@ -813,6 +819,13 @@ body:is([data-screen="screen-lobby"], [data-screen="screen-final"], [data-screen
 #screen-game.with-ready-panel .mini-scoreboard { margin-top: 18px; }
 .ready-status { font-size: 0.88rem; font-weight: 600; color: var(--lilac); }
 .ready-panel .btn { margin-top: 0; }
+/* Partita ferma: copre il gioco, ma non il pulsante per uscire dalla stanza. */
+.pause-panel {
+  position: fixed; inset: 0; z-index: 170; display: grid; place-items: center; padding: 20px;
+  background: rgba(5, 6, 30, 0.86); text-align: center;
+}
+.pause-panel .card { width: 100%; max-width: 420px; }
+.pause-panel p { line-height: 1.5; margin: 14px 0 6px; }
 .ready-spectator { font-size: 0.88rem; font-weight: 600; color: var(--lilac); padding: 10px; }
 
 

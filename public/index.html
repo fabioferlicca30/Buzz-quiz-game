@@ -54,6 +54,7 @@
   </button>
   <div class="exit-menu hidden" id="exit-menu">
     <button id="btn-leave-match">Esci dalla partita</button>
+    <p class="exit-hint">Uscite tutti e la partita va in pausa: poi si riprende, o si cambia gioco.</p>
     <button id="btn-leave-session" class="danger">Esci dalla stanza</button>
     <button id="btn-exit-cancel" class="ghost">Annulla</button>
   </div>
@@ -173,7 +174,7 @@
         </div>
       </div>
 
-      <div class="detail">
+      <div class="detail" id="detail-room">
         <h3 id="lbl-room">Chi può entrare</h3>
         <div class="pick-pair" id="opt-visibility" role="group" aria-labelledby="lbl-room">
           <button class="seg-btn active" data-value="private"><svg class="ic" aria-hidden="true"><use href="icons.svg#codice"></use></svg><span class="pick-text"><b>Con il codice</b></span></button>
@@ -270,9 +271,14 @@
     <h3>Giocatori</h3>
     <ul id="lobby-players" class="player-list"></ul>
     <button class="btn btn-primary" id="btn-start-game">Avvia partita</button>
+    <p class="error" id="lobby-error" role="alert"></p>
+    <button class="btn btn-secondary" id="btn-change-lobby">Cambia gioco</button>
     <p class="muted" id="lobby-wait-msg">Si comincia quando chi ha creato la stanza avvia la partita.</p>
+    <div id="lobby-session" class="hidden">
+      <h3>Classifica della serata</h3>
+      <ol id="lobby-session-standings" class="standings-list session-standings"></ol>
+    </div>
   </div>
-  <p class="error" id="lobby-error"></p>
 </section>
 
 <!-- GIOCO -->
@@ -411,9 +417,10 @@
   <div id="elimination-chips" class="elimination-chips hidden"></div>
 </section>
 
-<!-- FUORI DALLA PARTITA: la sala di chi è uscito. Vede a che punto sono gli altri e può rientrare -->
+<!-- FUORI DALLA PARTITA: la sala di chi è uscito. Vede a che punto sono gli altri e può rientrare.
+     Quando sono usciti tutti la partita è in pausa, e chi conduce decide se riprendere o cambiare -->
 <section id="screen-outside" class="screen">
-  <h2>Fuori dalla partita</h2>
+  <h2 id="outside-title">Fuori dalla partita</h2>
   <div class="card">
     <div class="outside-top"><span id="outside-plate"></span><span class="muted" id="outside-match"></span></div>
     <div class="monitor outside-monitor">
@@ -422,7 +429,10 @@
     </div>
     <ul id="outside-players" class="player-list outside-players"></ul>
     <button class="btn btn-primary" id="btn-return-match">Rientra in partita</button>
+    <button class="btn btn-primary" id="btn-resume-match">Riprendi la partita</button>
+    <button class="btn btn-secondary" id="btn-change-pause">Cambia gioco</button>
     <p class="muted" id="outside-note"></p>
+    <p class="muted" id="outside-hint"></p>
   </div>
 </section>
 
@@ -433,11 +443,21 @@
   <div class="ready-spectator hidden" id="ready-spectator-note">Stai guardando: si riparte da solo</div>
 </div>
 
+<!-- PARTITA FERMA: lo vede chi è rimasto dentro quando gli altri sono usciti -->
+<div id="pause-panel" class="pause-panel hidden" role="dialog" aria-labelledby="pause-title">
+  <div class="card">
+    <h2 class="question-text" id="pause-title">Partita in pausa</h2>
+    <p class="muted" id="pause-text"></p>
+    <button class="btn btn-primary" id="btn-pause-leave">Esco anch'io</button>
+    <button class="btn btn-ghost" id="btn-pause-goon">Continua senza di loro</button>
+  </div>
+</div>
+
 <!-- FASE 1 - RISULTATI -->
 <section id="screen-phase1end" class="screen">
   <h2>Fine della prima fase!</h2>
   <div class="card">
-    <p class="muted">Passano alla fase a eliminazione i migliori classificati:</p>
+    <p class="muted">Passa la metà migliore. Chi è a pari punti con l'ultimo che passa, passa anche lui.</p>
     <ol id="phase1-standings" class="standings-list"></ol>
   </div>
 </section>
@@ -469,8 +489,9 @@
       <div id="session-awards" class="session-stats"></div>
     </div>
 
-    <button class="btn btn-primary" id="btn-play-again">Nuova partita</button>
-    <p class="muted" id="final-wait-msg">Si rigioca quando chi ha creato la stanza avvia una nuova partita.</p>
+    <button class="btn btn-primary" id="btn-play-again">Rigioca</button>
+    <button class="btn btn-secondary" id="btn-change-final">Cambia gioco</button>
+    <p class="muted" id="final-wait-msg"></p>
     <button class="btn btn-ghost" id="btn-exit-session">Esci e torna alla home</button>
   </div>
 </section>

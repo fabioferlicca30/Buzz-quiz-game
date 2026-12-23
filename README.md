@@ -14,7 +14,7 @@ Stack: **Node.js + Express + Socket.io** sul backend, **HTML/CSS/JS puro** sul f
    - **Modalità Rush**: chi risponde correttamente più veloce prende più punti (1°=3, 2°=2, 3°=1, dal 4° in poi 0), risposta sbagliata = -1.
    - **Modalità Classica**: punti fissi (2) a chiunque risponda giusto entro i 10 secondi, indipendentemente dalla velocità; sbagliare non toglie punti.
    - Dopo ogni domanda il presentatore commenta il risultato — prima una lode a chi ha risposto meglio, poi (se qualcuno ha sbagliato) una battuta mirata su UN giocatore scelto a caso tra chi ha risposto male, che cita la sua risposta reale — e si passa alla domanda successiva solo quando **tutti i giocatori ancora nella partita cliccano "Pronto"** (o dopo 20 secondi di attesa, come rete di sicurezza). Chi ha abbandonato la partita in corso (vedi sotto) non viene più aspettato.
-4. Finita la Fase 1, il migliore **50% (arrotondato per eccesso, minimo 2)** dei giocatori collegati accede alla **fase a eliminazione**. Gli altri diventano spettatori e vedono comunque lo show.
+4. Finita la Fase 1, il migliore **50% (arrotondato per eccesso, minimo 2)** dei giocatori collegati accede alla **fase a eliminazione**, insieme a **tutti quelli a pari punti con l'ultimo che passa**. Gli altri diventano spettatori e vedono comunque lo show.
 5. **Fase a eliminazione (a oltranza)**: stessa domanda per tutti i qualificati, contemporaneamente.
    - Chi risponde male è eliminato.
    - Se **sbagliano tutti**, per regola non viene eliminato nessuno: si va avanti comunque con una nuova domanda.
@@ -22,7 +22,7 @@ Stack: **Node.js + Express + Socket.io** sul backend, **HTML/CSS/JS puro** sul f
    - La difficoltà sale di un livello a ogni round — facile → medio → difficile → super difficile → impossibile 💀 — fino a fermarsi su "impossibile", e le domande vengono pescate senza ripetizioni finché il mazzo non si esaurisce, nel qual caso il mazzo si ricicla: la fase può durare, in teoria, all'infinito.
    - Si va avanti così finché non resta **un solo giocatore che non ha mai risposto male** in questa fase: è lui il vincitore della partita.
    - Anche qui: risultato commentato dal presentatore, poi si aspetta il click "Pronto" di tutti prima del round successivo.
-6. **Punteggio di sessione**: alla fine di ogni partita si assegnano punti cumulativi in base al piazzamento finale — **1000 punti al 1° posto, 500 al 2°, 250 al 3°, 0 dal 4° in poi**. Il presentatore può avviare subito una nuova partita nella stessa stanza (stesso gruppo di giocatori): il punteggio di sessione si somma partita dopo partita, per un vero e proprio torneo della serata. **A pari merito si condividono posizione e punti** (due primi: 1000 a testa, poi viene il terzo), in tutte le modalità.
+6. **Punteggio di sessione**: alla fine di ogni partita si assegnano punti cumulativi in base al piazzamento finale — **1000 punti al 1° posto, 500 al 2°, 250 al 3°, 0 dal 4° in poi**. A fine partita chi conduce sceglie se **rigiocare** o **cambiare gioco** nella stessa stanza: il punteggio di sessione si somma partita dopo partita, per un vero e proprio torneo della serata. **A pari merito si condividono posizione e punti** (due primi: 1000 a testa, poi viene il terzo), in tutte le modalità.
 7. Il presentatore virtuale — un pupazzetto animato che parla e cambia espressione — commenta ogni domanda, ogni risposta e l'esito finale. Durante la pausa tra una domanda e l'altra passa in primo piano al centro dello schermo, e la classifica mostra con una piccola animazione (frecce e scorrimento) chi ha appena scavalcato chi.
 
 ### Alcune scelte di design (dove le regole non erano specificate nel dettaglio)
@@ -137,6 +137,17 @@ Il pulsante in alto a sinistra ha due opzioni:
 
 Nella sala di chi è fuori non arrivano mai domande, risposte o parole segrete: solo l'andamento.
 
+## Pausa e cambio di gioco
+
+**Quando escono tutti dalla partita, la partita va in pausa**: tempo fermo, domanda aperta, turni e punti al loro posto. A quel punto chi conduce sceglie:
+
+- **Riprendi la partita**: rientrano tutti insieme nel punto esatto in cui si era. Chi deve ancora rispondere ha almeno 8 secondi.
+- **Cambia gioco**: si rifanno le scelte da capo (modalità, discipline, dettagli) e si torna tutti in sala d'attesa, stesso codice, con la classifica della serata. La partita interrotta si chiude senza punti serata; quelli già presi restano.
+
+Mentre si esce uno alla volta, quando dentro resta **un solo giocatore in gara** la partita si ferma lo stesso: può aspettare, uscire anche lui, oppure continuare senza gli altri. Senza questa fermata l'ultimo a uscire verrebbe proclamato vincitore. Chi durante l'eliminazione esce per primo e per questo risulta eliminato, se entro due minuti escono anche gli altri torna in gara alla ripresa.
+
+Si può cambiare gioco anche dalla classifica finale e dalla sala d'attesa, dove chi arriva a serata iniziata può entrare col codice. Una modalità si può avviare solo se siete abbastanza (cinque per l'Impostore).
+
 ## Chi può avviare la partita
 
 Chi ha creato la stanza, sempre. Se la sua scheda si addormenta o cade, il posto resta suo; se manca da più di un minuto lo sostituisce il primo presente, così gli altri non restano bloccati, ma appena torna il ruolo torna suo. Passa di mano per davvero solo se esce dalla stanza di sua volontà. In sala d'attesa chi si disconnette resta in elenco per cinque minuti, e chi può avviare ha un pulsante "Togli" per non aspettarlo.
@@ -156,6 +167,8 @@ quiz-party/
 │   │   ├── GridGame.js      # Generazione e validazione delle sfide a griglia 2x2
 │   │   ├── ImpostorGame.js  # Regole pure della modalità impostore (voto, morra, punteggio)
 │   │   ├── ImpostorPhase.js # Svolgimento della modalità impostore dentro la stanza
+│   │   ├── MatchClock.js    # L'orologio della partita: tutte le attese passano di qui, così si può fermare
+│   │   ├── MatchPause.js    # Pausa, ripresa e cambio di gioco
 │   │   └── Host.js          # Battute (e "umori") del presentatore virtuale
 │   ├── data/questions.json  # Le 2631 domande del mazzo principale (+ quelle aggiunte)
 │   ├── data/brainfighting.json  # Gli 885 problemi della fase brainfighting
@@ -178,15 +191,16 @@ quiz-party/
 npm test
 ```
 
-Cinque suite, 249 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Sei suite, 302 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
 - `test_impostor.js` — regole della modalità impostore: parole, voto, morra, punteggio, imprevedibilità del ruolo;
 - `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti;
-- `test_ripetizioni.js` — niente torna nella stessa serata (domande, problemi, griglie, parole, stanze diverse) e il mazzo non contiene doppioni.
+- `test_ripetizioni.js` — niente torna nella stessa serata (domande, problemi, griglie, parole, stanze diverse) e il mazzo non contiene doppioni;
+- `test_pausa.js` — partita ferma e ripresa, ultimo rimasto dentro, cambio di gioco con i punti della serata, taglio del torneo a pari punti.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
