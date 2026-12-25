@@ -300,6 +300,23 @@ io.on('connection', (socket) => {
     broadcastLobbyState(room);
   });
 
+  // Squadre del Tabù: ognuno sceglie la sua, chi conduce può rimescolarle.
+  socket.on('lobby:switchTeam', (cb) => {
+    const { room, player } = seatOf(socket);
+    if (!room || !room.switchTeam(player.id)) return cb && cb({ error: 'Le squadre si cambiano prima di cominciare' });
+    cb && cb({ ok: true });
+    broadcastLobbyState(room);
+  });
+
+  socket.on('lobby:shuffleTeams', (cb) => {
+    const { room, player } = seatOf(socket);
+    if (!room) return cb && cb({ error: 'Stanza non trovata' });
+    if (room.hostId !== player.id) return cb && cb({ error: `Può farlo solo ${room.hostName}` });
+    if (!room.shuffleTeams()) return cb && cb({ error: 'Le squadre si cambiano prima di cominciare' });
+    cb && cb({ ok: true });
+    broadcastLobbyState(room);
+  });
+
   socket.on('lobby:start', (cb) => {
     const { room, player } = seatOf(socket);
     if (!room) return cb && cb({ error: 'Stanza non trovata' });
@@ -360,6 +377,16 @@ io.on('connection', (socket) => {
     if (res) {
       io.to(room.code).emit('grid:gaveUp', { ...room.gridGiveUpStatus(), nickname: res.nickname, id: player.id });
     }
+  });
+
+  socket.on('taboo:start', (_payload, cb) => {
+    const { room, player } = playingSeat(cb);
+    if (room) room.startTabooTurn(player.id, cb);
+  });
+
+  socket.on('taboo:move', (move, cb) => {
+    const { room, player } = playingSeat(cb);
+    if (room) room.tabooMove(io, player.id, move || {}, cb);
   });
 
   // ---- Modalità impostore ------------------------------------------------

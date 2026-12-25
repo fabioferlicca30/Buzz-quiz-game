@@ -99,10 +99,11 @@
       <button class="key key-blue" data-value="classic"><svg class="ic" aria-hidden="true"><use href="icons.svg#classic"></use></svg><span class="key-text"><b>Classica</b><span>Punti fissi a ogni risposta giusta</span></span></button>
       <button class="key key-orange" data-value="brainfight"><svg class="ic" aria-hidden="true"><use href="icons.svg#brainfight"></use></svg><span class="key-text"><b>Brainfighting</b><span>Dritti alla sfida finale: buzzer, calcoli e griglie</span></span></button>
       <button class="key key-green" data-value="impostor"><svg class="ic" aria-hidden="true"><use href="icons.svg#impostor"></use></svg><span class="key-text"><b>Impostore</b><span>Uno di voi bluffa. Si gioca almeno in cinque</span></span></button>
+      <button class="key key-red" data-value="taboo"><svg class="ic" aria-hidden="true"><use href="icons.svg#taboo"></use></svg><span class="key-text"><b>Tabù</b><span>A voce e a squadre. Si gioca almeno in quattro</span></span></button>
     </div>
   </div>
 
-  <!-- Passo 2: le discipline (l'Impostore non ne ha, e lo salta) -->
+  <!-- Passo 2: le discipline (Impostore e Tabù non ne hanno, e lo saltano) -->
   <div class="create-step hidden" data-step="topics">
     <div class="monitor"><h2 class="question-text">Su cosa vi sfidate?</h2></div>
     <div class="topic-board" id="category-picker">
@@ -143,6 +144,24 @@
         </div>
       </div>
 
+      <div class="detail hidden" data-for="taboo">
+        <h3 id="lbl-taboo-seconds">Secondi per ogni turno</h3>
+        <div class="pick-row" id="opt-taboo-seconds" role="group" aria-labelledby="lbl-taboo-seconds">
+          <button class="seg-btn" data-value="45">45</button>
+          <button class="seg-btn active" data-value="60">60</button>
+          <button class="seg-btn" data-value="90">90</button>
+        </div>
+        <p class="detail-hint">Uno spiega e i compagni indovinano. Gli avversari ascoltano, col dito sul pulsante.</p>
+      </div>
+      <div class="detail hidden" data-for="taboo">
+        <h3 id="lbl-taboo-turns">Turni per squadra</h3>
+        <div class="pick-row" id="opt-taboo-turns" role="group" aria-labelledby="lbl-taboo-turns">
+          <button class="seg-btn wide active" data-value="0">Uno a testa</button>
+          <button class="seg-btn" data-value="3">3</button>
+          <button class="seg-btn" data-value="5">5</button>
+          <button class="seg-btn" data-value="8">8</button>
+        </div>
+      </div>
       <div class="detail hidden" data-for="impostor" id="impostor-settings">
         <h3 id="lbl-giri">Giri di parole prima del voto</h3>
         <div class="pick-row" id="opt-giri" role="group" aria-labelledby="lbl-giri">
@@ -282,6 +301,10 @@
     <ul id="lobby-players" class="player-list"></ul>
     <button class="btn btn-primary" id="btn-start-game">Avvia partita</button>
     <p class="error" id="lobby-error" role="alert"></p>
+    <div id="lobby-teams" class="lobby-teams hidden">
+      <button class="btn btn-ghost" id="btn-switch-team">Cambio squadra</button>
+      <button class="btn btn-ghost" id="btn-shuffle-teams">Mescola le squadre</button>
+    </div>
     <button class="btn btn-secondary" id="btn-change-lobby">Cambia gioco</button>
     <p class="muted" id="lobby-wait-msg">Si comincia quando chi ha creato la stanza avvia la partita.</p>
     <div id="lobby-session" class="hidden">
@@ -423,6 +446,24 @@
     <div id="impostor-result" class="impostor-result hidden"></div>
   </div>
 
+  <!-- MODALITÀ TABÙ -->
+  <div id="taboo-wrap" class="taboo-wrap hidden">
+    <div id="taboo-card" class="taboo-card hidden">
+      <p class="taboo-word" id="taboo-word"></p>
+      <ul class="taboo-list" id="taboo-list"></ul>
+    </div>
+    <p class="taboo-hint" id="taboo-hint"></p>
+    <button class="btn btn-primary hidden" id="btn-taboo-start">Comincia</button>
+    <div id="taboo-explain" class="taboo-keys hidden">
+      <button class="btn btn-right" id="btn-taboo-right">Indovinata</button>
+      <button class="btn btn-secondary" id="btn-taboo-pass">Passo</button>
+    </div>
+    <button id="btn-taboo-buzz" class="buzz-button hidden"><span class="buzz-dome"></span><span class="buzz-label">Tabù!</span></button>
+    <p id="taboo-flash" class="taboo-flash" aria-live="polite"></p>
+    <div id="taboo-teams" class="taboo-teams"></div>
+    <div id="taboo-last" class="taboo-last hidden"></div>
+  </div>
+
   <div id="mini-scoreboard" class="mini-scoreboard"></div>
   <div id="elimination-chips" class="elimination-chips hidden"></div>
 </section>
@@ -487,6 +528,7 @@
   <div class="card">
     <div class="podium" id="podium"></div>
     <div id="final-winner" class="final-winner"></div>
+    <p id="final-note" class="muted final-note"></p>
     <h3>Classifica di questa partita</h3>
     <ol id="final-standings" class="standings-list"></ol>
 

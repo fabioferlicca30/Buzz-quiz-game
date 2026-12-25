@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, sette suite in `test/`, 335 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, otto suite in `test/`, 373 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -87,6 +87,18 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Morra**: durante lo spareggio si comunica quanti hanno tirato, mai cosa.
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
+
+## Tabù (25 dicembre 2026, versione 1.9.0)
+
+- Tutto in `TabooPhase.js` (`room.taboo`, stato `'taboo'`). La carta va mandata SOLO con
+  `emitTabooCard`, uno per uno: `taboo:state` è per tutti e non deve mai contenerla. Anche il suo
+  codice (`session:seen`) parte a turno finito.
+- `player.team` esiste sempre, a qualunque gioco: lo assegna `addPlayer` alla squadra più piccola.
+- `finish` accetta `rank`, `title`, `note` e `closing` per i giochi a squadre.
+- Le mosse portano l'indice della carta (`index`), così due avversari che premono insieme tolgono un
+  punto solo; per 600 ms dopo un cambio di carta ogni tocco è ignorato.
+- Aggiungere carte: `{ "word", "taboo": [5 parole] }`; `test_taboo.js` controlla doppioni e numero.
+- `TABOO_SECONDS` (variabile d'ambiente) accorcia i turni, solo per `e2e_taboo.js`.
 
 ## Rientro col nome e tempo per rispondere (25 dicembre 2026, versione 1.8.0)
 
@@ -273,7 +285,9 @@ server/lib/ImpostorPhase.js     svolgimento della modalità Impostore (innestato
 server/lib/MatchClock.js        l'orologio della partita (tutte le attese)
 server/lib/MatchPause.js        pausa, ripresa e cambio di gioco (innestato su GameRoom)
 server/data/impostorwords.json  400 coppie parola-indizio
-test/                           le sette suite di `npm test`, più le prove nel browser (`e2e_*`)
+server/lib/TabooPhase.js        modalità Tabù (innestata su GameRoom)
+server/data/taboowords.json     637 carte del Tabù
+test/                           le otto suite di `npm test`, più le prove nel browser (`e2e_*`)
 server/data/questions.json      2631 domande
 server/data/griddata.json       soggetti e attributi delle griglie
 server/data/f1stints.js         piloti F1 con scuderie e anni (da qui si calcolano i compagni)

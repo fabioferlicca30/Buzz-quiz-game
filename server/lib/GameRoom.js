@@ -3,6 +3,7 @@ const questionBank = require('./QuestionBank');
 const brainfightingBank = require('./BrainfightingBank');
 const gridGame = require('./GridGame');
 const { ImpostorPhase } = require('./ImpostorPhase');
+const { TabooPhase, TEAMS } = require('./TabooPhase');
 const { MatchPause, RECONNECT_GRACE_MS } = require('./MatchPause');
 const { MatchClock } = require('./MatchClock');
 const { ROUNDS_PER_MATCH: DEFAULT_GIRI } = require('./ImpostorGame');
@@ -79,6 +80,8 @@ class GameRoom {
     this.impostorTimesAsImpostor = new Map();
     this.impostorRound = null;
     this._impostorWatcher = null;
+    this.taboo = null; // partita di Tabù in corso (vedi TabooPhase)
+    this._tabooWatcher = null;
     // Chi può avviare la partita in questo momento. Di norma è chi ha creato la stanza; se manca
     // lo sostituisce il primo presente, ma al ritorno il ruolo torna suo (vedi refreshHost).
     this.hostId = hostId;
@@ -97,7 +100,7 @@ class GameRoom {
     this.onChange = null;
     this.onProgress = null;
     this.stage = null;
-    this.state = 'lobby'; // lobby | phase1 | elimination | impostor | finished
+    this.state = 'lobby'; // lobby | phase1 | elimination | impostor | taboo | finished
     // Tutte le attese della partita passano da qui, così la si può fermare (vedi MatchPause).
     this.clock = new MatchClock();
     this.io = null; // quello della partita in corso
@@ -162,7 +165,7 @@ class GameRoom {
 
   // A cosa si gioca e come: scelto da chi crea la stanza, e di nuovo ogni volta che si cambia gioco.
   applySettings(settings) {
-    this.mode = ['classic', 'brainfight', 'impostor'].includes(settings.mode) ? settings.mode : 'rush'; // 'rush' | 'classic' | 'brainfight' | 'impostor'
+    this.mode = ['classic', 'brainfight', 'impostor', 'taboo'].includes(settings.mode) ? settings.mode : 'rush';
     // Livello e discipline arrivano dal telefono di chi crea la stanza e finiscono sugli schermi
     // degli altri (sala d'attesa, elenco pubblico): si accettano solo valori che esistono davvero.
     this.difficulty = DIFFICULTIES.includes(settings.difficulty) ? settings.difficulty : 'misto';
@@ -180,6 +183,7 @@ class GameRoom {
     // l'impostore lo stesso numero di volte.
     this.impostorManches = clampManches(settings.impostorManches);
     this.impostorGiri = clampGiri(settings.impostorGiri); // quante parole a testa prima di votare
+    this.applyTabooSettings(settings);
   }
 
   // Un giocatore entra e porta con sé ciò che ha già visto nella serata, magari in un'altra
@@ -204,6 +208,7 @@ class GameRoom {
       socketId, // la connessione attuale: cambia a ogni rientro
       token: token || newToken(),
       nickname: this.names.get(key),
+      team: this.smallerTeam(), // conta solo nel Tabù
       score: 0,
       connected: true,
       qualified: false,
@@ -277,7 +282,7 @@ class GameRoom {
   }
 
   // Era nella stanza, se n'è andato, e nel frattempo gli altri hanno cominciato un'altra partita:
-  // un posto non ce l'ha più, ma il suo nome sì. Nel torneo e nell'Impostore gioca da adesso, con
+  // un posto non ce l'ha più, ma il suo nome sì. Nel torneo, nell'Impostore e nel Tabù gioca da adesso, con
   // zero punti; dove la gara è già ristretta (eliminazione, sfida finale) guarda fino alla prossima.
   comeBack(id, nickname, { socketId }) {
     const player = this.addPlayer(id, nickname, { socketId });
@@ -373,6 +378,8 @@ class GameRoom {
       answerSeconds: this.answerSeconds,
       impostorManches: this.impostorManches,
       impostorGiri: this.impostorGiri,
+      tabooSeconds: this.tabooSeconds,
+      tabooTurns: this.tabooTurns,
       state: this.state,
       paused: this.paused ? this.paused.kind : null,
       matchNumber: this.matchNumber,
@@ -380,6 +387,7 @@ class GameRoom {
       players: this.playerList.filter((p) => !p.gone).map((p) => ({
         id: p.id,
         nickname: p.nickname,
+        team: p.team,
         connected: p.connected,
         asleep: Boolean(p.asleep) && !p.connected && this.isPresent(p), // scheda in secondo piano
         isHost: p.id === this.hostId, // può avviare adesso
@@ -609,6 +617,7 @@ class GameRoom {
     if (this._readyWatcher) this._readyWatcher();
     if (this._answerWatcher) this._answerWatcher();
     if (this._impostorWatcher) this._impostorWatcher();
+    if (this._tabooWatcher) this._tabooWatcher();
     if (this._gridWatcher) this._gridWatcher();
     if (this._buzzCheck) this._buzzCheck();
   }
@@ -673,7 +682,8 @@ class GameRoom {
 
   // ---- La partita vista da fuori ------------------------------------------
   // Chi esce dalla partita la segue dalla sua sala: a che punto è, chi è in gara, i punti. Qui
-  // non passa niente che aiuti a giocare: né domande, né risposte, né parole dell'Impostore.
+  // non passa niente che aiuti a giocare: né domande, né risposte, né parole dell'Impostore o
+  // del Tabù.
   setStage(stage) {
     this.stage = stage;
     this.progressChanged();
@@ -705,6 +715,13 @@ class GameRoom {
         const STEP = { vote: 'si vota', rps: 'spareggio', guess: "l'impostore è stato scoperto", result: 'manche finita' };
         where = `Manche ${r.manche} di ${r.totalManches}, ${STEP[r.phase] || `giro ${r.giro + 1} di ${this.impostorGiri}`}`;
       } else if (st.manche) where = `Manche ${st.manche} di ${st.total}, si sta per cominciare`;
+    } else if (this.mode === 'taboo') {
+      phase = 'Tabù';
+      if (st.waiting) where = 'Servono due giocatori per squadra: aspettano te';
+      else if (this.taboo && st.turn) {
+        const { arancioni, blu } = this.taboo.scores;
+        where = `Turno ${st.turn} di ${st.total}, Arancioni ${arancioni}, Blu ${blu}`;
+      }
     } else if (st.kind === 'phase1') {
       phase = 'Torneo';
       where = `Domanda ${st.index + 1} di ${st.total}`;
@@ -720,7 +737,10 @@ class GameRoom {
     }
 
     const inFinal = st.kind === 'final' && this.bfScores;
-    const points = (p) => (inFinal ? this.bfScores.get(p.id) || 0 : p.score);
+    const points = (p) => {
+      if (this.taboo) return this.taboo.scores[p.team];
+      return inFinal ? this.bfScores.get(p.id) || 0 : p.score;
+    };
     const STATUS = (p) => {
       if (p.gone) return 'andato via';
       if (p.leftMatch) return p.connected || (p.asleep && this.isPresent(p)) ? 'fuori' : 'disconnesso';
@@ -770,6 +790,7 @@ class GameRoom {
         const mine = this.currentAnswers.get(id);
         payload.yourAnswerIndex = mine ? mine.answerIndex : null;
       }
+      if (saved.name === 'taboo:state') payload = { ...payload, ...this.tabooState() }; // punti e passo di adesso
       if (saved.name === 'grid:start') {
         const prog = this.gridProgress.get(id);
         payload.yourFilled = prog ? [...prog.filled.entries()] : [];
@@ -795,6 +816,7 @@ class GameRoom {
       io.to(id).emit('impostor:board', { ...this.impostorBoard(), resumed: true });
     }
     for (const step of this.resumeStep || []) send(step);
+    this.emitTabooCard(io, id); // solo se può vederla
     // L'impostore scoperto che ricarica deve ritrovare la casella per l'ultimo tentativo: è un
     // invito mandato solo a lui, quindi non sta tra gli eventi di stanza conservati.
     if (this.impostorRound && this.impostorRound.phase === 'guess' && this.impostorRound.impostorId === id) {
@@ -929,6 +951,11 @@ class GameRoom {
     // Modalità "impostore": non c'è nessuna domanda a risposta multipla, si gioca a manche.
     if (this.mode === 'impostor') {
       await this.runImpostorMode(io);
+      return;
+    }
+
+    if (this.mode === 'taboo') {
+      await this.runTabooMode(io);
       return;
     }
 
@@ -1877,11 +1904,14 @@ class GameRoom {
   // parità contava l'ordine di ingresso nella stanza: vinceva chi era entrato prima.
   // `earned(id)`: se si è meritato i punti serata, a prescindere dal posto. `nobodyWins`: partita
   // chiusa senza che nessuno abbia fatto punti, non si premia nessuno.
-  async finish(io, finalOrder, { tieKey = (id) => id, earned = () => true, nobodyWins = false } = {}) {
+  // Nei giochi a squadre: `rank(id)` dà il posto direttamente (la squadra seconda è seconda, per
+  // quanti siano i primi), `title`, `note` e `closing` parlano della squadra e non dei nomi.
+  async finish(io, finalOrder, { tieKey = (id) => id, rank = null, earned = () => true, nobodyWins = false, title = null, note = '', closing: teamClosing = null } = {}) {
     this.state = 'finished';
     const placements = [];
     finalOrder.forEach((id, i) => {
-      placements[i] = i > 0 && tieKey(id) === tieKey(finalOrder[i - 1]) ? placements[i - 1] : i + 1;
+      if (rank) placements[i] = rank(id);
+      else placements[i] = i > 0 && tieKey(id) === tieKey(finalOrder[i - 1]) ? placements[i - 1] : i + 1;
     });
     const pointsAt = (i) => (nobodyWins || !earned(finalOrder[i]) ? 0 : SESSION_POINTS[placements[i] - 1] || 0);
     const champions = nobodyWins ? [] : finalOrder.filter((id, i) => placements[i] === 1 && this.players.has(id));
@@ -1899,12 +1929,15 @@ class GameRoom {
     const sessionBoard = this.sessionScoreboard();
 
     let closing = { text: 'Partita conclusa!', mood: 'neutral' };
-    if (championNames.length === 1) closing = host.say('finalWinner', { name: championNames[0] }, { mode: this.hostMode });
+    if (teamClosing) closing = teamClosing;
+    else if (championNames.length === 1) closing = host.say('finalWinner', { name: championNames[0] }, { mode: this.hostMode });
     else if (championNames.length > 1) closing = host.say('finalTie', { names: `${championNames.slice(0, -1).join(', ')} e ${championNames[championNames.length - 1]}` }, { mode: this.hostMode });
     io.to(this.code).emit('host:say', closing);
 
     const finalPayload = {
       matchNumber: this.matchNumber,
+      title,
+      note,
       championIds: champions,
       championNames,
       standings: finalOrder.map((id, idx) => {
@@ -1912,6 +1945,7 @@ class GameRoom {
         return {
           id,
           nickname: p ? p.nickname : '???',
+          team: rank && p ? TEAMS[p.team].name : null,
           score: p ? p.score : 0,
           placement: nobodyWins ? null : placements[idx],
           sessionPointsAwarded: pointsAt(idx),
@@ -1959,8 +1993,8 @@ class GameRoom {
   }
 }
 
-// La modalità impostore vive in ImpostorPhase.js, la pausa e il cambio di gioco in MatchPause.js,
+// Le modalità Impostore e Tabù vivono in ImpostorPhase.js e TabooPhase.js, la pausa e il cambio di gioco in MatchPause.js,
 // ma sono metodi di stanza a tutti gli effetti: qui vengono innestati sul prototipo.
-Object.assign(GameRoom.prototype, ImpostorPhase, MatchPause);
+Object.assign(GameRoom.prototype, ImpostorPhase, TabooPhase, MatchPause);
 
 module.exports = { GameRoom, roundDifficulty, nameKey };

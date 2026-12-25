@@ -7,7 +7,7 @@
   let currentRoomCode = null;
   let isHost = false; // posso avviare la partita adesso (lo dice il server, vedi applyRoom)
   let myToken = null; // dimostra che questo posto è mio quando la connessione cambia
-  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'family', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3 };
+  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'family', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3, tabooSeconds: 60, tabooTurns: 0 };
   let newQuestionState = { difficulty: 'facile', correct: 0 };
   let playersById = new Map(); // id -> nickname (aggiornata da lobby/scoreboard)
   let currentEligibleIds = null;
@@ -59,6 +59,7 @@
     classic: { short: 'Classica', long: 'Classica' },
     brainfight: { short: 'Brainfighting', long: 'Brainfighting' },
     impostor: { short: 'Impostore', long: 'Impostore' },
+    taboo: { short: 'Tabù', long: 'Tabù' },
   };
   const modeLabel = (mode, kind = 'long') => (MODE_LABELS[mode] || MODE_LABELS.classic)[kind];
 
@@ -438,8 +439,9 @@
   // ---- Crea partita: i passi --------------------------------------------
   let createStep = 'mode';
 
-  // L'Impostore si gioca con le parole, non con le domande: niente discipline da scegliere.
-  const createSteps = () => (createSettings.mode === 'impostor' ? ['mode', 'details'] : ['mode', 'topics', 'details']);
+  // Impostore e Tabù si giocano con le parole, non con le domande: niente discipline da scegliere.
+  const wordGame = (mode) => mode === 'impostor' || mode === 'taboo';
+  const createSteps = () => (wordGame(createSettings.mode) ? ['mode', 'details'] : ['mode', 'topics', 'details']);
 
   function goToCreateStep(step) {
     createStep = step;
@@ -462,7 +464,7 @@
       // Il tempo per rispondere riguarda le domande a quattro risposte, quindi Rush e Classica: la
       // sfida finale ha i suoi tempi.
       const { mode } = createSettings;
-      const shown = { impostor: mode === 'impostor', quiz: mode !== 'impostor', torneo: mode === 'rush' || mode === 'classic' };
+      const shown = { impostor: mode === 'impostor', taboo: mode === 'taboo', quiz: !wordGame(mode), torneo: mode === 'rush' || mode === 'classic' };
       document.querySelectorAll('.detail[data-for]').forEach((el) => el.classList.toggle('hidden', !shown[el.dataset.for]));
     }
     setError('create-error', '');
@@ -485,8 +487,8 @@
     document.getElementById('btn-create-next').classList.toggle('hidden', !onTopics);
     document.getElementById('btn-create-confirm').classList.toggle('hidden', !onDetails);
     const topics = describeTopics(createSettings.categories);
-    document.getElementById('create-recap').textContent = onTopics || createSettings.mode === 'impostor'
-      ? (onTopics ? topics : modeLabel('impostor'))
+    document.getElementById('create-recap').textContent = onTopics || wordGame(createSettings.mode)
+      ? (onTopics ? topics : modeLabel(createSettings.mode))
       : `${modeLabel(createSettings.mode)}, ${topics.charAt(0).toLowerCase()}${topics.slice(1)}`;
   }
 
@@ -539,6 +541,8 @@
   wireSegmented('opt-winningscore', (v) => (createSettings.winningScore = parseInt(v, 10)));
   wireSegmented('opt-seconds', (v) => (createSettings.answerSeconds = parseInt(v, 10)));
   wireSegmented('opt-manches', (v) => (createSettings.impostorManches = parseInt(v, 10)));
+  wireSegmented('opt-taboo-seconds', (v) => (createSettings.tabooSeconds = parseInt(v, 10)));
+  wireSegmented('opt-taboo-turns', (v) => (createSettings.tabooTurns = parseInt(v, 10)));
   wireSegmented('opt-giri', (v) => (createSettings.impostorGiri = parseInt(v, 10)));
   wireSegmented('nq-difficulty', (v) => (newQuestionState.difficulty = v));
   wireSegmented('nq-correct', (v) => (newQuestionState.correct = parseInt(v, 10)));
@@ -554,7 +558,7 @@
   function openChangeGame() {
     if (!room) return;
     changingFrom = document.body.dataset.screen;
-    ['mode', 'difficulty', 'hostMode', 'winningScore', 'answerSeconds', 'impostorManches', 'impostorGiri'].forEach((k) => { createSettings[k] = room[k]; });
+    ['mode', 'difficulty', 'hostMode', 'winningScore', 'answerSeconds', 'impostorManches', 'impostorGiri', 'tabooSeconds', 'tabooTurns'].forEach((k) => { createSettings[k] = room[k]; });
     createSettings.categories = [...room.categories];
     const light = (id, value) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => b.classList.toggle('active', b.dataset.value === String(value)));
     light('opt-difficulty', createSettings.difficulty);
@@ -563,6 +567,8 @@
     light('opt-seconds', createSettings.answerSeconds);
     light('opt-manches', createSettings.impostorManches);
     light('opt-giri', createSettings.impostorGiri);
+    light('opt-taboo-seconds', createSettings.tabooSeconds);
+    light('opt-taboo-turns', createSettings.tabooTurns);
     document.querySelectorAll('#opt-mode .key').forEach((k) => k.classList.remove('selected'));
     showScreen('screen-create');
     goToCreateStep('mode');
@@ -812,7 +818,7 @@
     const div = document.createElement('div');
     div.className = r.mine ? 'lobby-item mine' : 'lobby-item';
     const quanti = r.players === 0 ? 'Nessuno collegato' : (r.players === 1 ? '1 giocatore' : `${r.players} giocatori`);
-    const dove = r.mode === 'impostor' ? '' : `<br/>${escapeHtml(describeTopics(r.categories))}`;
+    const dove = wordGame(r.mode) ? '' : `<br/>${escapeHtml(describeTopics(r.categories))}`;
     const punto = r.where ? `<p class="lobby-item-where">${escapeHtml(r.where)}</p>` : '';
     div.innerHTML = `<div>${modePlate(r.mode)}${punto}<p class="lobby-item-info">${quanti}${dove}</p></div>`;
     const btn = document.createElement('button');
@@ -912,6 +918,9 @@
       const giri = summary.impostorGiri === 1 ? 'Un giro' : `${summary.impostorGiri || 3} giri`;
       const manche = summary.impostorManches > 0 ? `${summary.impostorManches} manche` : 'una manche a testa';
       frase = `${giri} di parole prima di ogni voto, ${manche}. Si parte in almeno 5 giocatori. ${host}.${ingresso}`;
+    } else if (summary.mode === 'taboo') {
+      const turni = summary.tabooTurns > 0 ? `${summary.tabooTurns} turni per squadra` : 'un turno a testa';
+      frase = `A voce, in due squadre: ${turni}, ${summary.tabooSeconds} secondi l'uno. Si parte in almeno 4 giocatori. ${host}.${ingresso}`;
     } else {
       const LEVELS = { superdifficile: 'super difficile' };
       const livello = LEVELS[summary.difficulty] || summary.difficulty;
@@ -923,8 +932,24 @@
 
     const list = document.getElementById('lobby-players');
     list.innerHTML = '';
-    summary.players.forEach((p) => {
+    // Nel Tabù l'elenco è diviso nelle due squadre, che si possono ancora cambiare.
+    const teams = summary.mode === 'taboo';
+    const me = summary.players.find((p) => p.id === myId);
+    document.getElementById('lobby-teams').classList.toggle('hidden', !teams);
+    document.getElementById('btn-shuffle-teams').classList.toggle('hidden', !isHost);
+    if (me) document.getElementById('btn-switch-team').textContent = me.team === 'blu' ? 'Passo agli Arancioni' : 'Passo ai Blu';
+    const shown = teams ? [...summary.players].sort((a, b) => a.team.localeCompare(b.team)) : summary.players;
+    let head = null;
+    shown.forEach((p) => {
+      if (teams && p.team !== head) {
+        head = p.team;
+        const title = document.createElement('li');
+        title.className = `team-head team-${head}`;
+        title.textContent = head === 'blu' ? 'Blu' : 'Arancioni';
+        list.appendChild(title);
+      }
       const li = document.createElement('li');
+      if (teams) li.className = `of-${p.team}`;
       const tag = p.isOwner ? 'ha creato la stanza' : (p.isHost ? 'può avviare' : '');
       li.innerHTML = `<span class="pl-name">${escapeHtml(p.nickname)}${p.connected ? '' : ` <span class="pl-off">${p.asleep ? 'scheda in pausa' : 'disconnesso'}</span>`}</span>${tag ? `<span class="host-tag">${tag}</span>` : ''}`;
       if (isHost && !p.connected && !p.asleep) {
@@ -959,6 +984,13 @@
     clearGame();
     showScreen('screen-lobby');
   }
+
+  document.getElementById('btn-switch-team').addEventListener('click', () => {
+    socket.emit('lobby:switchTeam', (res) => { if (res && res.error) toast(res.error); });
+  });
+  document.getElementById('btn-shuffle-teams').addEventListener('click', () => {
+    socket.emit('lobby:shuffleTeams', (res) => { if (res && res.error) toast(res.error); });
+  });
 
   document.getElementById('btn-start-game').addEventListener('click', () => {
     socket.emit('lobby:start', (res) => {
@@ -1011,6 +1043,7 @@
     ['mini-scoreboard', 'impostor-board', 'impostor-role', 'question-text', 'game-progress', 'game-category', 'game-phase-label']
       .forEach((id) => { document.getElementById(id).textContent = ''; });
     impostorHidePanels();
+    leaveTaboo();
     document.querySelector('.answers-grid').style.display = '';
   }
 
@@ -1857,7 +1890,9 @@
     document.getElementById('impostor-wrap').classList.add('hidden');
     document.querySelector('.answers-grid').style.display = '';
     showScreen('screen-final');
-    document.getElementById('final-winner').textContent = winnersTitle(data.championNames);
+    leaveTaboo();
+    document.getElementById('final-winner').textContent = data.title || winnersTitle(data.championNames);
+    document.getElementById('final-note').textContent = data.note || '';
 
     renderPodium(data.standings);
 
@@ -1867,7 +1902,7 @@
       const li = document.createElement('li');
       if (p.placement === 1) li.className = 'top';
       const bonus = p.sessionPointsAwarded ? `<span class="sb-bonus">+${p.sessionPointsAwarded} serata</span>` : '';
-      li.innerHTML = `<span class="sb-rank">${p.placement || '–'}</span><span class="sb-name">${escapeHtml(p.nickname)}${bonus}</span><span class="sb-pts">${p.score}</span>`;
+      li.innerHTML = `<span class="sb-rank">${p.placement || '–'}</span><span class="sb-name">${escapeHtml(p.nickname)}${p.team ? `<span class="sb-team">${p.team}</span>` : ''}${bonus}</span><span class="sb-pts">${p.score}</span>`;
       list.appendChild(li);
     });
 
@@ -2010,6 +2045,165 @@
 
   loadCategories();
 
+  // ======================= MODALITÀ TABÙ ==================================
+  // Tre schermi diversi per lo stesso momento: chi spiega ha la carta e i tasti, gli avversari la
+  // carta e il pulsante, i compagni niente carta (il server non gliela manda proprio).
+  let taboo = null; // ultimo stato arrivato
+  let tabooCard = null; // la carta che ho davanti, se posso vederla
+  let screenLock = null;
+  let audio = null;
+
+  const tb = (id) => document.getElementById(id);
+  const tbShow = (id, on) => tb(id).classList.toggle('hidden', !on);
+  const myTeam = () => taboo && taboo.teams.find((t) => t.players.some((p) => p.id === myId));
+
+  // Chi indovina non tocca il telefono per un minuto intero: senza questo si spegnerebbe.
+  async function keepAwake(on) {
+    try {
+      if (on && !screenLock && navigator.wakeLock) {
+        screenLock = await navigator.wakeLock.request('screen');
+        screenLock.addEventListener('release', () => { screenLock = null; });
+      } else if (!on && screenLock) await screenLock.release();
+    } catch (err) { screenLock = null; }
+  }
+
+  // Il cicalino, su tutti i telefoni: deve interrompere chi sta parlando.
+  function buzzSound() {
+    try {
+      if (!audio) return;
+      audio.resume();
+      const osc = audio.createOscillator();
+      const vol = audio.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.value = 130;
+      vol.gain.setValueAtTime(0.35, audio.currentTime);
+      vol.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.55);
+      osc.connect(vol).connect(audio.destination);
+      osc.start();
+      osc.stop(audio.currentTime + 0.55);
+    } catch (err) { /* senza suono si gioca lo stesso */ }
+  }
+  // L'iPhone lascia suonare solo ciò che è stato preparato durante un tocco.
+  document.addEventListener('pointerdown', () => {
+    if (audio || !taboo) return;
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (err) { audio = null; }
+  });
+
+  function leaveTaboo() {
+    taboo = null;
+    tabooCard = null;
+    tbShow('taboo-wrap', false);
+    tb('screen-game').classList.remove('taboo-holding');
+    tb('taboo-flash').textContent = '';
+    keepAwake(false);
+  }
+
+  socket.on('taboo:state', (data) => {
+    const sameTurn = taboo && taboo.turn === data.turn && taboo.phase === data.phase;
+    taboo = data;
+    if (!sameTurn || data.phase !== 'play') tabooCard = null;
+    if (!sameTurn) { tb('taboo-flash').textContent = ''; window.scrollTo(0, 0); }
+    showScreen('screen-game');
+    hideResultPause();
+    document.querySelector('.answers-grid').style.display = 'none';
+    ['buzz-wrap', 'grid-wrap', 'impostor-wrap', 'spectator-banner', 'elimination-chips', 'brainfight-scores', 'mini-scoreboard'].forEach((id) => tbShow(id, false));
+    tbShow('taboo-wrap', true);
+    tb('game-phase-label').textContent = 'Tabù';
+    tb('game-category').textContent = '';
+    tb('game-progress').textContent = `Turno ${data.turn}/${data.total}`;
+    if (data.phase === 'play' && data.timeLimitMs) startTimer(data.timeLimitMs); else stopTimer();
+    if (data.phase !== 'play') tb('timer-fill').style.width = '0%';
+    keepAwake(true);
+    drawTaboo();
+  });
+
+  socket.on('taboo:card', (card) => {
+    tabooCard = card;
+    drawTaboo();
+  });
+
+  function drawTaboo() {
+    if (!taboo) return;
+    const { phase, explainer, seconds } = taboo;
+    const explaining = Boolean(explainer) && explainer.id === myId;
+    const playing = phase === 'play';
+    const mine = myTeam();
+    const active = taboo.teams.find((t) => t.key === taboo.team);
+    const withThem = Boolean(mine) && mine.key === taboo.team;
+    const holding = playing && Boolean(tabooCard);
+
+    tb('screen-game').classList.toggle('taboo-holding', holding);
+    tbShow('taboo-card', holding);
+    if (holding) {
+      tb('taboo-word').textContent = tabooCard.word;
+      tb('taboo-list').innerHTML = tabooCard.taboo.map((w) => `<li>${escapeHtml(w)}</li>`).join('');
+    }
+    tbShow('btn-taboo-start', phase === 'ready' && explaining);
+    tbShow('taboo-explain', holding && tabooCard.explaining);
+    tbShow('btn-taboo-buzz', holding && !tabooCard.explaining);
+    const pass = tb('btn-taboo-pass');
+    pass.textContent = `Passo (${taboo.passes})`;
+    pass.disabled = taboo.passes <= 0;
+
+    let title = '';
+    let hint = '';
+    if (phase === 'ready') {
+      title = explaining ? 'Tocca a te!' : `Tocca a ${explainer.nickname}, per ${active.the}`;
+      if (explaining) hint = `Fai indovinare le parole ai tuoi compagni senza dire quelle vietate. Hai ${seconds} secondi e ${taboo.passes} passo. Niente gesti, traduzioni o pezzi della parola.`;
+      else if (withThem) hint = `Tu indovini: quando comincia, di' tutto quello che ti viene in mente.`;
+      else hint = 'Vedrai la sua stessa carta: se dice una parola vietata, o un pezzo di quella da indovinare, premi Tabù!';
+    } else if (playing) {
+      if (!holding) title = withThem ? `Ascolta ${explainer.nickname} e indovina!` : `Spiega ${explainer.nickname}`;
+      else if (!explaining) hint = `Se ${explainer.nickname} dice una di queste, premi!`;
+    } else {
+      title = 'Tempo scaduto!';
+    }
+    tb('question-text').textContent = title;
+    tb('taboo-hint').textContent = hint;
+
+    tb('taboo-teams').innerHTML = taboo.teams.map((t) => {
+      const names = t.players.map((p) => (explainer && p.id === explainer.id && phase !== 'recap' ? `<b>${escapeHtml(p.nickname)}</b>` : escapeHtml(p.nickname))).join(', ');
+      return `<div class="taboo-team team-${t.key}${t.key === taboo.team && phase !== 'recap' ? ' turn' : ''}"><div class="tt-top"><span>${t.name}</span><span class="tt-score">${t.score}</span></div><p class="tt-names">${names}</p></div>`;
+    }).join('');
+
+    // Com'è andato il turno prima: le parole ora si possono leggere.
+    const { last } = taboo;
+    tbShow('taboo-last', !playing && Boolean(last) && last.words.length > 0);
+    if (last) {
+      const RESULT = { giusta: '+1', tabu: 'tabù, −1', passo: 'passo', tempo: 'tempo scaduto' };
+      const total = last.gained > 0 ? `+${last.gained}` : String(last.gained).replace('-', '−');
+      tb('taboo-last').innerHTML = `<h3>Il turno di ${escapeHtml(last.nickname)}: ${total}</h3><ul>${last.words
+        .map((w) => `<li class="${w.result}">${escapeHtml(w.word)}<span>${RESULT[w.result]}</span></li>`).join('')}</ul>`;
+    }
+  }
+
+  socket.on('taboo:event', (data) => {
+    if (!taboo) return;
+    taboo.passes = data.passes;
+    taboo.teams.find((t) => t.key === data.team).score = data.score;
+    const flash = tb('taboo-flash');
+    flash.className = `taboo-flash ${data.type}`;
+    if (data.type === 'giusta') flash.textContent = `${data.word}: indovinata!`;
+    else if (data.type === 'passo') flash.textContent = `Passo. Era ${data.word}.`;
+    else flash.textContent = `Tabù! L'ha chiamato ${data.by}. Era ${data.word}.`;
+    if (data.type === 'tabu') {
+      buzzSound();
+      if (navigator.vibrate) navigator.vibrate(250);
+    }
+    drawTaboo();
+  });
+
+  function tabooMove(type) {
+    if (!tabooCard) return;
+    socket.emit('taboo:move', { type, index: tabooCard.index }, (res) => { if (res && res.error) toast(res.error); });
+  }
+  tb('btn-taboo-right').addEventListener('click', () => tabooMove('giusta'));
+  tb('btn-taboo-pass').addEventListener('click', () => tabooMove('passo'));
+  tb('btn-taboo-buzz').addEventListener('click', () => tabooMove('tabu'));
+  tb('btn-taboo-start').addEventListener('click', () => {
+    socket.emit('taboo:start', {}, (res) => { if (res && res.error) toast(res.error); });
+  });
+
   // ======================= MODALITÀ IMPOSTORE =============================
   // Il client non sa mai chi è l'impostore: lo sa solo chi lo è, perché il server manda il
   // ruolo sul suo socket e basta. Qui si disegna soltanto quello che arriva.
@@ -2025,6 +2219,7 @@
   function impostorEnterScreen() {
     showScreen('screen-game');
     hideResultPause();
+    leaveTaboo();
     impShow('impostor-wrap', true);
     document.querySelector('.answers-grid').style.display = 'none';
     impEl('buzz-wrap').classList.add('hidden');

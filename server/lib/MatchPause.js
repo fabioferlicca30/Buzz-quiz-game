@@ -157,6 +157,9 @@ const MatchPause = {
     if (this.mode === 'impostor' && seats < MIN_PLAYERS) {
       return `All'Impostore si gioca almeno in ${MIN_PLAYERS} e siete in ${seats}: aspettate qualcuno o cambiate gioco`;
     }
+    if (this.mode === 'taboo' && seats < 4) {
+      return `Al Tabù si gioca almeno in 4, due per squadra, e siete in ${seats}: aspettate qualcuno o cambiate gioco`;
+    }
     return null;
   },
 
@@ -169,6 +172,7 @@ const MatchPause = {
     if (this.state !== 'lobby') {
       // Una parola dell'Impostore interrotta a metà i giocatori l'hanno vista: non deve tornare.
       if (this.impostorRound) this.markSeen(io, [this.impostorRound.wordKey]);
+      if (this.taboo) this.markSeen(io, this.taboo.keys || []);
       if (this.state === 'finished') this.matchNumber += 1; // quella interrotta non conta come giocata
       this.dropMatch();
       this.resetPlayers();
@@ -187,7 +191,7 @@ const MatchPause = {
     this.paused = null;
     this.goOnWithout.clear();
     this.comingBack.clear();
-    ['_answerWatcher', '_readyWatcher', '_buzzWatcher', '_buzzCheck', '_bfAnswerWatcher', '_gridWatcher', '_impostorWatcher']
+    ['_answerWatcher', '_readyWatcher', '_buzzWatcher', '_buzzCheck', '_bfAnswerWatcher', '_gridWatcher', '_impostorWatcher', '_tabooWatcher']
       .forEach((name) => { this[name] = null; });
     this.acceptingAnswers = false;
     this.acceptingBuzz = false;
@@ -199,6 +203,7 @@ const MatchPause = {
     this.bfParticipantIds = null;
     this.bfScores = null;
     this.impostorRound = null;
+    this.taboo = null;
     this.stage = null;
     this.clearResume();
   },

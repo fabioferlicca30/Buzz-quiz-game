@@ -480,4 +480,4 @@ const ImpostorPhase = {
   },
 };
 
-module.exports = { ImpostorPhase, TIMINGS };
+module.exports = { ImpostorPhase, TIMINGS, waitForInputs };

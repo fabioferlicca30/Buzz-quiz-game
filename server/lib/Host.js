@@ -426,6 +426,46 @@ const LINES = {
       '{name} arriva a {punti} e si aggiudica il brainfighting: per una volta il cervello ha battuto tutto il resto.',
     ],
   },
+  tabooStart: {
+    family: [
+      'Si gioca a Tabù! Spiegate, ma attenti a come parlate: di là c\'è chi non aspetta altro.',
+      'Due squadre, cinque parole vietate, una lingua sola. Tenetela a freno.',
+    ],
+    unfiltered: [
+      'Tabù! Cinque parole che non potete dire, e no, le parolacce non contano.',
+      'Due squadre e un pulsante per zittire gli altri. Praticamente il sogno di una vita.',
+    ],
+  },
+  tabooZero: {
+    family: [
+      'Zero parole con {name}. I gesti non erano vietati solo a teatro.',
+      '{name} ha spiegato benissimo. A sé stesso.',
+    ],
+    unfiltered: [
+      'Zero parole con {name}. Spiegava in codice o che cazzo faceva?',
+      '{name}, zero. I tuoi compagni stanno valutando il divorzio.',
+    ],
+  },
+  tabooGreat: {
+    family: [
+      '{n} parole in un turno! {name} parla poco e si fa capire benissimo.',
+      '{name} ne fa indovinare {n}: ma questi si leggono nel pensiero?',
+    ],
+    unfiltered: [
+      '{n} parole! {name} oggi ha mangiato pane e dizionario, porca miseria.',
+      '{name} ne piazza {n}. Gli altri possono pure andare a casa.',
+    ],
+  },
+  tabooWinner: {
+    family: [
+      'Vincono {team}! Chi ha perso può sempre dire che non si era capito.',
+      'La serata delle parole è finita, e vincono {team}!',
+    ],
+    unfiltered: [
+      'Vincono {team}! Gli altri imparino a parlare, poi ne riparliamo.',
+      'Vincono {team}. Chi ha perso dia la colpa a chi spiegava, come sempre.',
+    ],
+  },
   impostorStart: {
     family: [
       'Uno di voi non sa niente. Ha solo un indizio e tanta faccia tosta. Buona fortuna a tutti.',
@@ -610,6 +650,10 @@ const MOODS = {
   brainfightWinner: 'celebrate',
   gridNobodyFinished: 'laugh',
   gridWinner: 'celebrate',
+  tabooStart: 'happy',
+  tabooZero: 'laugh',
+  tabooGreat: 'celebrate',
+  tabooWinner: 'celebrate',
   impostorStart: 'evil',
   impostorVote: 'evil',
   impostorTieByLot: 'laugh',

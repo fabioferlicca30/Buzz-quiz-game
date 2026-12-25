@@ -2,7 +2,7 @@
 
 Quiz party multiplayer da salotto: risposte a scelta multipla abbinate a 4 tasti colorati (giallo, blu, arancione, verde), un presentatore-pupazzo animato con battute (anche cattive) e una fase a eliminazione che dura finché non resta un solo imbattuto. Il punteggio si accumula anche tra più partite giocate di fila nella stessa sessione.
 
-Quattro modalità: **Rush** e **Classica** (quiz a risposte con fase a eliminazione e sfida finale), **Solo Brainfighting** (dritti alla sfida finale), e **Impostore** (gioco di parole e bluff, vedi sotto).
+Cinque modalità: **Rush** e **Classica** (quiz a risposte con fase a eliminazione e sfida finale), **Solo Brainfighting** (dritti alla sfida finale), **Impostore** (gioco di parole e bluff) e **Tabù** (a voce, in due squadre). Le ultime due sono spiegate più sotto.
 
 Stack: **Node.js + Express + Socket.io** sul backend, **HTML/CSS/JS puro** sul frontend (nessun build step, nessun framework). Le domande vivono in un file JSON, niente database esterno da configurare.
 
@@ -32,7 +32,7 @@ Ho dovuto decidere alcuni dettagli che non avevi specificato — sono facilmente
 - **Punti modalità Classica**: 2 punti per risposta corretta, 0 per sbagliata/nessuna risposta. Modificabile in `server/lib/GameRoom.js`, funzione `resolveQuestion`.
 - **Nessuna risposta data (Rush)**: vale 0 punti, non -1 (la penalità si applica solo a una risposta sbagliata data attivamente). Durante la fase a eliminazione, invece, non rispondere in tempo conta come "sbagliare" ai fini dell'eliminazione (coerente con lo spirito "chi non risponge giusto è fuori").
 - **Piazzamento oltre il vincitore**: chi viene eliminato più tardi nella fase a eliminazione piazza meglio di chi è uscito prima; a parità di round di eliminazione, si usa come spareggio il punteggio di Fase 1. Chi non si è nemmeno qualificato per la fase a eliminazione piazza sotto tutti i qualificati, ordinato per punteggio di Fase 1.
-- **Niente si ripete nella stessa serata**: domande, problemi del Brainfighting, caselle delle griglie e parole dell'Impostore hanno una memoria unica (`server/lib/SessionMemory.js`). Vale tra torneo ed eliminazione, tra una partita e l'altra e anche **creando una stanza nuova** o dopo un riavvio del server, perché la memoria la portano i telefoni: ognuno annota i codici di ciò che ha visto e li consegna entrando in stanza (valgono quelli di tutti, non solo di chi la crea). Una serata dura 12 ore. Se il livello richiesto finisce si passa al più vicino; solo quando è finito **tutto** il mazzo delle discipline scelte si ricomincia, da ciò che è uscito da più tempo. A parità, si preferisce ciò che non è mai uscito nemmeno le altre sere.
+- **Niente si ripete nella stessa serata**: domande, problemi del Brainfighting, caselle delle griglie parole dell'Impostore e carte del Tabù hanno una memoria unica (`server/lib/SessionMemory.js`). Vale tra torneo ed eliminazione, tra una partita e l'altra e anche **creando una stanza nuova** o dopo un riavvio del server, perché la memoria la portano i telefoni: ognuno annota i codici di ciò che ha visto e li consegna entrando in stanza (valgono quelli di tutti, non solo di chi la crea). Una serata dura 12 ore. Se il livello richiesto finisce si passa al più vicino; solo quando è finito **tutto** il mazzo delle discipline scelte si ricomincia, da ciò che è uscito da più tempo. A parità, si preferisce ciò che non è mai uscito nemmeno le altre sere.
 - **Classifica di sessione per nickname**: il punteggio cumulativo di sessione è associato al nickname scelto dal giocatore (non al socket/dispositivo), così regge anche se qualcuno rientra da un altro telefono. In una stanza non ci possono essere due nomi uguali.
 - **Battute "a sorpresa" sulla classifica**: circa una volta ogni tre domande della Fase 1, con più di 2 giocatori in gioco, il presentatore ha una probabilità di prendere in giro chi è ultimo in classifica invece del commento standard. È volutamente casuale, per non essere ripetitivo.
 - **Codice partita**: 5 caratteri alfanumerici (senza caratteri ambigui tipo 0/O o 1/I).
@@ -146,7 +146,7 @@ Nella sala di chi è fuori non arrivano mai domande, risposte o parole segrete: 
 
 Mentre si esce uno alla volta, quando dentro resta **un solo giocatore in gara** la partita si ferma lo stesso: può aspettare, uscire anche lui, oppure continuare senza gli altri. Senza questa fermata l'ultimo a uscire verrebbe proclamato vincitore. Chi durante l'eliminazione esce per primo e per questo risulta eliminato, se entro due minuti escono anche gli altri torna in gara alla ripresa.
 
-Si può cambiare gioco anche dalla classifica finale e dalla sala d'attesa, dove chi arriva a serata iniziata può entrare col codice. Una modalità si può avviare solo se siete abbastanza (cinque per l'Impostore).
+Si può cambiare gioco anche dalla classifica finale e dalla sala d'attesa, dove chi arriva a serata iniziata può entrare col codice. Una modalità si può avviare solo se siete abbastanza (cinque per l'Impostore, quattro per il Tabù).
 
 ## Chi può avviare la partita
 
@@ -167,6 +167,7 @@ quiz-party/
 │   │   ├── GridGame.js      # Generazione e validazione delle sfide a griglia 2x2
 │   │   ├── ImpostorGame.js  # Regole pure della modalità impostore (voto, morra, punteggio)
 │   │   ├── ImpostorPhase.js # Svolgimento della modalità impostore dentro la stanza
+│   │   ├── TabooPhase.js    # Modalità Tabù: squadre, turni, carta, punti
 │   │   ├── MatchClock.js    # L'orologio della partita: tutte le attese passano di qui, così si può fermare
 │   │   ├── MatchPause.js    # Pausa, ripresa e cambio di gioco
 │   │   └── Host.js          # Battute (e "umori") del presentatore virtuale
@@ -174,6 +175,7 @@ quiz-party/
 │   ├── data/brainfighting.json  # Gli 885 problemi della fase brainfighting
 │   ├── data/griddata.json   # Archivio soggetti/attributi per le sfide a griglia
 │   ├── data/impostorwords.json  # 400 coppie parola-indizio per la modalità impostore
+│   ├── data/taboowords.json     # 637 carte del Tabù: parola e cinque parole vietate
 │   ├── data/rosters/        # Rose complete dei 24 club usati nella griglia del calcio
 │   └── scripts/             # Import da CSV, parsing delle categorie Wikipedia, merge dei roster, griglia F1
 ├── public/
@@ -191,7 +193,7 @@ quiz-party/
 npm test
 ```
 
-Sette suite, 335 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Otto suite, 373 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
@@ -199,9 +201,10 @@ Sette suite, 335 controlli, nessuna dipendenza da installare oltre a quelle del 
 - `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti;
 - `test_ripetizioni.js` — niente torna nella stessa serata (domande, problemi, griglie, parole, stanze diverse) e il mazzo non contiene doppioni;
 - `test_pausa.js` — partita ferma e ripresa, ultimo rimasto dentro, cambio di gioco con i punti della serata, taglio del torneo a pari punti;
-- `test_rientro.js` — tempo per rispondere, rientro col nome a partita in corso, partita che si ferma se cadono tutti.
+- `test_rientro.js` — tempo per rispondere, rientro col nome a partita in corso, partita che si ferma se cadono tutti;
+- `test_taboo.js` — mazzo del Tabù, segretezza della carta, mosse, squadre, punti.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_rientro.js` rientra da telefoni senza memoria, col solo nome: stanza aperta, stanza col codice, telefono spento di colpo, tutti scollegati. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_rientro.js` rientra da telefoni senza memoria, col solo nome: stanza aperta, stanza col codice, telefono spento di colpo, tutti scollegati. `test/e2e_taboo.js` gioca una partita intera a Tabù in cinque. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
@@ -259,6 +262,20 @@ Un gioco di parole e bluff, senza domande a risposta multipla. **Servono almeno 
 Chi crea la stanza sceglie **quanti giri di parole** si fanno prima di ogni voto (1, 2 o 3) e **quante manche** si giocano (3, 5, 8, o **una a testa**, cioè tante quanti i giocatori). Vince chi ha più punti alla fine; chi chiude a zero non prende punti serata. L'impostore viene sorteggiato dando più probabilità a chi lo è stato meno volte, ma mai in modo prevedibile: nemmeno all'ultima manche si può dedurre a chi tocca, e non capita mai due volte di fila alla stessa persona.
 
 Le parole sono in `server/data/impostorwords.json` (**400 coppie parola-indizio su 20 temi**) e **non si ripetono mai nella stessa sessione**. La parola segreta e il ruolo non passano mai per un evento di stanza: vengono mandati solo al diretto interessato, così nemmeno aprendo la console del browser si scopre chi bluffa.
+
+## Modalità "Tabù"
+
+Si gioca **a voce, in due squadre** (Arancioni e Blu), almeno in quattro.
+
+1. In sala d'attesa le squadre sono già fatte e pari. Ognuno può cambiare la sua, chi conduce può mescolarle.
+2. A turno uno spiega. Quando è pronto preme "Comincia" e sul suo telefono compare la **carta**: una parola da far indovinare ai compagni e **cinque parole vietate**.
+3. I compagni indovinano a voce. Chi spiega preme **"Indovinata"** (+1) oppure **"Passo"** (massimo tre a turno, senza penalità), e arriva subito la carta dopo.
+4. Gli **avversari vedono la stessa carta** e hanno il pulsante **"Tabù!"**: se scappa una parola vietata premono, suona il cicalino su tutti i telefoni, la squadra perde un punto e si cambia carta.
+5. A tempo scaduto si rivedono le parole del turno e tocca all'altra squadra. Spiega sempre chi l'ha fatto meno volte.
+
+Chi crea la stanza sceglie i **secondi per turno** (45, 60 o 90) e i **turni per squadra** (uno a testa, 3, 5 o 8). La squadra che vince prende 1000 punti serata a testa, l'altra 500; in pareggio 1000 a tutti; chi chiude a zero o sotto non ne prende. Se una squadra resta con un solo giocatore e in tutto si è ancora in quattro, qualcuno passa di là da solo.
+
+La carta non arriva mai ai telefoni di chi deve indovinarla, nemmeno nascosta. Le carte sono in `server/data/taboowords.json` (**637**) e non si ripetono nella stessa serata. Finché si gioca lo schermo resta acceso, sui telefoni che lo permettono.
 
 ## Riconnessione e statistiche
 
