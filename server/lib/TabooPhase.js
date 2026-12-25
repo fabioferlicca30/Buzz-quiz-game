@@ -9,7 +9,6 @@
 const { keyFor } = require('./SessionMemory');
 const { normalize } = require('./ImpostorGame');
 const { waitForInputs } = require('./ImpostorPhase');
-const host = require('./Host');
 const { cards: CARDS } = require('../data/taboowords.json');
 
 const MIN_TEAM = 2; // uno spiega, almeno uno indovina
@@ -79,7 +78,7 @@ const TabooPhase = {
       while (this.teamPlayers(team).length < MIN_TEAM && this.teamPlayers(OTHER[team]).length > MIN_TEAM) {
         const mover = this.teamPlayers(OTHER[team]).sort((a, b) => this.tabooTurnsOf(b.id) - this.tabooTurnsOf(a.id))[0];
         mover.team = team;
-        io.to(this.code).emit('host:say', { text: `${mover.nickname} passa ${TEAMS[team].to}, così si può giocare.`, mood: 'neutral' });
+        this.hostTells(io, 'tabooMove', { name: mover.nickname, team: TEAMS[team].to }, `${mover.nickname} passa ${TEAMS[team].to}, così si può giocare.`);
       }
     }
   },
@@ -208,9 +207,15 @@ const TabooPhase = {
     t.card = null;
     this.markSeen(io, t.keys);
     const right = t.done.filter((d) => d.result === 'giusta').length;
-    t.last = { team, nickname: explainer.nickname, words: t.done, gained: right - t.done.filter((d) => d.result === 'tabu').length };
-    const line = right === 0 ? 'tabooZero' : (right >= 6 ? 'tabooGreat' : null);
-    if (line) io.to(this.code).emit('host:say', host.say(line, { name: explainer.nickname, n: right }, { mode: this.hostMode }));
+    const buzzed = t.done.filter((d) => d.result === 'tabu').length;
+    t.last = { team, nickname: explainer.nickname, words: t.done, gained: right - buzzed };
+    // Un commento a ogni turno: chi ha appena spiegato non la passa liscia.
+    let line = 'tabooGreat';
+    if (buzzed >= 2) line = 'tabooPenalty';
+    else if (right === 0) line = 'tabooZero';
+    else if (right <= 2) line = 'tabooFew';
+    else if (right <= 5) line = 'tabooOk';
+    this.hostSays(io, line, { name: explainer.nickname });
   },
 
   async runTabooMode(io) {
@@ -222,7 +227,7 @@ const TabooPhase = {
 
     const perTeam = this.tabooTurns || Math.max(...Object.keys(TEAMS).map((team) => this.teamPlayers(team).length));
     const first = Math.random() < 0.5 ? 'arancioni' : 'blu';
-    io.to(this.code).emit('host:say', host.say('tabooStart', {}, { mode: this.hostMode }));
+    this.hostSays(io, 'tabooStart');
 
     for (let n = 0; n < perTeam * 2; n++) {
       if (!(await this.tabooCanGoOn(io))) break;
@@ -240,7 +245,7 @@ const TabooPhase = {
     this.balanceTeams(io);
     if (this.tabooTeamsReady()) return true;
     if (!this.playerList.some((p) => !p.gone && !this.isPlaying(p))) return false;
-    io.to(this.code).emit('host:say', { text: `Per il prossimo turno servono due giocatori per squadra. Chi è fuori rientri, o qui si chiude!`, mood: 'neutral' });
+    this.hostTells(io, 'tabooWaiting', {}, 'Per il prossimo turno servono due giocatori per squadra. Chi è fuori rientri, o qui si chiude!');
     this.setStage({ kind: 'taboo', waiting: true });
     await waitForInputs(this, '_tabooWatcher', () => { this.balanceTeams(io); return this.tabooTeamsReady(); }, T(this, 'comeback'));
     return this.tabooTeamsReady();
@@ -265,7 +270,7 @@ const TabooPhase = {
     const nobodyWins = scores[best] <= 0;
     const result = `${scores[best]} a ${scores[OTHER[best]]}.`;
     let closing;
-    if (!nobodyWins) closing = tie ? host.say('finalTie', { names: 'Arancioni e Blu' }, { mode: this.hostMode }) : host.say('tabooWinner', { team: TEAMS[best].the }, { mode: this.hostMode });
+    if (!nobodyWins) closing = tie ? this.hostLine('finalTie', { names: 'Arancioni e Blu' }) : this.hostLine('tabooWinner', { team: TEAMS[best].the });
     await this.finish(io, order, {
       rank: (id) => (tie || this.players.get(id).team === best ? 1 : 2),
       earned: (id) => this.players.get(id).score > 0,

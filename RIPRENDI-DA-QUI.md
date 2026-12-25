@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, otto suite in `test/`, 374 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, nove suite in `test/`, 403 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -88,16 +88,26 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
 
-## Voce del presentatore (25 dicembre 2026, versione 1.10.0)
+## Presentatore cattivo e voce registrata (25 dicembre 2026, versione 1.11.0)
 
-- Tutta sul telefono, in `public/app.js` (`sayAloud`, `voiceOn`, `hush`): il server manda solo
-  `filler: true` sulle battute di passaggio (`FILLERS` in `Host.js`), che a voce si saltano se sta
-  ancora parlando.
-- Con la voce accesa il fumetto segue la voce: `showHostLine` mette in fila UNA battuta, la più
-  recente. Una modalità in cui parlano i giocatori deve chiamare `hush()` quando comincia il turno.
-- iPhone e Chrome lasciano parlare solo dopo un tocco: per questo c'è una frase muta al primo tocco.
-- La scelta sta in `sessionStorage` (per scheda e per stanza), così con più schede nello stesso
-  browser parla solo quella di chi conduce.
+- **Nella stessa partita una battuta non torna MAI** (chiesto da Fabio): `HostScript` in `Host.js`,
+  uno per stanza. Finite quelle nuove tace. Nel gioco non si emette mai `host:say` a mano: si usa
+  `this.hostSays(io, momento, {name})`, che può non dire niente, o `hostTells` se c'è un'informazione
+  che deve passare comunque.
+- Il copione è `server/data/presentatore.json` (come si scrive: in cima a `HostVoice.js`). Dopo ogni
+  modifica: `python3 strumenti/voci.py --modelli …`, che registra solo quello che manca.
+- La vittima si sceglie con `nextVictim(ids)`: tra quelli, chi è stato preso in giro di meno.
+- Il server manda `voice`, l'elenco dei file da unire (nome + frase). Sono tutti mp3 con gli stessi
+  parametri e senza intestazioni, apposta per poterli attaccare: non sostituirne uno a mano.
+- Telefono (`public/app.js`): `sayAloud`, `voiceOn`, `hush`. UN solo elemento `<audio>`, sbloccato al
+  primo tocco con un silenzio (iPhone). Si usa quello e non Web Audio anche perché suona pure con la
+  levetta del muto. `filler: true` = si salta se sta ancora parlando.
+- `showHostLine` mette in fila UNA battuta, la più recente. Una modalità in cui parlano i giocatori
+  deve chiamare `hush()` quando comincia il turno.
+- La scelta di chi parla sta in `sessionStorage` (per scheda e per stanza), così con più schede nello
+  stesso browser parla solo quella di chi conduce.
+- Limiti del copione: niente bestemmie, niente insulti a categorie di persone, niente battute su
+  suicidio e malattie. `test_presentatore.js` controlla le parole più ovvie.
 
 ## Tabù (25 dicembre 2026, versione 1.9.0)
 
@@ -290,7 +300,11 @@ server/lib/GameRoom.js          logica di gioco (fasi, punteggi, brainfighting, 
 server/lib/GridGame.js          motore griglia 2×2 + configurazione dei criteri
 server/lib/QuestionBank.js      domande principali
 server/lib/BrainfightingBank.js problemi a buzzer
-server/lib/Host.js              battute del presentatore
+server/lib/Host.js              il presentatore: sceglie la battuta e non la ripete
+server/lib/HostVoice.js         quali registrazioni servono per dirla
+server/data/presentatore.json   il copione
+server/data/voci.json           elenco delle registrazioni (public/voce), scritto da voci.py
+strumenti/voci.py               registra le battute; nomi in strumenti/nomi.txt
 server/lib/ImpostorGame.js      regole pure della modalità Impostore
 server/lib/ImpostorPhase.js     svolgimento della modalità Impostore (innestato su GameRoom)
 server/lib/MatchClock.js        l'orologio della partita (tutte le attese)
@@ -298,7 +312,7 @@ server/lib/MatchPause.js        pausa, ripresa e cambio di gioco (innestato su G
 server/data/impostorwords.json  400 coppie parola-indizio
 server/lib/TabooPhase.js        modalità Tabù (innestata su GameRoom)
 server/data/taboowords.json     637 carte del Tabù
-test/                           le otto suite di `npm test`, più le prove nel browser (`e2e_*`)
+test/                           le nove suite di `npm test`, più le prove nel browser (`e2e_*`)
 server/data/questions.json      2631 domande
 server/data/griddata.json       soggetti e attributi delle griglie
 server/data/f1stints.js         piloti F1 con scuderie e anni (da qui si calcolano i compagni)

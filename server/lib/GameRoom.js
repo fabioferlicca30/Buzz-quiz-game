@@ -8,11 +8,13 @@ const { MatchPause, RECONNECT_GRACE_MS } = require('./MatchPause');
 const { MatchClock } = require('./MatchClock');
 const { ROUNDS_PER_MATCH: DEFAULT_GIRI } = require('./ImpostorGame');
 const { SessionMemory } = require('./SessionMemory');
-const host = require('./Host');
+const { HostScript } = require('./Host');
 
 const PHASE1_QUESTIONS = 10;
 const ANSWER_SECONDS = [10, 20, 30]; // tempo per rispondere, a scelta di chi crea la stanza
 const HOST_BEAT_GAP_MS = 2600; // pausa tra la prima e la seconda battuta del presentatore
+const FINAL_LAST_MS = 3500; // dopo il vincitore, la battuta sull'ultimo
+const SLOW_READY_MS = 9000; // dopo quanto il presentatore se la prende con chi non preme "Pronto"
 const READY_PRE_DELAY_MS = 1500; // piccola pausa fissa prima che appaia il pulsante "Pronto"
 const READY_TIMEOUT_MS = 20000; // rete di sicurezza: si va avanti comunque dopo questo tempo
 // Tolleranza sulle disconnessioni: chi cade (refresh, browser chiuso per rispondere a un
@@ -103,6 +105,9 @@ class GameRoom {
     this.state = 'lobby'; // lobby | phase1 | elimination | impostor | taboo | finished
     // Tutte le attese della partita passano da qui, così la si può fermare (vedi MatchPause).
     this.clock = new MatchClock();
+    this.script = new HostScript(); // cosa ha già detto il presentatore in questa stanza
+    this.roasted = new Map(); // quante volte ha preso di mira ciascuno, in questa partita
+    this.wrongInARow = new Map();
     this.io = null; // quello della partita in corso
     this.paused = null; // { kind: 'tutti' | 'soli', since } quando la partita è ferma
     this.goOnWithout = new Set(); // chi è fuori e chi è rimasto ha deciso di non aspettare
@@ -879,8 +884,16 @@ class GameRoom {
         settled = true;
         this._readyWatcher = null;
         this.clock.cancel(timer);
+        this.clock.cancel(nudge);
         resolve();
       };
+      // Tutti pronti tranne uno (o due)? Il presentatore se ne accorge.
+      const nudge = this.clock.after(SLOW_READY_MS, () => {
+        const late = this.requiredReadyIds.filter((id) => !this.readyPlayers.has(id));
+        if (settled || !this.readyPlayers.size || !late.length || late.length > 2) return;
+        const victim = this.nextVictim(late);
+        if (victim) this.hostSays(io, 'slowReady', { name: victim.nickname });
+      });
       this._readyWatcher = () => {
         io.to(this.code).emit('game:readyStatus', this.readyStatusPayload());
         const requiredIds = this.requiredReadyIds;
@@ -895,43 +908,80 @@ class GameRoom {
   // Emette le battute del presentatore una dopo l'altra, con una piccola pausa tra la prima
   // e la seconda (se presente), così restano leggibili entrambe.
   async emitHostMessages(io, messages) {
-    for (let i = 0; i < messages.length; i++) {
-      io.to(this.code).emit('host:say', messages[i]);
-      if (i < messages.length - 1) await this.clock.wait(HOST_BEAT_GAP_MS);
+    const lines = messages.filter(Boolean); // finite le battute nuove, il presentatore tace
+    for (let i = 0; i < lines.length; i++) {
+      io.to(this.code).emit('host:say', lines[i]);
+      if (i < lines.length - 1) await this.clock.wait(HOST_BEAT_GAP_MS);
     }
   }
 
-  // Sceglie UN giocatore tra chi ha risposto male (o non ha risposto) e costruisce una battuta
-  // specifica su quella risposta: usa una battuta scritta a mano per quella domanda se esiste
-  // (question.wrongRoasts), altrimenti ricade su un modello generico che cita comunque la
-  // risposta sbagliata data. Se nessuno ha sbagliato attivamente, prova con chi non ha risposto.
-  buildWrongRoast(question, wrongActiveIds, timedOutIds, ctx) {
-    const pool = wrongActiveIds.length ? wrongActiveIds : timedOutIds;
-    if (!pool.length) return null;
-    const victimId = pool[Math.floor(Math.random() * pool.length)];
-    const victim = this.players.get(victimId);
-    if (!victim) return null;
+  hostLine(key, vars = {}, category = null) {
+    return this.script.say(key, vars, { category, mode: this.hostMode });
+  }
 
-    if (wrongActiveIds.includes(victimId)) {
-      const entry = this.currentAnswers.get(victimId);
-      const wrongText = question.answers[entry.answerIndex];
-      const curated = question.wrongRoasts && question.wrongRoasts[wrongText];
-      if (curated) {
-        return { text: curated.split('{name}').join(victim.nickname), mood: 'evil' };
-      }
-      return host.say('wrongSpecific', { name: victim.nickname, answer: wrongText }, ctx);
-    }
-    return host.say('timeout', { name: victim.nickname }, ctx);
+  hostSays(io, key, vars = {}, category = null) {
+    const line = this.hostLine(key, vars, category);
+    if (line) io.to(this.code).emit('host:say', line);
+    return line;
+  }
+
+  // Quello che i giocatori devono sapere comunque: finite le battute, resta l'avviso nudo e crudo.
+  hostTells(io, key, vars, plain) {
+    if (!this.hostSays(io, key, vars)) io.to(this.code).emit('host:say', { text: plain, mood: 'neutral', party: false, filler: false, voice: null });
+  }
+
+  // Chi è rimasto indietro nella sfida finale si prende la sua, una volta su due.
+  roastTrailing(participantIds, scores, category) {
+    const points = (id) => scores.get(id) || 0;
+    const least = Math.min(...participantIds.map(points));
+    const behind = participantIds.filter((id) => points(id) === least);
+    if (participantIds.length < 3 || behind.length > 1 || this.brainfightLeaderIfDecided(participantIds, scores) || Math.random() < 0.5) return null;
+    const victim = this.nextVictim(behind);
+    return victim && this.hostLine('lastPlaceRoast', { name: victim.nickname }, category);
+  }
+
+  // Tra questi, chi è stato preso in giro di meno: ce n'è per tutti, non sempre per lo stesso.
+  nextVictim(ids) {
+    if (!ids.length) return null;
+    const times = (id) => this.roasted.get(id) || 0;
+    const least = Math.min(...ids.map(times));
+    const pool = ids.filter((id) => times(id) === least);
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    this.roasted.set(id, times(id) + 1);
+    return this.players.get(id) || null;
+  }
+
+  // La stoccata a UNO tra chi ha sbagliato (o non ha risposto): la battuta scritta apposta per
+  // quella risposta se c'è (question.wrongRoasts), altrimenti una sulla sua serie nera o una
+  // qualunque. Restituisce { line, id } per non colpire due volte lo stesso nello stesso momento.
+  buildWrongRoast(question, wrongActiveIds, timedOutIds, exclude = null) {
+    const active = wrongActiveIds.filter((id) => id !== exclude);
+    const victim = this.nextVictim(active.length ? active : timedOutIds.filter((id) => id !== exclude));
+    if (!victim) return null;
+    const vars = { name: victim.nickname };
+    const done = (line) => (line ? { line, id: victim.id } : null);
+    if (!active.length) return done(this.hostLine('timeout', vars, question.category));
+
+    const entry = this.currentAnswers.get(victim.id);
+    vars.answer = question.answers[entry.answerIndex];
+    const curated = question.wrongRoasts && question.wrongRoasts[vars.answer];
+    const streak = (this.wrongInARow.get(victim.id) || 0) >= 3 && Math.random() < 0.7;
+    return done((curated && this.script.custom(curated[this.hostMode], vars))
+      || (streak && this.hostLine('wrongStreak', vars))
+      || this.hostLine('wrongSpecific', vars, question.category));
   }
 
   // ---- Ciclo principale di UNA partita -----------------------------------
   async run(io) {
     this.io = io;
     this.dropMatch(); // niente deve restare della partita di prima
+    this.script.newMatch();
+    this.roasted.clear();
+    this.wrongInARow.clear();
     this.state = 'phase1';
     this.renewGrace();
     this.setStage({ kind: 'start' });
-    io.to(this.code).emit('host:say', host.say('welcome', {}, { mode: this.hostMode }));
+    this.hostSays(io, 'welcome', {});
     await this.clock.wait(1200);
 
     // Da seconda partita in poi, il presentatore prende in giro chi comanda/è ultimo in classifica di sessione.
@@ -940,10 +990,8 @@ class GameRoom {
       if (board.length >= 2 && board[0].sessionScore !== board[board.length - 1].sessionScore) {
         const leader = board[0];
         const last = board[board.length - 1];
-        const line = Math.random() < 0.5
-          ? host.say('sessionLeaderRoast', { name: leader.nickname }, { mode: this.hostMode })
-          : host.say('sessionLastRoast', { name: last.nickname }, { mode: this.hostMode });
-        io.to(this.code).emit('host:say', line);
+        if (Math.random() < 0.4) this.hostSays(io, 'sessionLeaderRoast', { name: leader.nickname });
+        else this.hostSays(io, 'sessionLastRoast', { name: last.nickname });
         await this.clock.wait(2500);
       }
     }
@@ -1008,7 +1056,7 @@ class GameRoom {
     const eligibleIds = activeIds ? [...activeIds] : this.playerList.filter((p) => this.isPlaying(p)).map((p) => p.id);
     this.currentEligibleIds = eligibleIds; // riferimento vivo: la riconnessione lo aggiorna
 
-    io.to(this.code).emit('host:say', host.say('questionIntro', {}, { category: question.category, mode: this.hostMode }));
+    this.hostSays(io, 'questionIntro', {}, question.category);
     const questionPayload = {
       phase,
       matchNumber: this.matchNumber,
@@ -1096,6 +1144,7 @@ class GameRoom {
       }
 
       player.score += points;
+      this.wrongInARow.set(id, correct ? 0 : (this.wrongInARow.get(id) || 0) + 1);
       perPlayer.push({
         id,
         nickname: player.nickname,
@@ -1130,64 +1179,45 @@ class GameRoom {
       this.sessionStats.set(player.nickname, st);
     }
 
-    const ctx = { category: question.category, mode: this.hostMode };
-    const messages = [];
+    const say = (key, vars = {}) => this.hostLine(key, vars, question.category);
+    const roast = this.buildWrongRoast(question, wrongActiveIds, timedOutIds);
 
-    if (!anyCorrect) {
-      messages.push(host.say('everyoneWrong', {}, ctx));
-    } else if (correctAnswers.length === eligibleIds.length) {
-      messages.push(host.say('everyoneRight', {}, ctx));
-    } else {
-      // Risultati misti: prima la lode a chi ha risposto meglio, poi la stoccata mirata a chi
-      // ha sbagliato (una battuta specifica sulla sua risposta, non un commento generico).
-      if (scoringMode === 'rush' && fastestCorrectName) {
-        messages.push(host.say('correctFast', { name: fastestCorrectName }, ctx));
-      } else {
-        const last = correctAnswers[correctAnswers.length - 1];
-        const p = this.players.get(last.id);
-        messages.push(host.say('correctSlow', { name: p ? p.nickname : 'qualcuno' }, ctx));
-      }
-      const roast = this.buildWrongRoast(question, wrongActiveIds, timedOutIds, ctx);
-      if (roast) messages.push(roast);
-    }
-
-    // Annuncio cambio leader (se qualcuno ha appena scavalcato il primo in classifica):
-    // sostituisce la prima battuta (la "lode"), lasciando intatta l'eventuale stoccata.
+    // La seconda battuta, oltre alla stoccata: quello che è successo di più notevole.
     const boardAfter = eligibleIds
       .map((id) => this.players.get(id))
       .filter(Boolean)
       .sort((a, b) => b.score - a.score);
     const newLeader = boardAfter[0];
-    if (newLeader && this.previousLeaderId && newLeader.id !== this.previousLeaderId) {
-      messages[0] = host.say('leaderChange', { name: newLeader.nickname }, ctx);
-    }
+    const last = boardAfter[boardAfter.length - 1];
+    const lastBefore = boardBefore[boardBefore.length - 1];
+    const overtaken = newLeader && this.previousLeaderId && newLeader.id !== this.previousLeaderId;
     if (newLeader) this.previousLeaderId = newLeader.id;
 
-    // Sorpresa: chi era ultimo PRIMA di questa domanda risponde giusto — capita solo a volte,
-    // per non essere ripetitiva. Sostituisce la prima battuta.
-    let surpriseUsed = false;
-    if (eligibleIds.length >= 3 && boardBefore.length >= 2) {
-      const lastBefore = boardBefore[boardBefore.length - 1];
-      const firstBefore = boardBefore[0];
-      if (lastBefore && firstBefore && lastBefore.id !== firstBefore.id) {
-        const lastAnsweredCorrectly = correctAnswers.some((c) => c.id === lastBefore.id);
-        if (lastAnsweredCorrectly && Math.random() < 0.4) {
-          messages[0] = host.say('lastPlaceSurprise', { name: lastBefore.nickname }, ctx);
-          surpriseUsed = true;
-        }
+    let side = null;
+    if (!anyCorrect) side = say('everyoneWrong');
+    else if (overtaken) side = say('leaderChange', { name: newLeader.nickname });
+    if (!side && eligibleIds.length >= 3) {
+      // Chi era ultimo prima della domanda e l'ha presa, oppure chi è ultimo adesso.
+      const revived = lastBefore && boardBefore[0].id !== lastBefore.id && correctAnswers.some((c) => c.id === lastBefore.id);
+      const sunk = last && newLeader.id !== last.id && last.score < newLeader.score && !(roast && roast.id === last.id) && !correctAnswers.some((c) => c.id === last.id);
+      if (revived && Math.random() < 0.5) side = say('lastPlaceSurprise', { name: lastBefore.nickname });
+      else if (sunk && Math.random() < 0.6) side = say('lastPlaceRoast', { name: last.nickname });
+    }
+    if (!side && correctAnswers.length === eligibleIds.length) side = say('everyoneRight');
+    if (!side && wrongActiveIds.length + timedOutIds.length > 1 && Math.random() < 0.5) {
+      const second = this.buildWrongRoast(question, wrongActiveIds, timedOutIds, roast && roast.id);
+      side = second && second.line;
+    }
+    if (!side && anyCorrect) {
+      if (scoringMode === 'rush' && fastestCorrectName) side = say('correctFast', { name: fastestCorrectName });
+      else {
+        const slowest = this.players.get(correctAnswers[correctAnswers.length - 1].id);
+        side = say('correctSlow', { name: slowest ? slowest.nickname : 'qualcuno' });
       }
     }
 
-    // Presa in giro "di classifica" dell'ultimo posto (indipendente da questa domanda),
-    // solo se non è già scattata la sorpresa qui sopra (sarebbero contraddittorie insieme).
-    if (!surpriseUsed && eligibleIds.length >= 3 && Math.random() < 0.3) {
-      const last = boardAfter[boardAfter.length - 1];
-      const first = boardAfter[0];
-      if (last && first && last.id !== first.id) {
-        messages[0] = host.say('lastPlaceRoast', { name: last.nickname }, ctx);
-      }
-    }
-
+    // Quello sboccato colpisce subito, quello educato prima fa i complimenti.
+    const messages = (this.hostMode === 'unfiltered' ? [roast && roast.line, side] : [side, roast && roast.line]).filter(Boolean);
     return { perPlayer, hostMessages: messages };
   }
 
@@ -1216,7 +1246,7 @@ class GameRoom {
     const phase1Payload = { standings, qualifiers: qualifiers.map((q) => q.id) };
     io.to(this.code).emit('phase1:end', phase1Payload);
     this.rememberStep('phase1:end', phase1Payload);
-    io.to(this.code).emit('host:say', host.say('phase1End', {}, { mode: this.hostMode }));
+    this.hostSays(io, 'phase1End', {});
     await this.clock.wait(BIG_PAUSE_MS);
 
     const nonQualifiedIds = nonQualified.map((p) => p.id);
@@ -1229,7 +1259,7 @@ class GameRoom {
     }
 
     this.state = 'elimination';
-    io.to(this.code).emit('host:say', host.say('tournamentStart', {}, { mode: this.hostMode }));
+    this.hostSays(io, 'tournamentStart', {});
     const startPayload = { qualifiers: qualifiers.map((q) => ({ id: q.id, nickname: q.nickname, out: false })) };
     io.to(this.code).emit('elimination:start', startPayload);
     this.rememberContext('elimination:start', startPayload);
@@ -1286,7 +1316,7 @@ class GameRoom {
       this.activeCompetitorIds = new Set(active);
       this.currentEligibleIds = active; // riferimento vivo: la riconnessione lo aggiorna
 
-      io.to(this.code).emit('host:say', host.say('eliminationRoundIntro', {}, { category: question.category, mode: this.hostMode }));
+      this.hostSays(io, 'eliminationRoundIntro', {}, question.category);
       const elimQuestionPayload = {
         phase: 'elimination',
         index: roundIndex,
@@ -1335,13 +1365,12 @@ class GameRoom {
 
       const elimMessages = [];
       let eliminatedNow = [];
-      const elimCtx = { category: question.category, mode: this.hostMode };
       if (wrongIds.length === 0) {
         // Tutti giusti: nessuna eliminazione, si continua con lo stesso gruppo e domande più difficili.
-        elimMessages.push(host.say('eliminationAllRightContinue', {}, elimCtx));
+        elimMessages.push(this.hostLine('eliminationAllRightContinue', {}, question.category));
       } else if (wrongIds.length === active.length) {
         // Tutti sbagliano: per regola nessuno viene eliminato, si va avanti comunque.
-        elimMessages.push(host.say('eliminationAllWrongContinue', {}, elimCtx));
+        elimMessages.push(this.hostLine('eliminationAllWrongContinue', {}, question.category));
       } else {
         for (const id of wrongIds) {
           const p = this.players.get(id);
@@ -1353,14 +1382,16 @@ class GameRoom {
         }
         eliminatedRounds.push(wrongIds);
         eliminatedNow = wrongIds;
-        const names = wrongIds.map((id) => this.players.get(id)?.nickname || '???').join(', ');
-        elimMessages.push(host.say('eliminationSomeOut', { names }, elimCtx));
+        const names = wrongIds.map((id) => this.players.get(id)?.nickname || '???');
+        elimMessages.push(names.length === 1
+          ? this.hostLine('eliminationOneOut', { name: names[0] }, question.category)
+          : this.hostLine('eliminationSomeOut', { names: names.join(', ') }, question.category));
 
         // Battuta specifica su UNO degli eliminati e la sua risposta sbagliata.
         const timedOutNow = wrongIds.filter((id) => !this.currentAnswers.get(id));
         const wrongActiveNow = wrongIds.filter((id) => this.currentAnswers.get(id));
-        const roast = this.buildWrongRoast(question, wrongActiveNow, timedOutNow, elimCtx);
-        if (roast) elimMessages.push(roast);
+        const roast = this.buildWrongRoast(question, wrongActiveNow, timedOutNow);
+        if (roast) elimMessages.push(roast.line);
 
         active = correctIds;
       }
@@ -1399,7 +1430,7 @@ class GameRoom {
         this.markOut(back, false);
         io.to(this.code).emit('elimination:status', { back: back.map((id) => ({ id })) });
         const names = back.map((id) => this.players.get(id)?.nickname || '???').join(', ');
-        if (back.length) io.to(this.code).emit('host:say', host.say('backInRace', { names }, { mode: this.hostMode }));
+        if (back.length) this.hostSays(io, 'backInRace', { names });
       }
     }
 
@@ -1445,7 +1476,7 @@ class GameRoom {
 
     if (winnerId && !goToBrainfighting) {
       const champion = this.players.get(winnerId);
-      io.to(this.code).emit('host:say', host.say('eliminationChampion', { name: champion ? champion.nickname : 'il vincitore' }, { mode: this.hostMode }));
+      this.hostSays(io, 'eliminationChampion', { name: champion ? champion.nickname : 'il vincitore' });
       await this.clock.wait(2500);
     }
 
@@ -1520,7 +1551,6 @@ class GameRoom {
     const correctText = question.answers[question.correctIndex];
     const failedThisProblem = new Set();
     let wrongCount = 0;
-    const ctx = { category: question.category, mode: this.hostMode };
 
     const scoreList = () =>
       participantIds.map((id) => ({ id, nickname: this.players.get(id)?.nickname || '???', score: scores.get(id) || 0 }));
@@ -1531,7 +1561,7 @@ class GameRoom {
       });
 
       if (eligibleToBuzz.length === 0 || wrongCount >= BRAINFIGHT_MAX_WRONG_PER_PROBLEM) {
-        await this.emitHostMessages(io, [host.say('brainfightAllWrongThisProblem', {}, ctx)]);
+        await this.emitHostMessages(io, [this.hostLine('brainfightAllWrongThisProblem', {}, question.category)]);
         await this.clock.wait(1500);
         return { winnerId: null };
       }
@@ -1556,7 +1586,7 @@ class GameRoom {
       this.acceptingBuzz = false;
 
       if (!buzzerId) {
-        await this.emitHostMessages(io, [host.say('brainfightNobodyBuzzed', {}, ctx)]);
+        await this.emitHostMessages(io, [this.hostLine('brainfightNobodyBuzzed', {}, question.category)]);
         await this.clock.wait(1500);
         return { winnerId: null };
       }
@@ -1583,7 +1613,10 @@ class GameRoom {
         const rightPayload = { playerId: buzzerId, nickname: buzzerNickname, correct: true, correctText, pickedText, scores: scoreList() };
         io.to(this.code).emit('brainfight:result', rightPayload);
         this.appendStep('brainfight:result', rightPayload);
-        await this.emitHostMessages(io, [host.say('brainfightCorrect', { name: buzzerNickname }, ctx)]);
+        await this.emitHostMessages(io, [
+          this.hostLine('brainfightCorrect', { name: buzzerNickname }, question.category),
+          this.roastTrailing(participantIds, scores, question.category),
+        ]);
         // Chi ha raggiunto il traguardo lo decide runBrainfighting guardando i punti di tutti.
         return { winnerId: null };
       }
@@ -1596,12 +1629,14 @@ class GameRoom {
       this.appendStep('brainfight:result', wrongPayload);
 
       let wrongMessage;
-      if (pickedText && question.wrongRoasts && question.wrongRoasts[pickedText]) {
-        wrongMessage = { text: question.wrongRoasts[pickedText].split('{name}').join(buzzerNickname), mood: 'evil' };
+      const curated = pickedText && question.wrongRoasts && question.wrongRoasts[pickedText];
+      if (curated) wrongMessage = this.script.custom(curated[this.hostMode], { name: buzzerNickname, answer: pickedText });
+      if (wrongMessage) {
+        // c'era quella scritta apposta per questa risposta
       } else if (pickedText) {
-        wrongMessage = host.say('wrongSpecific', { name: buzzerNickname, answer: pickedText }, ctx);
+        wrongMessage = this.hostLine('wrongSpecific', { name: buzzerNickname, answer: pickedText }, question.category);
       } else {
-        wrongMessage = host.say('brainfightWrong', { name: buzzerNickname }, ctx);
+        wrongMessage = this.hostLine('brainfightWrong', { name: buzzerNickname }, question.category);
       }
       await this.emitHostMessages(io, [wrongMessage]);
       // il ciclo continua: si torna al buzz per gli altri idonei, con un'opzione in meno
@@ -1668,8 +1703,6 @@ class GameRoom {
       const timer = this.clock.after(GRID_TIME_MS, settle, { deadline: true });
     }));
 
-    const ctx = { category: grid.category, mode: this.hostMode };
-
     // Il punto va a chi ha completato più caselle. A parità lo prendono tutti: nessuno ha fatto
     // meglio degli altri, quindi non ha senso sceglierne uno a caso. Con la griglia in bianco
     // per tutti, invece, il punto non lo prende nessuno.
@@ -1705,13 +1738,13 @@ class GameRoom {
     this.appendStep('grid:end', gridEndPayload);
 
     if (winnerIds.length === 0) {
-      await this.emitHostMessages(io, [host.say('gridNobodyFinished', {}, ctx)]);
+      await this.emitHostMessages(io, [this.hostLine('gridNobodyFinished', {}, grid.category)]);
     } else {
       const names = winnerIds.map((id) => this.players.get(id)?.nickname || '???').join(' e ');
       // Se questa griglia decide la partita niente coriandoli qui: li fa la schermata finale.
       const decisive = Boolean(this.brainfightLeaderIfDecided(participantIds, scores));
-      const line = host.say('gridWinner', { name: names }, ctx);
-      await this.emitHostMessages(io, [{ ...line, party: line.party && !decisive }]);
+      const line = this.hostLine('gridWinner', { name: names }, grid.category);
+      await this.emitHostMessages(io, [line && { ...line, party: line.party && !decisive }, this.roastTrailing(participantIds, scores, grid.category)]);
     }
     await this.clock.wait(1500);
     return { winnerIds };
@@ -1804,7 +1837,7 @@ class GameRoom {
     io.to(this.code).emit('brainfight:start', bfStartPayload);
     this.rememberContext('brainfight:start', bfStartPayload);
     this.setStage({ kind: 'final' });
-    io.to(this.code).emit('host:say', host.say('brainfightingStart', { punti: this.winningScoreText() }, { mode: this.hostMode }));
+    this.hostSays(io, 'brainfightingStart', { punti: this.winningScoreText() });
     await this.clock.wait(BIG_PAUSE_MS);
 
     let problemIndex = 0;
@@ -1882,7 +1915,7 @@ class GameRoom {
 
     if (winnerId) {
       const champion = this.players.get(winnerId);
-      io.to(this.code).emit('host:say', host.say('brainfightWinner', { name: champion ? champion.nickname : 'il vincitore', punti: this.winningScoreText() }, { mode: this.hostMode }));
+      this.hostSays(io, 'brainfightWinner', { name: champion ? champion.nickname : 'il vincitore', punti: this.winningScoreText() });
       await this.clock.wait(2500);
     }
 
@@ -1928,11 +1961,16 @@ class GameRoom {
 
     const sessionBoard = this.sessionScoreboard();
 
-    let closing = { text: 'Partita conclusa!', mood: 'neutral' };
-    if (teamClosing) closing = teamClosing;
-    else if (championNames.length === 1) closing = host.say('finalWinner', { name: championNames[0] }, { mode: this.hostMode });
-    else if (championNames.length > 1) closing = host.say('finalTie', { names: `${championNames.slice(0, -1).join(', ')} e ${championNames[championNames.length - 1]}` }, { mode: this.hostMode });
-    io.to(this.code).emit('host:say', closing);
+    let closing = teamClosing;
+    if (!closing && championNames.length === 1) closing = this.hostLine('finalWinner', { name: championNames[0] });
+    else if (!closing && championNames.length > 1) closing = this.hostLine('finalTie', { names: `${championNames.slice(0, -1).join(', ')} e ${championNames[championNames.length - 1]}` });
+    else if (!closing) closing = this.hostLine('nobodyWins');
+    if (closing) io.to(this.code).emit('host:say', closing);
+    // E un pensiero per chi è arrivato ultimo.
+    const last = finalOrder.map((id) => this.players.get(id)).filter((p) => p && !p.gone).pop();
+    if (last && !rank && champions.length === 1 && last.id !== champions[0] && finalOrder.length >= 3) {
+      this.clock.after(FINAL_LAST_MS, () => this.hostSays(io, 'finalLast', { name: last.nickname }));
+    }
 
     const finalPayload = {
       matchNumber: this.matchNumber,

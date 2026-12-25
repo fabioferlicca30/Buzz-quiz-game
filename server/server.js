@@ -21,6 +21,8 @@ const io = new Server(server, {
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+// La voce del presentatore: il nome di ogni file dipende da quello che dice, quindi non cambia mai.
+app.use('/voce', express.static(path.join(__dirname, '..', 'public', 'voce'), { maxAge: '30d', immutable: true }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.get('/api/categories', (req, res) => {
@@ -172,6 +174,11 @@ function broadcastLobbyState(room) {
   }
 }
 
+// Il presentatore commenta chi va e chi viene, ma solo mentre si gioca davvero.
+function greet(room, key, player) {
+  if (isPlayingNow(room) && !room.paused && !player.leftMatch === (key === 'playerReturns')) room.hostSays(io, key, { name: player.nickname });
+}
+
 io.on('connection', (socket) => {
   // Il giocatore ha il suo posto: gli si dice chi è, e gli si mette davanti il momento in cui è la
   // partita (domanda aperta col tempo che resta, pausa, griglia, classifica...).
@@ -218,9 +225,21 @@ io.on('connection', (socket) => {
 
     const isLive = (id) => id !== holder && io.sockets.sockets.has(id);
     const back = room.reconnectPlayer(socket.id, { nickname, isLive, revive: true });
-    if (back) return welcome(room, back.player, { replaced: back.replaced, seen, cb });
-    if (room.state === 'lobby') return welcome(room, room.addPlayer(newId(), nickname.trim(), { socketId: socket.id }), { seen, cb });
-    if (room.canComeBack(nickname)) return welcome(room, room.comeBack(newId(), nickname.trim(), { socketId: socket.id }), { seen, cb });
+    if (back) {
+      welcome(room, back.player, { replaced: back.replaced, seen, cb });
+      return greet(room, 'playerReturns', back.player);
+    }
+    if (room.state === 'lobby') {
+      const player = room.addPlayer(newId(), nickname.trim(), { socketId: socket.id });
+      welcome(room, player, { seen, cb });
+      if (room.playerList.length > 1) room.hostSays(io, 'lobbyJoin', { name: player.nickname });
+      return undefined;
+    }
+    if (room.canComeBack(nickname)) {
+      const player = room.comeBack(newId(), nickname.trim(), { socketId: socket.id });
+      welcome(room, player, { seen, cb });
+      return greet(room, 'playerReturns', player);
+    }
     return fail('La partita è già iniziata. Se c\'eri anche tu, usa lo stesso nome di prima');
   };
 
@@ -433,6 +452,7 @@ io.on('connection', (socket) => {
     socket.join(outside(room.code));
     socket.leave(room.code);
     room.leaveMatch(player.id);
+    greet(room, 'playerLeaves', player);
     cb && cb({ ok: true, progress: room.progress() });
     broadcastLobbyState(room);
   });
@@ -448,6 +468,7 @@ io.on('connection', (socket) => {
     const playing = room.returnToMatch(player.id);
     cb && cb({ ok: true, playing });
     if (room.state !== 'lobby') room.resumeFor(io, player.id);
+    greet(room, 'playerReturns', player);
     broadcastLobbyState(room);
   });
 

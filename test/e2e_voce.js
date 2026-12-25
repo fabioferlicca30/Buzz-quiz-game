@@ -1,6 +1,6 @@
-// Test end-to-end della voce del presentatore. Il browser di prova non ha voci, quindi se ne mette
-// una finta che annota cosa dice e quando: si controlla chi parla, che non si parli sopra, che
-// taccia quando deve. Come suona davvero si può sentire solo su un telefono.
+// Test end-to-end della voce del presentatore, con le registrazioni vere suonate davvero dal browser
+// (senza altoparlanti: contano i tempi, chi parla e quando tace) e col permesso di suonare che
+// arriva solo dopo un tocco, come sui telefoni.
 //
 // NON fa parte di `npm test`: richiede Playwright e Google Chrome installati. Si lancia a mano:
 //   npm install --no-save playwright
@@ -24,26 +24,19 @@ async function until(fn, ms = 12000) {
   return v;
 }
 
-// La voce finta: ogni frase dura `window.__durata` ms. In __detto resta il registro.
-const VOCE = (voci) => {
-  window.__detto = []; window.__durata = 4000; window.__tagliate = 0;
-  let now = null; const coda = [];
-  const next = () => {
-    if (now || !coda.length) return;
-    now = coda.shift();
-    const u = now;
-    const riga = { text: u.text, volume: u.volume, voice: u.voice && u.voice.name, pitch: u.pitch, from: Date.now(), to: null, fumetto: document.getElementById('host-text').textContent };
-    if (u.volume !== 0) window.__detto.push(riga);
-    u.__t = setTimeout(() => { riga.to = Date.now(); now = null; if (u.onend) u.onend(); next(); }, u.volume === 0 ? 1 : window.__durata);
+// Annota ogni battuta suonata: quando comincia, quando finisce e come, e cosa c'era nel fumetto.
+const ORECCHIO = () => {
+  window.__detto = []; window.__sblocchi = 0;
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function ascolta() {
+    if (this.src.startsWith('data:')) { window.__sblocchi += 1; return play.call(this); }
+    const riga = { fumetto: document.getElementById('host-text').textContent, from: Date.now(), to: null, come: null, durata: null, errore: null };
+    window.__detto.push(riga);
+    const fine = () => { if (!riga.to && window.__detto[window.__detto.length - 1] === riga) { riga.to = Date.now(); riga.come = this.ended ? 'finita' : 'interrotta'; } };
+    this.addEventListener('pause', fine, { once: true });
+    return play.call(this).then(() => { riga.durata = this.duration; }, (err) => { riga.errore = err.name; throw err; });
   };
-  Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: function U(text) { this.text = text; this.volume = 1; this.rate = 1; this.pitch = 1; this.voice = null; } });
-  Object.defineProperty(window, 'speechSynthesis', { value: {
-    getVoices: () => voci,
-    speak: (u) => { coda.push(u); next(); },
-    cancel: () => { coda.length = 0; if (now) { clearTimeout(now.__t); window.__tagliate += now.volume === 0 ? 0 : 1; const u = now; now = null; setTimeout(() => u.onerror && u.onerror({ error: 'canceled' }), 0); } },
-  } });
 };
-const ITALIANE = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Rocko', lang: 'it-IT' }, { name: 'Alice', lang: 'it-IT' }, { name: 'Luca', lang: 'it_IT' }];
 
 (async () => {
   const server = spawn('node', ['server/server.js'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT) } });
@@ -51,12 +44,12 @@ const ITALIANE = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Rocko', lang: 'i
   server.stdout.on('data', (d) => { log += d; });
   server.stderr.on('data', (d) => { log += d; });
   await sleep(1500);
-  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=document-user-activation-required'] });
   const errors = [];
   const pages = [];
-  const phone = async (name, voci = ITALIANE) => {
+  const phone = async (name) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } });
-    await ctx.addInitScript(VOCE, voci);
+    await ctx.addInitScript(ORECCHIO);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     await page.goto(URL);
@@ -70,40 +63,44 @@ const ITALIANE = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Rocko', lang: 'i
   const all = (screen) => until(async () => { for (const p of pages) if (await p.evaluate(() => document.body.dataset.screen) !== screen) return false; return true; });
   const menu = async (page, id) => { await page.click('#btn-exit-toggle'); await page.click(id); };
 
+  const talking = (page) => page.evaluate(() => { const r = window.__detto[window.__detto.length - 1]; return Boolean(r && r.durata && !r.to); });
+
   try {
     const a = await phone('Fabio');
     await a.click('#btn-goto-create');
     await a.click('#opt-mode [data-value="rush"]');
     await a.click('#btn-create-next');
+    check(await a.evaluate(() => document.querySelector('#opt-hostmode .active').dataset.value) === 'unfiltered', 'di base il presentatore è quello sboccato');
+    await a.locator('#opt-hostmode').scrollIntoViewIfNeeded();
+    await shot(a, 'v0-scelta');
     await a.click('#btn-create-confirm');
     await a.waitForSelector('#screen-lobby.active');
     const code = (await a.textContent('#lobby-code')).trim();
-    for (const [n, v] of [['Giulia'], ['Marco', [{ name: 'Samantha', lang: 'en-US' }]], ['Sara']]) {
-      const p = await phone(n, v);
+    for (const n of ['Giulia', 'Marco', 'Sara']) {
+      const p = await phone(n);
       await p.click('#btn-goto-join'); await p.fill('#input-code', code); await p.click('#btn-join-confirm');
       await p.waitForSelector('#screen-lobby.active');
+      if (n === 'Giulia') { await until(() => talking(a)); await shot(a, 'v1-sala'); }
     }
     const [, b, c, d] = pages;
     check(await label(a) === 'Il presentatore parla da qui' && await label(b) === 'Presentatore muto su questo telefono', 'di base parla solo il telefono di chi ha creato la stanza');
-    await shot(a, 'v1-sala');
-    await c.click('#screen-lobby [data-voice]');
-    check(/non ha una voce italiana/.test(await c.textContent('#toast')) && !(await said(c)).length, 'senza una voce italiana lo dice, invece di leggere con quella inglese');
+    const saluto = (await said(a))[0];
+    check(saluto && saluto.durata > 1 && !saluto.errore && /^Giulia/.test(saluto.fumetto), `chi entra in sala d'attesa viene accolto a modo suo, a voce («${saluto && saluto.fumetto}»)`);
+    check(!(await said(b)).length && await b.locator('#host-bubble').isVisible(), 'sugli altri telefoni resta solo il fumetto');
 
     // ---- Battute in fila ------------------------------------------------------------
     await a.click('#btn-start-game');
     await all('screen-game');
-    await until(async () => (await said(a)).length >= 1);
-    const primo = (await said(a))[0];
-    check(primo.voice === 'Luca' && primo.pitch > 1, `parla con la voce italiana migliore che trova (${primo.voice})`);
-    check(primo.text === primo.fumetto, 'il fumetto mostra quello che sta dicendo');
-    check(!(await said(b)).length && await b.locator('#host-bubble').isVisible(), 'sugli altri telefoni resta solo il fumetto');
     await until(() => a.locator('.answer-btn:not(:disabled)').first().isVisible());
     for (const p of pages) await p.click('.answer-btn[data-idx="0"]');
     await until(() => a.locator('#ready-panel').isVisible());
-    await sleep(9000);
+    await sleep(10000);
     const righe = await said(a);
-    check(righe.length >= 2 && righe.every((r, i) => !i || r.from >= righe[i - 1].to), `le battute vanno in fila, senza parlarsi sopra (${righe.length})`);
-    check(righe.every((r) => r.text === r.fumetto) && await a.evaluate(() => window.__tagliate) === 0, 'e il fumetto cambia quando comincia a dirle');
+    check(righe.length >= 3 && righe.every((r, i) => !i || r.from >= righe[i - 1].to), `le battute vanno in fila, senza parlarsi sopra (${righe.length})`);
+    check(righe.every((r) => !r.errore && (!r.to || r.come === 'finita')), 'e nessuna resta a metà');
+    check(new Set(righe.map((r) => r.fumetto)).size === righe.length, 'il fumetto cambia quando comincia a dirle, e sono tutte diverse');
+    const reali = righe.filter((r) => r.to);
+    check(reali.every((r) => Math.abs((r.to - r.from) / 1000 - r.durata) < 0.8), 'ognuna dura quanto la sua registrazione: nome e frase sono un pezzo solo');
 
     // ---- Accendere e spegnere -------------------------------------------------------------
     await a.click('#btn-exit-toggle');
@@ -111,22 +108,24 @@ const ITALIANE = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Rocko', lang: 'i
     await shot(a, 'v2-menu');
     await a.click('#exit-menu [data-voice]');
     await menu(b, '#exit-menu [data-voice]');
-    check(await until(async () => /Eccomi/.test((await said(b)).map((r) => r.text).join())), 'si può spostare la voce su un altro telefono, che lo conferma parlando');
+    check(await until(async () => (await said(b)).some((r) => /Eccomi/.test(r.fumetto) && r.durata > 1)), 'si può spostare la voce su un altro telefono, che lo conferma parlando');
+    await d.route('**/voce/*.mp3', (r) => r.abort());
+    await menu(d, '#exit-menu [data-voice]');
+    await sleep(700);
+    check(!(await said(d)).length && await d.locator('#host-bubble').isVisible() && /Eccomi/.test(await d.textContent('#host-text')), 'se una registrazione non arriva resta il fumetto, e si gioca lo stesso');
     await a.reload();
     await until(async () => (await a.evaluate(() => document.body.dataset.screen)) === 'screen-game');
     check(await a.evaluate(() => document.querySelector('#exit-menu [data-voice]').getAttribute('aria-pressed')) === 'false', 'e la scelta resta anche ricaricando la pagina');
-    for (const p of [b, c, d, a]) { if (await p.locator('#btn-ready').isVisible() && await p.locator('#btn-ready').isEnabled()) await p.click('#btn-ready'); }
+    for (const p of [b, c, d]) { if (await p.locator('#btn-ready').isVisible() && await p.locator('#btn-ready').isEnabled()) await p.click('#btn-ready'); }
     const prima = (await said(b)).length;
     await until(async () => (await said(b)).length > prima, 25000);
     check((await said(b)).length > prima && !(await said(a)).length, 'da lì in poi parla solo quello');
 
     // ---- Uscire, e il Tabù ------------------------------------------------------------------
-    await b.evaluate(() => { window.__durata = 60000; });
-    const quante = (await said(b)).length;
-    await until(async () => (await said(b)).length > quante, 25000);
+    await until(() => talking(b), 25000);
     await menu(b, '#btn-leave-match');
     await b.waitForSelector('#screen-outside.active');
-    check(await b.evaluate(() => window.__tagliate) === 1, 'uscendo dalla partita smette subito');
+    check(await b.evaluate(() => window.__detto[window.__detto.length - 1].come) === 'interrotta', 'uscendo dalla partita smette subito');
     for (const p of [c, d]) { await menu(p, '#btn-leave-match'); await p.waitForSelector('#screen-outside.active'); }
     await a.waitForSelector('#pause-panel:not(.hidden)');
     await a.click('#btn-pause-leave');
@@ -136,12 +135,12 @@ const ITALIANE = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Rocko', lang: 'i
     await a.click('#btn-create-confirm');
     await all('screen-lobby');
     check(await label(b) === 'Il presentatore parla da qui', 'cambiando gioco la voce resta dove l\'avete messa');
+    const primaTabu = (await said(b)).length;
     await a.click('#btn-start-game');
     const chi = await until(async () => { for (const p of pages) if (await p.locator('#btn-taboo-start').isVisible()) return p; return null; }, 20000);
-    await b.evaluate(() => { window.__prima = window.__tagliate; });
-    const parlava = await b.evaluate(() => { const r = window.__detto[window.__detto.length - 1]; return !r.to; });
+    const parlava = await until(async () => (await said(b)).length > primaTabu && await talking(b), 8000);
     await chi.click('#btn-taboo-start');
-    check(parlava && await until(async () => await b.evaluate(() => window.__tagliate > window.__prima && !document.getElementById('mascot').classList.contains('talking'))), 'nel Tabù tace appena comincia il turno: deve parlare chi spiega');
+    check(parlava && await until(async () => await b.evaluate(() => window.__detto[window.__detto.length - 1].come === 'interrotta' && !document.getElementById('mascot').classList.contains('talking')), 1500), 'nel Tabù tace appena comincia il turno: deve parlare chi spiega');
 
     check(errors.length === 0, 'nessun errore nel browser' + (errors.length ? ': ' + errors.join(' | ') : ''));
     check(!/Error|Errore/.test(log), 'nessun errore del server');

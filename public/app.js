@@ -7,7 +7,7 @@
   let currentRoomCode = null;
   let isHost = false; // posso avviare la partita adesso (lo dice il server, vedi applyRoom)
   let myToken = null; // dimostra che questo posto è mio quando la connessione cambia
-  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'family', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3, tabooSeconds: 60, tabooTurns: 0 };
+  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'unfiltered', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3, tabooSeconds: 60, tabooTurns: 0 };
   let newQuestionState = { difficulty: 'facile', correct: 0 };
   let playersById = new Map(); // id -> nickname (aggiornata da lobby/scoreboard)
   let currentEligibleIds = null;
@@ -170,7 +170,11 @@
     clearTimeout(hostBubbleTimeout);
     clearTimeout(talkingTimeout);
     if (voiceOn() && sayAloud(line)) return; // bocca e fumetto seguono la voce (vedi lineSpoken)
-    talkingTimeout = setTimeout(() => mascot.classList.remove('talking'), Math.max(1200, Math.min(4500, line.text.length * 55)));
+    onlyBubble(line);
+  }
+  function onlyBubble(line) {
+    clearTimeout(talkingTimeout);
+    talkingTimeout = setTimeout(() => document.getElementById('mascot').classList.remove('talking'), Math.max(1200, Math.min(4500, line.text.length * 55)));
     hideBubbleIn(5200);
   }
 
@@ -183,15 +187,19 @@
   }
 
   // ---- La voce del presentatore ---------------------------------------------
-  // È quella del telefono (Web Speech): niente file da scaricare e legge anche i nomi. Nella stessa
-  // stanza deve parlare un telefono solo, quindi di base è accesa per chi conduce e spenta per gli
-  // altri; ognuno può cambiarla per il suo. La scelta vale per questa stanza e questa scheda.
+  // Ogni battuta è già registrata (public/voce): il server dice quali file mettere in fila, il nome
+  // e poi il resto. Nella stessa stanza deve parlare un telefono solo, quindi di base la voce è
+  // accesa per chi conduce e spenta per gli altri; ognuno può cambiarla per il suo. La scelta vale
+  // per questa stanza e questa scheda.
   const VOICE_KEY = 'quizparty:voce';
-  const synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
-  let speaking = null; // la frase che sta dicendo adesso
+  const VOICE_BYTES_PER_MS = 7; // i file sono tutti a 56 kbit al secondo
+  // Un attimo di silenzio, per farsi dare il permesso di suonare (vedi unlockVoice).
+  const SILENCE = 'data:audio/wav;base64,UklGRtUEAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YbEEAACA' + 'gICA'.repeat(400);
+  const speaker = new Audio();
+  let speaking = null; // la battuta che sta dicendo adesso: { line, url }
   let nextLine = null; // quella che aspetta
   let speechGuard = null;
-  let voiceReady = false; // il browser lascia parlare solo dopo un tocco
+  let unlocked = false;
 
   function voiceChoice() {
     try {
@@ -200,53 +208,52 @@
     } catch (err) { return null; }
   }
   function voiceOn() {
-    if (!synth) return false;
     const choice = voiceChoice();
     return choice === null ? isHost : choice;
   }
 
-  // Tra le voci italiane installate, la più naturale; a pari qualità una maschile, che al pupazzo
-  // sta meglio. Le voci "effetto" dell'iPhone per ultime.
-  function italianVoice() {
-    const score = (v) => (/natural|neural|premium|enhanced|migliorat|online/i.test(v.name) ? 4 : 0)
-      + (/luca|cosimo|diego|giuseppe|rocco|giorgio|benigno|cataldo|gianni/i.test(v.name) ? 3 : 0)
-      + (/google/i.test(v.name) ? 2 : 0)
-      - (/eddy|flo\b|grand|reed|rocko|sandy|shelley/i.test(v.name) ? 6 : 0);
-    return synth.getVoices().filter((v) => /^it([-_]|$)/i.test(v.lang)).sort((a, b) => score(b) - score(a))[0] || null;
-  }
-  const noItalian = () => synth.getVoices().length > 0 && !italianVoice();
-  if (synth) synth.getVoices(); // alcuni browser cominciano a caricarle solo quando le si chiede
+  const voiceFile = (id) => fetch(`/voce/${id}.mp3`).then((res) => {
+    if (!res.ok) throw new Error('manca ' + id);
+    return res.arrayBuffer();
+  });
 
-  // Dice la battuta. Restituisce false se non può, e allora resta il fumetto.
+  // Dice la battuta. Restituisce false se non può, e allora resta il fumetto. I file si uniscono in
+  // uno solo: due suoni di fila, sull'iPhone, lascerebbero un buco tra il nome e la frase.
   function sayAloud(line) {
-    if (!synth || noItalian()) return false;
-    const text = line.text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim();
-    if (!text) return false;
-    const u = new SpeechSynthesisUtterance(text);
-    const rude = Boolean(room) && room.hostMode === 'unfiltered';
-    const MOOD = { celebrate: [0.15, 0.06], hype: [0.12, 0.06], happy: [0.08, 0], laugh: [0.1, 0.03], evil: [-0.15, -0.05], shock: [0.15, 0] };
-    const [pitch, rate] = MOOD[line.mood] || [0, 0];
-    u.lang = 'it-IT';
-    u.voice = italianVoice();
-    u.pitch = (rude ? 0.75 : 1.08) + pitch;
-    u.rate = 1.08 + rate;
-    speaking = u;
-    u.onend = () => lineSpoken(u);
-    u.onerror = () => lineSpoken(u);
-    // Certi telefoni non dicono mai di aver finito: oltre il tempo ragionevole si va avanti.
-    clearTimeout(speechGuard);
-    speechGuard = setTimeout(() => { if (speaking === u) { synth.cancel(); lineSpoken(u); } }, 3000 + text.length * 120);
-    synth.speak(u);
+    if (!line.voice || !line.voice.length) return false;
+    if (taboo && taboo.phase === 'play') return false; // sta parlando chi spiega
+    const now = { line, url: null };
+    speaking = now;
+    giveUpAfter(now, 5000);
+    Promise.all(line.voice.map(voiceFile)).then((parts) => {
+      if (speaking !== now) return null;
+      now.url = URL.createObjectURL(new Blob(parts, { type: 'audio/mpeg' }));
+      speaker.src = now.url;
+      giveUpAfter(now, 3000 + parts.reduce((sum, p) => sum + p.byteLength, 0) / VOICE_BYTES_PER_MS);
+      return speaker.play();
+    }).catch(() => {
+      if (speaking !== now) return;
+      unlocked = false; // magari mancava solo il permesso: ci si riprova al prossimo tocco
+      lineSpoken(now, { heard: false });
+    });
     return true;
   }
+  // Certi telefoni non dicono mai di aver finito: oltre il tempo ragionevole si va avanti.
+  function giveUpAfter(now, ms) {
+    clearTimeout(speechGuard);
+    speechGuard = setTimeout(() => { if (speaking === now) { speaker.pause(); lineSpoken(now); } }, ms);
+  }
+  speaker.addEventListener('ended', () => { if (speaking && speaking.url && speaker.currentSrc === speaking.url) lineSpoken(speaking); });
 
-  function lineSpoken(u) {
-    if (speaking !== u) return; // era già stata interrotta
+  function lineSpoken(now, { heard = true } = {}) {
+    if (speaking !== now) return; // era già stata interrotta
     speaking = null;
     clearTimeout(speechGuard);
-    document.getElementById('mascot').classList.remove('talking');
+    if (now.url) URL.revokeObjectURL(now.url);
     const line = nextLine;
     nextLine = null;
+    if (!line && !heard) return onlyBubble(now.line);
+    document.getElementById('mascot').classList.remove('talking');
     if (line) presentLine(line);
     else hideBubbleIn(1400);
   }
@@ -255,9 +262,10 @@
   function hush() {
     nextLine = null;
     if (!speaking) return;
+    if (speaking.url) URL.revokeObjectURL(speaking.url);
     speaking = null;
     clearTimeout(speechGuard);
-    synth.cancel();
+    speaker.pause();
     document.getElementById('mascot').classList.remove('talking');
     hideBubbleIn(1400);
   }
@@ -265,27 +273,35 @@
   function renderVoice() {
     const on = voiceOn();
     document.querySelectorAll('[data-voice]').forEach((btn) => {
-      btn.classList.toggle('hidden', !synth);
       btn.setAttribute('aria-pressed', String(on));
       btn.querySelector('span').textContent = on ? 'Il presentatore parla da qui' : 'Presentatore muto su questo telefono';
     });
   }
   document.querySelectorAll('[data-voice]').forEach((btn) => btn.addEventListener('click', () => {
     const on = !voiceOn();
-    if (on && noItalian()) return toast('Questo telefono non ha una voce italiana: accendila su un altro');
     try { sessionStorage.setItem(VOICE_KEY, JSON.stringify({ code: currentRoomCode, on })); } catch (err) { /* modalità privata */ }
-    if (on) showHostLine({ text: 'Eccomi! Da adesso mi sentite da questo telefono.', mood: 'happy' });
-    else { hush(); toast('Presentatore muto su questo telefono'); }
+    if (on) {
+      unlockVoice();
+      showHostLine({ text: 'Eccomi! Da adesso mi sentite da questo telefono.', mood: 'happy', voice: ['x-eccomi'] });
+    } else {
+      hush();
+      toast('Presentatore muto su questo telefono');
+    }
     document.getElementById('exit-menu').classList.add('hidden');
     renderVoice();
   }));
-  document.addEventListener('pointerdown', () => {
-    if (voiceReady || !voiceOn()) return;
-    voiceReady = true;
-    const u = new SpeechSynthesisUtterance(' ');
-    u.volume = 0;
-    synth.speak(u);
-  });
+  // Il browser fa suonare solo ciò che è partito da un tocco: al primo si suona un silenzio, e da
+  // lì in poi lo stesso elemento può parlare quando vuole. Solo dove la voce serve, perché su
+  // alcuni telefoni mette in pausa la musica.
+  function unlockVoice() {
+    if (unlocked || speaking) return;
+    unlocked = true;
+    speaker.src = SILENCE;
+    speaker.play().catch(() => { if (!speaking) unlocked = false; });
+  }
+  document.addEventListener('click', () => { if (voiceOn()) unlockVoice(); }, true);
+  // Chi crea la stanza la voce ce l'ha accesa, ma la stanza ancora non c'è.
+  document.getElementById('btn-create-confirm').addEventListener('click', unlockVoice);
 
   // Copia il pupazzo del presentatore dove serve (home, scelta del presentatore, scopa), con
   // l'espressione voluta: è sempre lui, disegnato una volta sola in index.html.
@@ -2201,7 +2217,7 @@
     } catch (err) { /* senza suono si gioca lo stesso */ }
   }
   // L'iPhone lascia suonare solo ciò che è stato preparato durante un tocco.
-  document.addEventListener('pointerdown', () => {
+  document.addEventListener('click', () => {
     if (audio || !taboo) return;
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (err) { audio = null; }
   });

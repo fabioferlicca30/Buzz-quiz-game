@@ -8,7 +8,6 @@
 // Vengono mandati socket per socket, altrimenti chiunque apra la console vede chi è l'impostore.
 
 const imp = require('./ImpostorGame');
-const host = require('./Host');
 
 // Tempi di gioco. Una stanza può sovrascriverli con `room.impostorTimings`: serve ai test, che
 // altrimenti dovrebbero aspettare davvero tre quarti d'ora per giocare una manche.
@@ -210,7 +209,7 @@ const ImpostorPhase = {
       theme: pair.theme,
       players: players.map((id) => ({ id, nickname: this.nicknameOf(id) })),
     });
-    io.to(this.code).emit('host:say', host.say('impostorStart', { giri: this.impostorGiri === 1 ? 'Un giro solo' : `${this.impostorGiri} giri` }, { mode: this.hostMode }));
+    this.hostSays(io, 'impostorStart', { giri: this.impostorGiri === 1 ? 'Un giro solo' : `${this.impostorGiri} giri` });
     await this.clock.wait(T(this, 'intro'));
 
     await this.runImpostorWordRounds(io);
@@ -264,6 +263,7 @@ const ImpostorPhase = {
     // Tempo scaduto senza consegna: si annota il passo e si va avanti, per non piantare la
     // partita su chi ha messo via il telefono.
     r.submissions.push({ playerId, giro: r.giro, word: '—' });
+    this.hostSays(io, 'impostorSilent', { name: player.nickname });
     return true;
   },
 
@@ -282,7 +282,7 @@ const ImpostorPhase = {
     io.to(this.code).emit('impostor:vote', votePayload);
     this.rememberStep('impostor:vote', votePayload, T(this, 'vote'));
     this.progressChanged();
-    io.to(this.code).emit('host:say', host.say('impostorVote', {}, { mode: this.hostMode }));
+    this.hostSays(io, 'impostorVote');
 
     const allVoted = () => r.players.every((id) => r.votes.has(id) || !this.isPlaying(this.players.get(id)));
     await waitForInputs(this, '_impostorWatcher', allVoted, T(this, 'vote'));
@@ -345,7 +345,7 @@ const ImpostorPhase = {
 
       const step = imp.nextTieBreakStep(stillIn, giro);
       if (step.accusedId) {
-        if (step.byLot) io.to(this.code).emit('host:say', host.say('impostorTieByLot', {}, { mode: this.hostMode }));
+        if (step.byLot) this.hostSays(io, 'impostorTieByLot');
         return step.accusedId;
       }
     }
@@ -415,9 +415,12 @@ const ImpostorPhase = {
 
     const line = outcome === 'impostorGuessed' ? 'impostorGuessed'
       : outcome === 'impostorCaught' ? 'impostorCaught' : 'impostorEscaped';
-    const said = host.say(line, { name: this.nicknameOf(r.impostorId), word: r.word }, { mode: this.hostMode });
+    const said = this.hostLine(line, { name: this.nicknameOf(r.impostorId), word: r.word });
     // All'ultima manche i coriandoli li fa la schermata finale, che arriva subito dopo.
-    io.to(this.code).emit('host:say', { ...said, party: said.party && r.manche < r.totalManches });
+    if (said) io.to(this.code).emit('host:say', { ...said, party: said.party && r.manche < r.totalManches });
+    // L'ha fatta franca: ringrazi chi ha votato la persona sbagliata.
+    const fooled = outcome === 'impostorEscaped' && this.nextVictim([...r.votes].filter(([id, target]) => id !== r.impostorId && target !== r.impostorId).map(([id]) => id));
+    if (fooled) this.clock.after(T(this, 'reveal') / 2, () => this.hostSays(io, 'impostorFooled', { name: fooled.nickname }));
     await this.clock.wait(T(this, 'reveal'));
   },
 
@@ -427,10 +430,7 @@ const ImpostorPhase = {
     const outside = this.playerList.filter((p) => p.connected && p.leftMatch);
     if (this.impostorPlayers().length + outside.length < imp.MIN_PLAYERS) return;
     const names = outside.map((p) => p.nickname).join(', ');
-    io.to(this.code).emit('host:say', {
-      text: `Per la prossima manche bisogna essere in ${imp.MIN_PLAYERS}. ${names}, rientra o qui si chiude!`,
-      mood: 'neutral',
-    });
+    this.hostTells(io, 'impostorWaiting', { names }, `Per la prossima manche bisogna essere in ${imp.MIN_PLAYERS}. ${names}, rientra o qui si chiude!`);
     this.setStage({ kind: 'impostor', waitingFor: imp.MIN_PLAYERS });
     await waitForInputs(this, '_impostorWatcher', () => this.impostorPlayers().length >= imp.MIN_PLAYERS, T(this, 'comeback'));
   },

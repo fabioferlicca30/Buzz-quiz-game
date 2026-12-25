@@ -185,13 +185,14 @@ async function festa() {
   };
   check((await gioca(3)).includes(true), 'vincere una griglia a partita aperta fa partire i coriandoli');
   check(!(await gioca(1)).includes(true), 'se la griglia decide la partita no: la festa la fa la schermata finale');
-  const host = require('../server/lib/Host');
+  const { HostScript } = require('../server/lib/Host');
+  const host = new HostScript();
   check(['brainfightWinner', 'eliminationChampion', 'finalWinner'].every((k) => host.say(k, { name: 'Ada' }).party === false),
     'e nemmeno le battute che annunciano il campione ne lanciano altri');
 
   check(room(['a'], { winningScore: 1 }).winningScoreText() === '1 punto' && room(['a'], { winningScore: 7 }).winningScoreText() === '7 punti', 'il traguardo si legge bene sia al singolare sia al plurale');
   let battute = '';
-  for (let i = 0; i < 200; i++) for (const k of ['brainfightingStart', 'brainfightWinner']) for (const mode of ['family', 'unfiltered']) battute += host.say(k, { name: 'Ada', punti: '7 punti' }, { mode }).text;
+  for (let i = 0; i < 200; i++) for (const k of ['brainfightingStart', 'brainfightWinner']) for (const mode of ['family', 'unfiltered']) battute += new HostScript().say(k, { name: 'Ada', punti: '7 punti' }, { mode }).text;
   check(!/3 punti|tre punti|\{/i.test(battute), 'il presentatore dice il traguardo della stanza, non sempre 3');
 
   // ---- 4d. I dati della stanza arrivano dal telefono di chi la crea ------

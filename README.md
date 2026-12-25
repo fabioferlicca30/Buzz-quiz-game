@@ -13,7 +13,7 @@ Stack: **Node.js + Express + Socket.io** sul backend, **HTML/CSS/JS puro** sul f
 3. **Fase 1**: 10 domande a risposta multipla. Per rispondere ci sono **10, 20 o 30 secondi**, a scelta di chi crea la partita; vale anche per l'eliminazione (la domanda si chiude comunque in anticipo, appena tutti hanno risposto).
    - **Modalità Rush**: chi risponde correttamente più veloce prende più punti (1°=3, 2°=2, 3°=1, dal 4° in poi 0), risposta sbagliata = -1.
    - **Modalità Classica**: punti fissi (2) a chiunque risponda giusto in tempo, indipendentemente dalla velocità; sbagliare non toglie punti.
-   - Dopo ogni domanda il presentatore commenta il risultato — prima una lode a chi ha risposto meglio, poi (se qualcuno ha sbagliato) una battuta mirata su UN giocatore scelto a caso tra chi ha risposto male, che cita la sua risposta reale — e si passa alla domanda successiva solo quando **tutti i giocatori ancora nella partita cliccano "Pronto"** (o dopo 20 secondi di attesa, come rete di sicurezza). Chi ha abbandonato la partita in corso (vedi sotto) non viene più aspettato.
+   - Dopo ogni domanda il presentatore commenta il risultato — una battuta mirata su UN giocatore tra chi ha risposto male, che cita la sua risposta reale, e una su quello che è successo in classifica — e si passa alla domanda successiva solo quando **tutti i giocatori ancora nella partita cliccano "Pronto"** (o dopo 20 secondi di attesa, come rete di sicurezza). Chi ha abbandonato la partita in corso (vedi sotto) non viene più aspettato.
 4. Finita la Fase 1, il migliore **50% (arrotondato per eccesso, minimo 2)** dei giocatori collegati accede alla **fase a eliminazione**, insieme a **tutti quelli a pari punti con l'ultimo che passa**. Gli altri diventano spettatori e vedono comunque lo show.
 5. **Fase a eliminazione (a oltranza)**: stessa domanda per tutti i qualificati, contemporaneamente.
    - Chi risponde male è eliminato.
@@ -34,7 +34,6 @@ Ho dovuto decidere alcuni dettagli che non avevi specificato — sono facilmente
 - **Piazzamento oltre il vincitore**: chi viene eliminato più tardi nella fase a eliminazione piazza meglio di chi è uscito prima; a parità di round di eliminazione, si usa come spareggio il punteggio di Fase 1. Chi non si è nemmeno qualificato per la fase a eliminazione piazza sotto tutti i qualificati, ordinato per punteggio di Fase 1.
 - **Niente si ripete nella stessa serata**: domande, problemi del Brainfighting, caselle delle griglie parole dell'Impostore e carte del Tabù hanno una memoria unica (`server/lib/SessionMemory.js`). Vale tra torneo ed eliminazione, tra una partita e l'altra e anche **creando una stanza nuova** o dopo un riavvio del server, perché la memoria la portano i telefoni: ognuno annota i codici di ciò che ha visto e li consegna entrando in stanza (valgono quelli di tutti, non solo di chi la crea). Una serata dura 12 ore. Se il livello richiesto finisce si passa al più vicino; solo quando è finito **tutto** il mazzo delle discipline scelte si ricomincia, da ciò che è uscito da più tempo. A parità, si preferisce ciò che non è mai uscito nemmeno le altre sere.
 - **Classifica di sessione per nickname**: il punteggio cumulativo di sessione è associato al nickname scelto dal giocatore (non al socket/dispositivo), così regge anche se qualcuno rientra da un altro telefono. In una stanza non ci possono essere due nomi uguali.
-- **Battute "a sorpresa" sulla classifica**: circa una volta ogni tre domande della Fase 1, con più di 2 giocatori in gioco, il presentatore ha una probabilità di prendere in giro chi è ultimo in classifica invece del commento standard. È volutamente casuale, per non essere ripetitivo.
 - **Codice partita**: 5 caratteri alfanumerici (senza caratteri ambigui tipo 0/O o 1/I).
 - **Categorie di nicchia sempre escluse da "Tutte"**: l'esclusione vale anche nei casi limite in cui il mazzo di domande stesse per esaurirsi durante una partita lunghissima (es. una fase a eliminazione infinita) — il gioco allarga la ricerca ignorando la difficoltà, mai la categoria. Chi vuole giocare solo a Formula 1 o solo a Calcio deve selezionarli esplicitamente dai tasti categoria, e può combinarne quante ne vuole insieme (es. "Formula 1" + "Automobili e Motori").
 - **Posizione della risposta corretta**: per ogni categoria e ogni livello di difficoltà, la risposta giusta è distribuita in modo equilibrato tra le 4 posizioni (circa un quarto delle domande per posizione), così non è possibile "indovinare" un pattern (es. rispondere sempre la prima opzione).
@@ -112,23 +111,31 @@ Il gioco parte con **2631 domande** nel mazzo principale, divise in 18 categorie
 
 ## Il presentatore-pupazzo
 
-Il presentatore è un personaggio originale disegnato in SVG (non un'immagine, quindi resta leggero e si anima via CSS/JS: nessun asset grafico esterno da scaricare). Ogni battuta arriva dal server insieme a un "umore" (`neutral`, `happy`, `evil`, `laugh`, `shock`, `hype`, `celebrate`) che il client usa per cambiare bocca/sopracciglia del pupazzo e farlo "parlare" (bocca animata) mentre il fumetto è a schermo. Le frasi sono tutte in `server/lib/Host.js`, organizzate per momento di gioco: aggiungerne di nuove è questione di aggiungere righe agli array esistenti.
+Il presentatore è un personaggio originale disegnato in SVG (non un'immagine, quindi resta leggero e si anima via CSS/JS). Ogni battuta arriva dal server insieme a un "umore" (`neutral`, `happy`, `evil`, `laugh`, `shock`, `hype`, `celebrate`) che cambia bocca e sopracciglia del pupazzo, e all'elenco dei file audio da suonare.
 
-**La voce.** Le battute si possono anche sentire: le legge la voce italiana già presente nel telefono o nel computer (Web Speech API), quindi non c'è nulla da scaricare né da pagare, e pronuncia anche i nomi dei giocatori. Come suona dipende dal dispositivo. Nella stessa stanza deve parlare un telefono solo, perciò **di base la voce è accesa su quello di chi conduce e spenta sugli altri**; ognuno può cambiarla per il suo, dalla sala d'attesa o dal menu in alto a sinistra. Due battute vicine vanno in fila, col fumetto che cambia quando comincia a dirle; se la domanda è già partita quelle di passaggio si saltano, e nel Tabù il presentatore tace per tutto il turno. Se il telefono non ha una voce italiana lo dice, invece di leggere con quella inglese.
+**Mai due volte la stessa battuta nella stessa partita.** Ogni stanza ha il suo copione in mano (`HostScript` in `server/lib/Host.js`) e segna quello che ha già detto. Finite le battute nuove per un certo momento, il presentatore tace. Da una partita all'altra preferisce quelle che in quella stanza non si sono ancora sentite.
 
-**Due modalità del presentatore**, scelte da chi crea la partita:
-- **Family friendly** (default): battute pungenti ma senza turpiloquio, adatte a tutti.
-- **Sboccato 🔞**: linguaggio diretto, sarcastico, con qualche parolaccia usata con criterio. È pensato per essere genuinamente cattivo — insulti mirati su risposte sbagliate, timeout, ultimo posto, eliminazioni — non solo leggermente più informale della versione family. Le prese in giro restano sempre rivolte alla prestazione nel gioco, mai a caratteristiche personali di chi gioca. La lobby mostra chiaramente ai giocatori quale modalità è attiva prima di iniziare, così nessuno viene colto di sorpresa.
+**Due presentatori**, a scelta di chi crea la partita:
+- **Sboccato** (quello di base): parolacce e insulti per tutti, circa 510 battute. Prima colpisce chi ha sbagliato, poi dice il resto. Se la prende con la prestazione, mai con quello che uno è: niente insulti a categorie di persone e niente bestemmie (c'è una prova che lo controlla).
+- **Educato**: circa 200 battute, pungenti ma senza turpiloquio.
 
-**Battute a tema per categoria**: quando la domanda in corso appartiene a una categoria che si presta a un gioco di parole (per ora: Formula 1, Automobili e Motori, Ingegneria del Veicolo, Calcio), il presentatore ha una probabilità di scegliere una battuta scritta apposta sul tema invece di quella generica (es. "esce di pista con quella risposta" per una risposta sbagliata in Formula 1, "cartellino rosso" per il Calcio). Non è garantito che succeda ad ogni domanda — è voluto, per non essere ripetitivo — ma capita spesso ("quando possibile", come richiesto). Il meccanismo è generico (`CATEGORY_LINES` in `Host.js`): si può estendere ad altre categorie aggiungendo nuove voci nello stesso formato.
+La sala d'attesa dice a tutti quale dei due c'è.
 
-**Battuta specifica sulla risposta sbagliata**: quando i risultati di una domanda sono misti (qualcuno giusto, qualcuno sbagliato), il presentatore mostra due battute in sequenza — prima una lode a chi ha risposto meglio, poi una stoccata mirata su UN giocatore scelto a caso tra chi ha sbagliato (se più giocatori sbagliano la stessa domanda, ne viene preso in giro solo uno, non tutti in fila). Questa seconda battuta cita sempre la risposta reale data dal giocatore:
-- Se la domanda ha una battuta scritta apposta per quella specifica risposta sbagliata (campo opzionale `wrongRoasts` nel file domande, es. "quello ha 6 zampe, {name}: quella è una formica, non un ragno"), usa quella.
-- Altrimenti ricade su un modello generico (`wrongSpecific` in `Host.js`) che cita comunque la risposta esatta data ("Secondo {name} la risposta era 'X'. Imbarazzante.").
+**Quando interviene**: quando uno entra in sala d'attesa, a ogni domanda, a ogni risultato, con chi sbaglia tre volte di fila, con l'ultimo in classifica, con chi non preme "Pronto" dopo 9 secondi, con chi esce e con chi rientra, a ogni turno di Tabù, con chi all'Impostore non scrive niente o vota la persona sbagliata, e a fine partita prima col vincitore e poi con l'ultimo. La vittima è sempre, tra chi se l'è meritata, quella **presa in giro meno volte** in quella partita: ce n'è per tutti.
 
-Circa 50 domande hanno già una battuta scritta a mano su misura (cercale con `grep -l wrongRoasts server/data/questions.json` o semplicemente aprendo il file); il meccanismo è pensato per crescere nel tempo aggiungendo altre voci `wrongRoasts` alle domande dove il collegamento è naturale, senza dover coprire tutte le domande per forza.
+**La battuta sulla risposta sbagliata** cita la risposta data davvero. Se la domanda ne ha una scritta apposta (`wrongRoasts` in `questions.json`, 46 battute nelle due versioni) usa quella; altrimenti una di `wrongSpecific`. Formula 1, Automobili e Motori, Ingegneria del Veicolo e Calcio hanno anche battute a tema (`categories`).
 
-**Sorpresa quando l'ultimo in classifica risponde giusto**: se il giocatore che era ultimo in classifica PRIMA della domanda risponde correttamente, circa il 40% delle volte scatta una battuta di sorpresa dedicata al posto del solito commento (es. "Oh, vedo che {name} si sta riprendendo dalla sbronza"), invece della normale presa in giro dell'ultimo posto. Le due battute non compaiono mai insieme nella stessa domanda.
+### La voce
+
+Le battute sono **già registrate** in `public/voce/`: stessa voce su ogni telefono, niente servizi esterni, niente da pagare. La voce è generata al computer con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone Inc. (voce 6), e ogni battuta è stata ricontrollata con un riconoscitore vocale. Il codice di Supertonic è MIT, ma il modello è sotto licenza **OpenRAIL-M**, che vale anche per gli audio prodotti: tra le altre cose bisogna dire che la voce è artificiale (il gioco lo scrive dove si sceglie il presentatore) e non la si può usare per diffamare, denigrare o molestare qualcuno. Qui gli insulti sono uno scherzo tra persone che hanno scelto di giocarci; fuori da quel contesto la licenza va riletta. I nomi sono file a parte (circa 720 tra nomi, diminutivi e soprannomi) che il telefono attacca davanti alla frase; chi ha un nome fuori elenco viene chiamato "fenomeno", "genio", "coso". Il nome dice anche se parlare al maschile o al femminile. Le risposte citate e i nomi in mezzo alla frase si leggono nel fumetto ma non si sentono.
+
+Nella stessa stanza deve parlare un telefono solo, perciò **di base la voce è accesa su quello di chi conduce e spenta sugli altri**; ognuno può cambiarla per il suo, dalla sala d'attesa o dal menu in alto a sinistra. Due battute vicine vanno in fila, col fumetto che cambia quando comincia a dirle; se la domanda è già partita quelle di passaggio si saltano, e nel Tabù il presentatore tace per tutto il turno.
+
+### Aggiungere battute o nomi
+
+1. Le battute stanno in `server/data/presentatore.json`, per momento di gioco. `{name}` va solo all'inizio; `[tra quadre]` quello che si legge ma non si sente; `(o|a)` maschile e femminile. I nomi stanno in `strumenti/nomi.txt`.
+2. `python3 strumenti/voci.py --modelli CARTELLA` registra quello che manca e toglie quello che non serve più (come procurarsi i modelli è scritto in cima al file).
+3. `npm test` dice se è rimasta qualche battuta senza voce. Finché non la si registra, il gioco la mostra solo nel fumetto.
 
 ## Uscire dalla partita o dalla stanza
 
@@ -172,20 +179,25 @@ quiz-party/
 │   │   ├── TabooPhase.js    # Modalità Tabù: squadre, turni, carta, punti
 │   │   ├── MatchClock.js    # L'orologio della partita: tutte le attese passano di qui, così si può fermare
 │   │   ├── MatchPause.js    # Pausa, ripresa e cambio di gioco
-│   │   └── Host.js          # Battute (e "umori") del presentatore virtuale
+│   │   ├── Host.js          # Il presentatore: sceglie la battuta e non la ripete nella stessa partita
+│   │   └── HostVoice.js     # Quali registrazioni mettere in fila per dirla
 │   ├── data/questions.json  # Le 2631 domande del mazzo principale (+ quelle aggiunte)
 │   ├── data/brainfighting.json  # Gli 885 problemi della fase brainfighting
 │   ├── data/griddata.json   # Archivio soggetti/attributi per le sfide a griglia
 │   ├── data/impostorwords.json  # 400 coppie parola-indizio per la modalità impostore
 │   ├── data/taboowords.json     # 637 carte del Tabù: parola e cinque parole vietate
+│   ├── data/presentatore.json   # Il copione: battute educate e sboccate, momento per momento
+│   ├── data/voci.json       # Elenco delle registrazioni (lo scrive strumenti/voci.py)
 │   ├── data/rosters/        # Rose complete dei 24 club usati nella griglia del calcio
 │   └── scripts/             # Import da CSV, parsing delle categorie Wikipedia, merge dei roster, griglia F1
 ├── public/
 │   ├── index.html            # Schermate + markup del pupazzo SVG
 │   ├── style.css             # Grafica: studio TV di sera, tasti di plastica stile controller
 │   ├── icons.svg             # Icone di modalità e discipline (Phosphor, licenza MIT)
+│   ├── voce/                 # Le registrazioni del presentatore
 │   ├── fonts/                # Lilita One e Rubik, ospitati qui (licenza OFL), niente Google Fonts
 │   └── app.js                # Tutta la logica del client (schermate, socket, pupazzo)
+├── strumenti/                # Registrare la voce: voci.py, elenco-voci.js, nomi.txt
 └── test/                     # Test automatici: `npm test`
 ```
 
@@ -195,7 +207,7 @@ quiz-party/
 npm test
 ```
 
-Otto suite, 374 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Nove suite, 403 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
@@ -204,9 +216,10 @@ Otto suite, 374 controlli, nessuna dipendenza da installare oltre a quelle del p
 - `test_ripetizioni.js` — niente torna nella stessa serata (domande, problemi, griglie, parole, stanze diverse) e il mazzo non contiene doppioni;
 - `test_pausa.js` — partita ferma e ripresa, ultimo rimasto dentro, cambio di gioco con i punti della serata, taglio del torneo a pari punti;
 - `test_rientro.js` — tempo per rispondere, rientro col nome a partita in corso, partita che si ferma se cadono tutti;
-- `test_taboo.js` — mazzo del Tabù, segretezza della carta, mosse, squadre, punti.
+- `test_taboo.js` — mazzo del Tabù, segretezza della carta, mosse, squadre, punti;
+- `test_presentatore.js` — partite intere in ogni gioco senza una battuta ripetuta, ogni battuta con la sua registrazione, maschile e femminile, prese in giro divise tra tutti.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_rientro.js` rientra da telefoni senza memoria, col solo nome: stanza aperta, stanza col codice, telefono spento di colpo, tutti scollegati. `test/e2e_taboo.js` gioca una partita intera a Tabù in cinque. `test/e2e_voce.js` controlla con una voce finta chi parla, quando e che non si parli sopra. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_rientro.js` rientra da telefoni senza memoria, col solo nome: stanza aperta, stanza col codice, telefono spento di colpo, tutti scollegati. `test/e2e_taboo.js` gioca una partita intera a Tabù in cinque. `test/e2e_voce.js` suona le registrazioni vere e controlla chi parla, quando, che non si parli sopra e che taccia al momento giusto. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
@@ -331,7 +344,6 @@ Solo i tipi esaustivi possono fare da intestazione di riga o colonna. L'elenco �
 ## Idee per migliorie future
 
 - Persistenza delle domande su un vero database invece del file JSON.
-- Voce sintetizzata per il presentatore invece del solo testo.
 - Avatar/colori personalizzabili per i giocatori.
 - Uno storico delle partite passate della sessione (non solo il totale cumulativo).
 - Un pulsante "segnala domanda sbagliata" in partita, per raccogliere gli errori trovati giocando.

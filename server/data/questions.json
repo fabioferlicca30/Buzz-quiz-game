@@ -12,7 +12,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "1945": "Nel ’45 la guerra FINIVA, {name}, mica iniziava. Direzione temporale sbagliata."
+      "1945": {"family":"Nel ’45 la guerra FINIVA[, {name}], mica iniziava. Direzione temporale sbagliata.","unfiltered":"{name}, nel quarantacinque la guerra finiva. Hai letto il libro al contrario, capra."}
     }
   },
   {
@@ -41,7 +41,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "1991": "Quello è il crollo dell'URSS, {name}: il Muro era già giù da due anni."
+      "1991": {"family":"Quello è il crollo dell'URSS[, {name}]: il Muro era già giù da due anni.","unfiltered":"{name}, quello è il crollo dell'Unione Sovietica. Il Muro era già in vendita a pezzetti, sveglia."}
     }
   },
   {
@@ -57,7 +57,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "Amerigo Vespucci": "Vespucci ci ha dato solo il nome del continente, {name}: la scoperta è di Colombo."
+      "Amerigo Vespucci": {"family":"Vespucci ci ha dato solo il nome del continente[, {name}]: la scoperta è di Colombo.","unfiltered":"{name}, Vespucci ci ha messo il nome. Colombo ci ha messo la barca, e tu non ci hai messo il cervello."}
     }
   },
   {
@@ -125,7 +125,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "Asdrubale": "Quello era il fratello di Annibale, {name}: bella la confusione in famiglia."
+      "Asdrubale": {"family":"Quello era il fratello di Annibale[, {name}]: bella la confusione in famiglia.","unfiltered":"{name}, quello era il fratello di Annibale. Hai sbagliato pure l'elefante, scommetto."}
     }
   },
   {
@@ -180,7 +180,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "1861": "Quello è il Regno d'Italia, {name}: la Repubblica arriva molto dopo."
+      "1861": {"family":"Quello è il Regno d'Italia[, {name}]: la Repubblica arriva molto dopo.","unfiltered":"{name}, quello è il Regno d'Italia. Per la Repubblica dovevi aspettare un attimo, tipo ottantacinque anni."}
     }
   },
   {
@@ -352,7 +352,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "Rio delle Amazzoni": "Porta più acqua, {name}, ma in lunghezza il Nilo resta avanti."
+      "Rio delle Amazzoni": {"family":"Porta più acqua[, {name}], ma in lunghezza il Nilo resta avanti.","unfiltered":"{name}, porta più acqua ma è più corto. Come te, tanta portata e zero risultati."}
     }
   },
   {
@@ -381,7 +381,7 @@
     ],
     "correctIndex": 3,
     "wrongRoasts": {
-      "Cina": "Sei rimasto informato al 2022, {name}: l'India ha sorpassato la Cina."
+      "Cina": {"family":"Sei rimasto informato al 2022[, {name}]: l'India ha sorpassato la Cina.","unfiltered":"{name}, l'India ha sorpassato la Cina da un pezzo. Ogni tanto accendi la televisione, porca miseria."}
     }
   },
   {
@@ -475,7 +475,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "Sahara": "Il Sahara è il più grande deserto CALDO, {name}: l'Antartide resta un deserto di ghiaccio più grande."
+      "Sahara": {"family":"Il Sahara è il più grande deserto CALDO[, {name}]: l'Antartide resta un deserto di ghiaccio più grande.","unfiltered":"{name}, l'Antartide è un deserto più grande. Lo so, è pieno di ghiaccio. Come la tua testa è piena di niente."}
     }
   },
   {
@@ -686,8 +686,8 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "4": "Quelle sono le zampe di un cane, {name}: un ragno ne ha il doppio.",
-      "6": "Quelle sono le zampe di una formica, {name}, non di un ragno: aracnofobia mancata."
+      "4": {"family":"Quelle sono le zampe di un cane[, {name}]: un ragno ne ha il doppio.","unfiltered":"{name}, quattro zampe ce le ha il cane. Hai mai visto un ragno, o scappi prima?"},
+      "6": {"family":"Quelle sono le zampe di una formica[, {name}], non di un ragno: aracnofobia mancata.","unfiltered":"{name}, sei zampe ce le ha la formica. Contare fino a otto era troppo, eh?"}
     }
   },
   {
@@ -729,7 +729,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "9": "Ancora fermo al 2005, {name}? Plutone non è più un pianeta da un bel po'."
+      "9": {"family":"Ancora fermo al 2005[, {name}]? Plutone non è più un pianeta da un bel po'.","unfiltered":"{name}, Plutone l'hanno cacciato nel duemilasei. Aggiorna quel cervello, che gira ancora coi floppy."}
     }
   },
   {
@@ -914,7 +914,7 @@
     ],
     "correctIndex": 3,
     "wrongRoasts": {
-      "Elio": "L'elio riempie i palloncini, {name}, ma l'universo è fatto soprattutto di idrogeno."
+      "Elio": {"family":"L'elio riempie i palloncini[, {name}], ma l'universo è fatto soprattutto di idrogeno.","unfiltered":"{name}, l'elio sta nei palloncini. E nella tua testa, a quanto pare."}
     }
   },
   {
@@ -1060,7 +1060,7 @@
     ],
     "correctIndex": 3,
     "wrongRoasts": {
-      "Rosa": "Quella è la maglia del Giro d'Italia, {name}: al Tour de France si veste di giallo."
+      "Rosa": {"family":"Quella è la maglia del Giro d'Italia[, {name}]: al Tour de France si veste di giallo.","unfiltered":"{name}, la rosa è del Giro d'Italia. Il Tour è giallo, come la faccia che hai adesso."}
     }
   },
   {
@@ -1167,7 +1167,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Michael Schumacher": "Ci sei quasi, {name}: il record è ex aequo con Hamilton, non suo da solo."
+      "Michael Schumacher": {"family":"Ci sei quasi[, {name}]: il record è ex aequo con Hamilton, non suo da solo.","unfiltered":"{name}, Schumacher divide il record con Hamilton. Tu lo dividi col resto degli scarsi."}
     }
   },
   {
@@ -1196,7 +1196,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "1982": "Quello è il trionfo di Spagna '82, {name}: il primo Mondiale italiano è molto più vecchio."
+      "1982": {"family":"Quello è il trionfo di Spagna '82[, {name}]: il primo Mondiale italiano è molto più vecchio.","unfiltered":"{name}, l'ottantadue è il terzo. Il primo l'hanno vinto prima della televisione, ignorante."}
     }
   },
   {
@@ -1238,7 +1238,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "Tyson Gay": "Gay è arrivato spesso vicino, {name}, ma il record resta di Bolt."
+      "Tyson Gay": {"family":"Gay è arrivato spesso vicino[, {name}], ma il record resta di Bolt.","unfiltered":"{name}, il record è di Bolt. Lo sanno pure i sassi, e i sassi non corrono."}
     }
   },
   {
@@ -1306,7 +1306,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Steven Spielberg": "Spielberg ha fatto altri capolavori, {name}, ma il Titanic è affondato sotto la regia di Cameron."
+      "Steven Spielberg": {"family":"Spielberg ha fatto altri capolavori[, {name}], ma il Titanic è affondato sotto la regia di Cameron.","unfiltered":"{name}, era Cameron. Spielberg con la nave non c'entra un cazzo, lui aveva lo squalo."}
     }
   },
   {
@@ -1361,7 +1361,7 @@
     ],
     "correctIndex": 3,
     "wrongRoasts": {
-      "R2-D2": "Quello viene da un'altra galassia, {name}: Star Wars, mica Pixar."
+      "R2-D2": {"family":"Quello viene da un'altra galassia[, {name}]: Star Wars, mica Pixar.","unfiltered":"{name}, quello è di Guerre Stellari. Hai sbagliato film, galassia e serata."}
     }
   },
   {
@@ -1403,7 +1403,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "Ilvermorny": "Quella è la scuola magica americana, {name}: Harry studiava a Hogwarts, mica oltreoceano."
+      "Ilvermorny": {"family":"Quella è la scuola magica americana[, {name}]: Harry studiava a Hogwarts, mica oltreoceano.","unfiltered":"{name}, quella è la scuola americana. Harry andava a Hogwarts, tu evidentemente da nessuna parte."}
     }
   },
   {
@@ -1627,7 +1627,7 @@
     ],
     "correctIndex": 3,
     "wrongRoasts": {
-      "Rolling Stones": "Altra band leggendaria, {name}, ma quell'album è dei Beatles."
+      "Rolling Stones": {"family":"Altra band leggendaria[, {name}], ma quell'album è dei Beatles.","unfiltered":"{name}, erano i Beatles, porca puttana. I Beatles! Mia nonna sta urlando."}
     }
   },
   {
@@ -1643,7 +1643,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Elvis Presley": "Elvis era il Re del ROCK, {name}. Generi diversi, re diversi."
+      "Elvis Presley": {"family":"Elvis era il Re del ROCK[, {name}]. Generi diversi, re diversi.","unfiltered":"{name}, Elvis era il re del rock. Tu sei il re delle cazzate."}
     }
   },
   {
@@ -1672,7 +1672,7 @@
     ],
     "correctIndex": 3,
     "wrongRoasts": {
-      "Led Zeppelin": "Voce inconfondibile, {name}, ma quella è di Freddie Mercury, non della Zeppelin."
+      "Led Zeppelin": {"family":"Voce inconfondibile[, {name}], ma quella è di Freddie Mercury, non della Zeppelin.","unfiltered":"{name}, quello è Freddie Mercury. Se non riconosci i Queen non ti saluto più."}
     }
   },
   {
@@ -1961,7 +1961,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "Girasole": "Quello dà l'olio di semi, {name}: l'extravergine è tutta un'altra pianta."
+      "Girasole": {"family":"Quello dà l'olio di semi[, {name}]: l'extravergine è tutta un'altra pianta.","unfiltered":"{name}, dal girasole esce l'olio per friggere. Il cervello, per esempio."}
     }
   },
   {
@@ -1990,7 +1990,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Manzo": "Il manzo ti dà la bistecca, {name}, non il prosciutto."
+      "Manzo": {"family":"Il manzo ti dà la bistecca[, {name}], non il prosciutto.","unfiltered":"{name}, dal manzo il prosciutto? Ma chi ti fa la spesa?"}
     }
   },
   {
@@ -2071,7 +2071,7 @@
     ],
     "correctIndex": 3,
     "wrongRoasts": {
-      "Curcuma": "La curcuma è tutt'altra pianta, {name}, anche se il colore un po' inganna."
+      "Curcuma": {"family":"La curcuma è tutt'altra pianta[, {name}], anche se il colore un po' inganna.","unfiltered":"{name}, la curcuma è un'altra pianta. Tu invece sei proprio un vegetale."}
     }
   },
   {
@@ -2269,7 +2269,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Dante Alighieri": "Dante ha scritto la Commedia, {name}, mica un romanzo dell'Ottocento."
+      "Dante Alighieri": {"family":"Dante ha scritto la Commedia[, {name}], mica un romanzo dell'Ottocento.","unfiltered":"{name}, Dante? Quello era all'Inferno, dove ti mando io adesso."}
     }
   },
   {
@@ -2337,7 +2337,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "Creato da Agatha Christie": "Lei ha creato Poirot, {name}, non Sherlock Holmes."
+      "Creato da Agatha Christie": {"family":"Lei ha creato Poirot[, {name}], non Sherlock Holmes.","unfiltered":"{name}, la Christie ha creato Poirot. Un'indagine semplice, e hai arrestato il maggiordomo."}
     }
   },
   {
@@ -2366,7 +2366,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Jules Verne": "Verne scriveva di viaggi straordinari, {name}, ma non di quello col piccolo principe."
+      "Jules Verne": {"family":"Verne scriveva di viaggi straordinari[, {name}], ma non di quello col piccolo principe.","unfiltered":"{name}, Verne no. Ventimila leghe sotto la figura di merda."}
     }
   },
   {
@@ -2590,7 +2590,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Michelangelo": "Michelangelo era un mago dello scalpello, {name}, ma la Gioconda è di Leonardo."
+      "Michelangelo": {"family":"Michelangelo era un mago dello scalpello[, {name}], ma la Gioconda è di Leonardo.","unfiltered":"{name}, la Gioconda è di Leonardo. Adesso capisco perché ride."}
     }
   },
   {
@@ -2606,7 +2606,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "Raffaello": "Raffaello dipingeva nelle stanze accanto, {name}: la volta è opera di Michelangelo."
+      "Raffaello": {"family":"Raffaello dipingeva nelle stanze accanto[, {name}]: la volta è opera di Michelangelo.","unfiltered":"{name}, era Michelangelo. Raffaello al massimo è quello al cocco."}
     }
   },
   {
@@ -2908,7 +2908,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "Steve Jobs": "Quello ha fondato Apple, {name}: aziende rivali, mica la stessa."
+      "Steve Jobs": {"family":"Quello ha fondato Apple[, {name}]: aziende rivali, mica la stessa.","unfiltered":"{name}, Jobs ha fatto la Apple. Morso alla mela sbagliata, genio."}
     }
   },
   {
@@ -2989,7 +2989,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Bill Gates": "Quello ha fondato Microsoft, {name}: aziende rivali, non la stessa."
+      "Bill Gates": {"family":"Quello ha fondato Microsoft[, {name}]: aziende rivali, non la stessa.","unfiltered":"{name}, Gates ha fatto Microsoft. Anche il tuo cervello mi sa che gira su Vista."}
     }
   },
   {
@@ -3044,7 +3044,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "Java": "Java prende il nome dal caffè, {name}, mica da un serpente."
+      "Java": {"family":"Java prende il nome dal caffè[, {name}], mica da un serpente.","unfiltered":"{name}, Java viene dal caffè. Quello che ti serviva prima di rispondere."}
     }
   },
   {
@@ -3060,7 +3060,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "Elon Musk": "Musk non ha fondato Google, {name}, anche se sembra volerci provare con tutto il resto."
+      "Elon Musk": {"family":"Musk non ha fondato Google[, {name}], anche se sembra volerci provare con tutto il resto.","unfiltered":"{name}, Musk no. Non ha inventato tutto lui, anche se te lo racconta."}
     }
   },
   {
@@ -3128,7 +3128,7 @@
     ],
     "correctIndex": 3,
     "wrongRoasts": {
-      "Bill Gates": "Gates ha fondato Microsoft, {name}: il web è tutta un'altra storia, nata al CERN."
+      "Bill Gates": {"family":"Gates ha fondato Microsoft[, {name}]: il web è tutta un'altra storia, nata al CERN.","unfiltered":"{name}, il web è nato al CERN. Tu invece sei nato in un cavo staccato."}
     }
   },
   {
@@ -3248,7 +3248,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "Albert Einstein": "Einstein ha fatto la relatività, {name}: la gravitazione classica è di Newton."
+      "Albert Einstein": {"family":"Einstein ha fatto la relatività[, {name}]: la gravitazione classica è di Newton.","unfiltered":"{name}, Einstein ha fatto la relatività. La gravità è di Newton, e ti è appena caduta addosso."}
     }
   },
   {
@@ -3589,7 +3589,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "Cubo": "Il cubo eleva alla terza, {name}, il quadrato alla seconda: non sono la stessa cosa."
+      "Cubo": {"family":"Il cubo eleva alla terza[, {name}], il quadrato alla seconda: non sono la stessa cosa.","unfiltered":"{name}, il cubo è alla terza. Le elementari le hai fatte in seconda, e poi basta."}
     }
   },
   {
@@ -3852,7 +3852,7 @@
     ],
     "correctIndex": 1,
     "wrongRoasts": {
-      "100": "Il sistema metrico decimale è ottimo, {name}, ma gli orologi non lo usano."
+      "100": {"family":"Il sistema metrico decimale è ottimo[, {name}], ma gli orologi non lo usano.","unfiltered":"{name}, cento secondi in un minuto? Ma dove vivi, su Marte?"}
     }
   },
   {
@@ -3881,7 +3881,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "28": "Quello è un anno normale, {name}: stiamo parlando di un anno bisestile."
+      "28": {"family":"Quello è un anno normale[, {name}]: stiamo parlando di un anno bisestile.","unfiltered":"{name}, ventotto è l'anno normale. Bisestile vuol dire uno in più. In più, capito?"}
     }
   },
   {
@@ -3923,7 +3923,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "6 gennaio": "Quella è l'Epifania, {name}: tutte le feste levano qualcosa, ma non lo stesso giorno."
+      "6 gennaio": {"family":"Quella è l'Epifania[, {name}]: tutte le feste levano qualcosa, ma non lo stesso giorno.","unfiltered":"{name}, il sei gennaio è la Befana. A te porta il carbone, e pure poco."}
     }
   },
   {
@@ -3965,7 +3965,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "Alfabeto Morse": "Il Morse è fatto di punti e linee, {name}, mica di parole come Alfa e Bravo."
+      "Alfabeto Morse": {"family":"Il Morse è fatto di punti e linee[, {name}], mica di parole come Alfa e Bravo.","unfiltered":"{name}, il Morse è punti e linee. Come il tuo encefalogramma, ma con meno punti."}
     }
   },
   {
@@ -4475,7 +4475,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Rossa": "Quella significa \"fermate tutto\", {name}, non \"hai vinto\"."
+      "Rossa": {"family":"Quella significa \"fermate tutto\"[, {name}], non \"hai vinto\".","unfiltered":"{name}, rossa vuol dire fermi tutti. Tu ti sei fermato in prima elementare."}
     }
   },
   {
@@ -4621,7 +4621,7 @@
     ],
     "correctIndex": 0,
     "wrongRoasts": {
-      "Mercedes": "Dominio recente, {name}, ma il record storico resta tutto Ferrari."
+      "Mercedes": {"family":"Dominio recente[, {name}], ma il record storico resta tutto Ferrari.","unfiltered":"{name}, il record è della Ferrari. In Emilia per una risposta così ti tolgono la residenza."}
     }
   },
   {
@@ -5079,7 +5079,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "9": "Quella è una squadra di basket a cui mancano due giocatori, {name}."
+      "9": {"family":"Quella è una squadra di basket a cui mancano due giocatori[, {name}].","unfiltered":"{name}, nove? Due erano al bar, cazzo?"}
     }
   },
   {
@@ -5121,7 +5121,7 @@
     ],
     "correctIndex": 2,
     "wrongRoasts": {
-      "Giallo": "Il giallo è solo l'ammonizione, {name}: quello rosso ti manda sotto la doccia."
+      "Giallo": {"family":"Il giallo è solo l'ammonizione[, {name}]: quello rosso ti manda sotto la doccia.","unfiltered":"{name}, il giallo è l'ammonizione. Il rosso è quello che ti do io adesso."}
     }
   },
   {
@@ -5280,7 +5280,7 @@
     ],
     "correctIndex": 3,
     "wrongRoasts": {
-      "Inter": "Ci vai vicino, {name}, ma il record scudetti resta bianconero."
+      "Inter": {"family":"Ci vai vicino[, {name}], ma il record scudetti resta bianconero.","unfiltered":"{name}, la Juve. Lo so, dà fastidio. Ma anche la tua risposta."}
     }
   },
   {

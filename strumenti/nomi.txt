@@ -1,0 +1,33 @@
+# Nomi che il presentatore sa pronunciare. m = maschile, f = femminile. Per aggiungerne uno basta
+# scriverlo qui e rilanciare strumenti/voci.py (vedi RIPRENDI-DA-QUI.md).
+m Abramo Achille Adam Adriano Agostino Alan Alberto Albi Aldo Ale Alessandro Alessio Alex Alfio Alfonso Alfredo Amedeo Amir Andrea Andre Andri Angelo Annibale Antonio Anto Aristide Armando Arturo Attilio Augusto Aurelio
+m Baldo Bartolomeo Basilio Battista Beniamino Benito Benny Bernardo Beppe Biagio Bilal Boris Brando Brian Bruno Bubu Bomber
+m Calogero Camillo Carlo Carletto Carmelo Carmine Cesare Christian Ciccio Ciro Claudio Corrado Cosimo Costantino Cristian Cristiano Cristoforo Checco Chicco
+m Damiano Daniel Daniele Dani Danilo Dante Dario Dave David Davide Demetrio Denis Diego Dino Domenico Donato Duccio Dado
+m Edo Edoardo Efrem Egidio Elia Elio Emanuele Emi Emiliano Emilio Enea Ennio Enrico Enzo Eric Ermanno Ernesto Eros Ettore Eugenio Ezio
+m Fabio Fabiano Fabri Fabrizio Fausto Fede Federico Felice Ferdinando Ferruccio Filippo Fili Filo Flavio Franco Francesco Fra Franci Franz Fulvio
+m Gabriele Gabri Gaetano Gaspare Gennaro Gerardo Geppo Giacomo Giancarlo Gianfranco Gianluca Gianluigi Gianmarco Gianni Gianpaolo Giampaolo Giampiero Gigi Gino Gio Giordano Giorgio Giosuè Giovanni Giuliano Giulio Giuseppe Goffredo Graziano Gregorio Greg Guglielmo Guido Gustavo Giangi
+m Hamza Hassan Ibrahim Igor Ignazio Ilario Ivan Ivano Ivo Isacco Italo Jack Jacopo Jacky James Jimmy Joe John Johnny Jonathan Jonny Joshua Josè Kevin Karim Kristian
+m Lapo Leandro Leo Leonardo Leone Leopoldo Livio Lollo Lele Lorenzo Lore Loris Luca Luciano Lucio Ludovico Luigi Lupo Luis Lukas
+m Manfredi Manlio Manolo Manuel Manu Marcello Marco Mariano Mario Marino Marti Martino Massimiliano Massimo Max Mattia Matti Matteo Matte Maurizio Mauro Mehdi Michael Michelangelo Michele Miki Mike Milo Mino Mirco Mirko Mohamed Momo Moreno
+m Nando Natale Nathan Nazario Nello Nereo Niccolò Nicholas Nicola Nicolas Nicolò Nico Nino Noah Norberto Omar Orazio Oreste Orlando Oscar Osvaldo Ottavio Otto
+m Palmiro Paolo Paolino Pasquale Pasqui Patrick Patrizio Pedro Peppe Piero Pier Pierluigi Pierpaolo Pietro Piergiorgio Pino Pippo Pippi Primo Puccio
+m Quirino Raffaele Raffa Ramon Raul Remo Renato Renzo Riccardo Ricky Ricca Richard Rino Rinaldo Roby Roberto Robi Rocco Rodolfo Rodrigo Romano Romeo Romolo Ruben Ruggero Rudy
+m Sabatino Said Salvatore Salvo Sam Samuel Samuele Samu Sandro Santo Santi Savino Saverio Sebastiano Seba Sergio Silvano Silvestro Silvio Simone Simo Spartaco Stefano Ste Steve Stefan Sasha
+m Tancredi Teo Teodoro Thomas Tiziano Tito Tobia Tommaso Tommy Tomas Tony Totò Tullio Ubaldo Ugo Umberto Valentino Valerio Valter Vasco Victor Vincenzo Vince Virgilio Vito Vittorio Vitto Vladimir Walter William Willy Yassin Youssef Yuri Zeno Zac
+m Zio Capo Boss Prof Doc Nonno Papà Presidente Mister Bro Rambo Rocky
+f Ada Adele Adelaide Adriana Agata Agnese Aisha Alba Alessandra Alessia Alexandra Alice Alina Allegra Amalia Amanda Ambra Amelia Amina Ana Anastasia Angela Angelica Anita Anna Annalisa Annarita Annamaria Antonella Antonia Antonietta Arianna Ari Asia Assunta Aurora Azzurra
+f Barbara Bea Beatrice Bebe Benedetta Bene Berta Betta Bianca Brenda Brigida Bruna
+f Camilla Cami Carla Carlotta Carmela Carmen Carola Carolina Caro Caterina Cate Cecilia Ceci Celeste Chiara Chia Cinzia Clara Clarissa Claudia Clelia Concetta Consuelo Cri Cristina Cristiana
+f Daisy Dalila Daniela Debora Deborah Denise Desirée Diana Diletta Domenica Donatella Dora Doriana
+f Elena Ele Eleonora Elettra Eliana Elisa Eli Elisabetta Eloisa Elsa Emanuela Emily Emma Enrica Erica Erika Ester Eva Evelina Eugenia
+f Fabiana Fabiola Fatima Federica Fernanda Fiamma Filomena Fiorella Fiorenza Flaminia Flavia Flora Floriana Franca Francesca Francy Fulvia
+f Gabriella Gaia Gemma Genoveffa Germana Ginevra Gine Gioia Giorgia Giovanna Giuditta Giulia Giuli Giuliana Giulietta Giuseppina Giusy Glenda Gloria Grazia Graziella Greta Guenda
+f Ida Ilaria Ila Ilenia Imma Ines Ingrid Irene Iris Irma Isabella Isa Isotta Ivana Jasmine Jennifer Jenny Jessica Jessi Jole Julia Karen Karima Katia Katy Kim
+f Lara Laura Lavinia Lea Leila Letizia Lety Licia Lidia Lilli Liliana Lina Linda Lisa Livia Loredana Lorella Lorena Loretta Luana Lucia Luciana Lucilla Lucrezia Ludovica Ludo Luisa Luna Lulù
+f Maddalena Mafalda Mara Marcella Margherita Marghe Maria Marianna Mariangela Maria Chiara Marica Marika Marilena Marina Mariella Marisa Marta Marti Martina Mary Marzia Matilde Maura Melania Melissa Mery Michela Milena Mina Miriam Mirella Moira Monica Morena
+f Nadia Naomi Natalia Natasha Nena Nicole Nicoletta Nina Noemi Norma Nora Olga Olimpia Olivia Ornella Orsola Ottavia
+f Pamela Paola Patrizia Penelope Petra Piera Pina Priscilla Rachele Raffaella Ramona Rebecca Regina Renata Rita Roberta Romina Rosa Rosalba Rosalia Rosanna Rosaria Rosi Rossana Rossella Ross
+f Sabina Sabrina Samanta Samantha Samira Sandra Sara Sarah Sasà Serena Sere Silvana Silvia Sissi Simona Sofia Sofi Sonia Stefania Stefy Stella Susanna Susy Sveva
+f Tamara Tania Tatiana Tea Tecla Teresa Terry Tina Tiziana Tosca Valentina Vale Valeria Vanessa Vania Vera Veronica Vero Viola Violetta Virginia Viri Vittoria Viviana Wanda Yasmin Ylenia Zaira Zoe
+f Zia Mamma Prof Doc Nonna Regina Principessa

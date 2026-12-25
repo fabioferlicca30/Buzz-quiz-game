@@ -1,12 +1,12 @@
 {
   "name": "quiz-party",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Quiz party multiplayer da salotto: quiz a eliminazione, sfida finale a buzzer e griglie, modalità Impostore - Express + Socket.io",
   "main": "server/server.js",
   "type": "commonjs",
   "scripts": {
     "start": "node server/server.js",
-    "test": "node test/test_reconnect_ready.js && node test/test_brainfight_rules.js && node test/test_impostor.js && node test/test_impostor_phase.js && node test/test_ripetizioni.js && node test/test_pausa.js && node test/test_rientro.js && node test/test_taboo.js",
+    "test": "node test/test_reconnect_ready.js && node test/test_brainfight_rules.js && node test/test_impostor.js && node test/test_impostor_phase.js && node test/test_ripetizioni.js && node test/test_pausa.js && node test/test_rientro.js && node test/test_taboo.js && node test/test_presentatore.js",
     "import-csv": "node server/scripts/importCsv.js"
   },
   "engines": {

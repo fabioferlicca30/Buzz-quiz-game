@@ -13,7 +13,6 @@
 
 const { MatchClock, leftAfterPause } = require('./MatchClock');
 const { MIN_PLAYERS } = require('./ImpostorGame');
-const host = require('./Host');
 
 // Chi esce e viene eliminato perché il round comincia senza di lui, se entro questo tempo escono
 // anche gli altri, stava solo uscendo per primo: alla ripresa è di nuovo in gara.
@@ -129,7 +128,7 @@ const MatchPause = {
     this.goOnWithout.clear();
     this.renewGrace(); // chi ha ancora il telefono in tasca ha di nuovo un minuto per arrivare
     this.unfreeze();
-    io.to(this.code).emit('host:say', host.say('matchResumed', {}, { mode: this.hostMode }));
+    this.hostSays(io, 'matchResumed');
     return true;
   },
 

@@ -1,0 +1,1155 @@
+{
+ "lines": {
+  "welcome": {
+   "family": [
+    "Bentornati al vostro quiz preferito, io sono il vostro presentatore virtuale e oggi ho voglia di mettervi in difficoltà!",
+    "Ok gente, sistemate i cervelli in modalità competizione: si comincia!",
+    "Niente scuse, niente aiuti da internet: solo voi, io e qualche domanda cattiva.",
+    "Bentornati! Ho passato la notte a scegliere le domande più insidiose apposta per voi.",
+    "Si comincia! Ricordatevi: qui non vince chi è simpatico, vince chi risponde giusto."
+   ],
+   "unfiltered": [
+    "Eccovi qua, branco di falliti. Stasera vi prendo per il culo uno per uno, con calma.",
+    "Bentornati, teste di cazzo. Spegnete il telefono e accendete il cervello, chi ce l'ha.",
+    "Buonasera, manica di capre. Ho preparato delle domande facili, così fate ancora più schifo.",
+    "Si comincia. Vi avviso: io non sono qui per farvi divertire, sono qui per umiliarvi.",
+    "Ma guarda chi si rivede, il club degli scarsi. Mettetevi comodi, che ci si fa male.",
+    "Benvenuti allo spettacolo più triste della serata: voi che provate a pensare.",
+    "Allora, stronzi, siete pronti? No che non siete pronti. Partiamo lo stesso.",
+    "Ho visto criceti con più cultura generale di voi. Vediamo se mi smentite. Spoiler: no.",
+    "Eccoci. Stasera uno di voi vince, e tutti gli altri si ricordano perché non vengono mai invitati.",
+    "Bentornati. Ho abbassato le aspettative, e sono sicuro che riuscirete a deludermi comunque.",
+    "Silenzio in sala, coglioni. Parla uno intelligente, e poi tocca a voi.",
+    "Si gioca. Chi arriva ultimo stasera offre da bere, così almeno serve a qualcosa."
+   ]
+  },
+  "lobbyJoin": {
+   "family": [
+    "{name}, accomodati, stavamo giusto parlando di te.",
+    "{name}, finalmente. Ora sì che si ragiona.",
+    "{name}, che onore. Speriamo sia reciproco.",
+    "{name}, un altro sfidante. O un'altra vittima.",
+    "{name}, entra pure, le domande non mordono. Quasi mai."
+   ],
+   "unfiltered": [
+    "{name}, sei arrivat(o|a) anche tu. E io che speravo in una bella serata.",
+    "{name}. Perfetto, si è appena abbassato il livello della stanza.",
+    "{name}, ma chi cazzo ti ha invitato?",
+    "{name}. Bene, adesso abbiamo anche il fanalino di coda.",
+    "{name}, accomodati. La sedia degli scarsi è quella in fondo.",
+    "{name}. Oh no. No, no, no. Vabbè, ormai è dentro.",
+    "{name}, pensavo che dopo l'ultima figura di merda avessi cambiato città.",
+    "{name}. Un altro cervello in prestito, e pure senza garanzia.",
+    "{name}, benvenut(o|a). Il cesso è in fondo a destra, il talento invece non ce l'abbiamo.",
+    "{name}. Ecco, quest(o|a) (lo|la) prendo di mira tutta la sera, me lo sento.",
+    "{name}, ti stavamo aspettando. Serviva qualcuno da battere facile.",
+    "{name}. Signori, è arrivata la zavorra.",
+    "{name}, non toccare niente, non rompere niente, e soprattutto non pensare, che ti fa male.",
+    "{name}. Ma che bella faccia. Peccato per quello che c'è dietro.",
+    "{name}, spero che almeno tu abbia portato da bere, perché di aiuto non ne dai.",
+    "{name}. Applausi. No, scherzo, non applaudite.",
+    "{name}, stasera ti distruggo. Niente di personale. Anzi, sì.",
+    "{name}. E con questo siamo ufficialmente una seduta di gruppo."
+   ]
+  },
+  "questionIntro": {
+   "family": [
+    "Ecco a voi la prossima domanda, fatemi vedere quanto siete svegli.",
+    "Occhi aperti, cervello acceso: si parte!",
+    "Questa qui sembra facile... o forse no.",
+    "Attenzione, tra poco qualcuno di voi si pentirà di aver risposto di fretta.",
+    "Pronti? Tre, due, uno... soffrite.",
+    "Questa domanda separa i campioni dai turisti. Vediamo chi è chi.",
+    "Ne ho scelta apposta una cattiva, tanto per gradire."
+   ],
+   "unfiltered": [
+    "Occhio a questa. Anzi, no, tanto la sbagliate.",
+    "Domanda nuova, solita figura di merda in arrivo.",
+    "Questa la sa pure mio cugino, e mio cugino mangia la colla.",
+    "Leggete piano, che le parole lunghe vi confondono.",
+    "Forza, fatemi ridere.",
+    "Avanti, rovinatemi anche questa.",
+    "Questa è facile. Quindi preparatevi alla vergogna.",
+    "Cervelli accesi. Dai, almeno il pilota automatico.",
+    "Vediamo chi spara la cazzata più grossa.",
+    "Questa l'ho fatta a un cane. Ha preso il biscotto.",
+    "Concentratevi, che dopo date la colpa al telefono.",
+    "Su, premete un tasto a caso come fate sempre.",
+    "Questa divide chi ha studiato da voi.",
+    "Pronti a sbagliare con sicurezza? Via.",
+    "Se sbagliate questa, vi tolgo il saluto.",
+    "Prossima. Cercate di non farvi male.",
+    "Domanda per gente sveglia. Cioè, per nessuno qui.",
+    "Questa era in seconda elementare. Quindi alcuni di voi non ci sono arrivati.",
+    "Dai che ce la fate. No, non è vero, ma suona bene.",
+    "Attenzione, contiene cultura. Può dare allergia.",
+    "Questa la sbagliate in tre. Ho già i nomi.",
+    "Occhi sullo schermo e dita fuori dal naso.",
+    "Vi do un aiuto: la risposta giusta è una delle quattro. Di più non posso.",
+    "Ecco, adesso voglio sentire il rumore degli ingranaggi. Arrugginiti.",
+    "Tenetevi forte, che arriva la strage.",
+    "Rispondete come se vostra madre vi stesse guardando. E fosse già delusa."
+   ]
+  },
+  "correctFast": {
+   "family": [
+    "{name} risponde alla velocità della luce, e pure giusto! Impressionante.",
+    "{name} in testa: velocità e cervello, che combinazione pericolosa.",
+    "{name} ha premuto il pulsante così in fretta che ho sentito il fumo.",
+    "{name}, hai risposto prima ancora che finissi di leggere la domanda.",
+    "{name}, oggi sembra che tu abbia un motore di ricerca nel cervello."
+   ],
+   "unfiltered": [
+    "{name}, velocissim(o|a) e pure giusto. Chi cazzo sei, e cosa ne hai fatto di quell(o|a) ver(o|a)?",
+    "{name}, brav(o|a). Adesso però non fare quella faccia da stronz(o|a).",
+    "{name} risponde subito e ci prende. Gli altri si vergognino, in silenzio.",
+    "{name}, o sei un genio o stai barando. E un genio non sei.",
+    "{name}, che scheggia. Goditela, che alla prossima torni una capra.",
+    "{name}, giusto e in un lampo. Vedi che quando non pensi vai meglio?",
+    "{name}, ne hai azzeccata una. Vuoi la medaglia o ti basta il biscotto?",
+    "{name}, la sapevi davvero? Mi stai rovinando tutte le battute, cazzo.",
+    "{name} vi ha appena preso tutti a schiaffi. Dite grazie.",
+    "{name}, prima ancora che gli altri finissero di leggere. È lettura, mica magia.",
+    "{name}, complimenti. Si vede che non hai una vita sociale.",
+    "{name}, culo o cervello? Culo. Sicuramente culo.",
+    "{name}, giusto. Ora respira, che ti si è acceso l'unico neurone.",
+    "{name} corre e gli altri strisciano. Uno spettacolo pietoso, il vostro.",
+    "{name}, risposta perfetta. Non ti ci abituare, che porta sfiga.",
+    "{name}, sei un fenomeno. Tra i peggiori, ma un fenomeno."
+   ]
+  },
+  "correctSlow": {
+   "family": [
+    "{name} ce l'ha fatta, con calma ma ce l'ha fatta.",
+    "Meglio tardi che mai[, {name}]!",
+    "{name} risponde giusto, anche se sembrava stesse consultando un'enciclopedia mentale.",
+    "{name} ha risposto giusto all'ultimo secondo utile: complimenti ai riflessi cardiaci.",
+    "{name}, passo da lumaca e precisione da cecchino."
+   ],
+   "unfiltered": [
+    "{name}, giusto, ma con che fatica. Sembravi sul cesso.",
+    "{name}, ci sei arrivat(o|a). Ho fatto in tempo a invecchiare.",
+    "{name}, giusta. Peccato che nel frattempo sia cambiata stagione.",
+    "{name}, meglio tardi che mai. No, anzi, muoviti la prossima volta, porca miseria.",
+    "{name}, ci hai pensato così tanto che ho sentito puzza di bruciato.",
+    "{name}, risposta esatta. Anche un orologio rotto ci prende due volte al giorno.",
+    "{name}, giusto all'ultimo secondo. Sudi freddo, si vede da qui.",
+    "{name}, brav(o|a). Lent(o|a) come la fame, ma brav(o|a).",
+    "{name}, l'hai presa. Per sbaglio, ma l'hai presa.",
+    "{name}, un punto. Mettilo in cornice, che non ne vedrai molti.",
+    "{name}, giusta. Il cervello ha fatto rumore di modem, ma è partito.",
+    "{name}, ce l'hai fatta. Tua mamma stasera piange, ma di gioia, per una volta.",
+    "{name}, corretto. Ti ho visto contare sulle dita, comunque.",
+    "{name}, giusto. La fortuna aiuta gli audaci, e pure gli ignoranti."
+   ]
+  },
+  "wrongSpecific": {
+   "family": [
+    "{name}[, «{answer}»]... no. Proprio no. Ma va bene, ridiamoci su.",
+    "{name}[, «{answer}»?] Era una trappola, e ci sei cascat(o|a) in pieno.",
+    "{name} tenta il colpo di fortuna e fallisce miseramente.",
+    "{name}[, «{answer}».] Risposta coraggiosa. Sbagliata, ma coraggiosa.",
+    "{name}, complimenti: hai trovato una risposta sbagliata con incredibile precisione.",
+    "{name}[, «{answer}»?] Con tutto il rispetto, ma dove l'hai presa, al mercato?",
+    "{name} risponde e sbaglia. Il pubblico a casa, cioè nessuno, piange.",
+    "{name}[, «{answer}».] Un applauso, per aver sbagliato con tanta sicurezza.",
+    "{name}[, «{answer}»?] Io un dubbio ce l'avrei avuto. Tu a quanto pare no.",
+    "{name}[, «{answer}».] Sbagliato. Ma tranquill(o|a), nessuno si aspettava di meglio.",
+    "{name}[, «{answer}».] Imbarazzante.",
+    "{name}[, «{answer}».] Non commento oltre.",
+    "{name}[, «{answer}».] E lo dice pure con convinzione.",
+    "{name} ha puntato tutto sulla risposta sbagliata. Ha perso."
+   ],
+   "unfiltered": [
+    "{name}[, «{answer}»?] Ma che cazzo dici?",
+    "{name}[, «{answer}»?] Ma ti sei bevut(o|a) il cervello col ghiaccio?",
+    "{name}[, «{answer}»?] L'hai letta nei fondi del cesso, questa?",
+    "{name}[, «{answer}».] Complimenti, una cazzata così non si sente tutti i giorni.",
+    "{name}[, «{answer}».] Nemmeno mia nonna ubriaca. E mia nonna è morta.",
+    "{name}[, «{answer}»?] Hai il cervello di una ciabatta bagnata. E la ciabatta si è offesa.",
+    "{name}[, «{answer}».] Io ti voglio bene, ma tu sei proprio una capra.",
+    "{name}[, «{answer}»?] Ma chi ti ha dato la terza media, il salumiere?",
+    "{name}[, «{answer}».] Che figura di merda. Davanti a tutti, poi.",
+    "{name}[, «{answer}»?] Se l'ignoranza facesse male, tu urleresti tutto il giorno.",
+    "{name}[, «{answer}».] Hai sbagliato con una sicurezza che fa quasi invidia, testa di cazzo.",
+    "{name}[, «{answer}»?] Mi stai prendendo per il culo o sei proprio così?",
+    "{name}[, «{answer}».] Una scimmia bendata ci metteva meno e faceva meglio.",
+    "{name}[, «{answer}».] Ti prego, non riprodurti.",
+    "{name}[, «{answer}»?] Spiegami il ragionamento. No, anzi, risparmiamelo.",
+    "{name}[, «{answer}».] Il tuo unico neurone si è licenziato per la vergogna.",
+    "{name}[, «{answer}».] Porca puttana, era l'unica che non si poteva dire.",
+    "{name}[, «{answer}»?] Tu sei la prova che si può vivere benissimo senza cervello.",
+    "{name}[, «{answer}».] Ho sentito stronzate migliori alle tre di notte fuori da un kebabbaro.",
+    "{name}[, «{answer}».] Sei utile come un preservativo bucato.",
+    "{name}[, «{answer}»?] A scuola ci andavi solo per la merenda, vero?",
+    "{name}[, «{answer}».] Complimenti, sei riuscit(o|a) a farmi vergognare, e io sono un pupazzo.",
+    "{name}[, «{answer}».] Hai la cultura generale di un sasso. Di un sasso scemo.",
+    "{name}[, «{answer}»?] Ma vaffanculo, dai.",
+    "{name}[, «{answer}».] Quando distribuivano l'intelligenza eri in coda per le patatine.",
+    "{name}[, «{answer}».] Se la stupidità volasse, tu saresti un aeroporto.",
+    "{name}[, «{answer}»?] No, seriamente, chi ti veste la mattina?",
+    "{name}[, «{answer}».] Ho visto gabinetti dell'autogrill con più dignità di questa risposta.",
+    "{name}[, «{answer}».] Brav(o|a). Adesso siediti, stai zitt(o|a) e rifletti su cosa hai fatto.",
+    "{name}[, «{answer}».] Un applauso. Con una mano sola. In faccia.",
+    "{name}[, «{answer}»?] Cristallino. Cristallino che non capisci un cazzo.",
+    "{name}[, «{answer}».] Fai così schifo che ormai è uno stile.",
+    "{name}[, «{answer}».] La risposta giusta era lì accanto, e tu niente, dritto nella merda.",
+    "{name}[, «{answer}».] Io boh. Cioè, proprio boh.",
+    "{name}[, «{answer}»?] Hai risposto col culo, si sente dall'odore.",
+    "{name}[, «{answer}».] Con te hanno buttato lo stampo. E anche le istruzioni.",
+    "{name}[, «{answer}».] Se ti do un'altra possibilità sbagli pure quella, scommettiamo?",
+    "{name}[, «{answer}».] Che pena. Una pena sincera, dal profondo del cuore.",
+    "{name}[, «{answer}».] Meno uno. Che è anche il tuo quoziente intellettivo.",
+    "{name}[, «{answer}»?] I tuoi insegnanti stanno bevendo, in questo momento.",
+    "{name}[, «{answer}».] Hai toccato il fondo e ti sei mess(o|a) a scavare, coglione.",
+    "{name}[, «{answer}».] Neanche a farlo apposta. Anzi, dimmi che l'hai fatto apposta, ti prego.",
+    "{name}[, «{answer}».] Un giorno ne rideremo. Io ne rido già adesso.",
+    "{name}[, «{answer}»?] Ti hanno fatto cadere da piccol(o|a), o ti sei lanciat(o|a) da sol(o|a)?"
+   ]
+  },
+  "wrongStreak": {
+   "family": [
+    "{name}, ancora? La serie si allunga, e non è una bella serie.",
+    "{name}, prima o poi una la prendi. La statistica è dalla tua parte.",
+    "{name}, un'altra sbagliata. Io continuo a crederci, però da più lontano."
+   ],
+   "unfiltered": [
+    "{name}, un'altra. Ma lo fai apposta o è proprio un talento?",
+    "{name}, tre di fila. A questo punto rispondi a caso, che migliori.",
+    "{name}, basta. Ti prego, basta. Posa il telefono.",
+    "{name}, stai collezionando figure di merda. Ti manca solo l'album.",
+    "{name}, ne sbagli così tante che sto pensando di dedicarti una categoria.",
+    "{name}, ancora? Hai rotto il cazzo, davvero.",
+    "{name}, sei in serie positiva. Di stronzate, però.",
+    "{name}, se continui così ti mando a casa con un biglietto per i tuoi genitori.",
+    "{name}, a questo punto sbagliare è il tuo lavoro. E sei pure sottopagat(o|a).",
+    "{name}, ormai sei una certezza. Come le tasse, ma più triste.",
+    "{name}, ne hai presa una, stasera? Una? No, eh.",
+    "{name}, continua così e ti intitolano una rotonda. Senza uscite.",
+    "{name}, hai sbagliato di nuovo. Volevo dire qualcosa di nuovo anch'io, ma sei tu che ti ripeti.",
+    "{name}, il tuo cervello è in ferie, e non ha lasciato il numero."
+   ]
+  },
+  "timeout": {
+   "family": [
+    "{name} è rimasto in silenzio, forse ha perso la connessione con il proprio cervello.",
+    "{name} si è bloccato come Windows Vista.",
+    "{name}, il tempo è scaduto: strategia o panico?",
+    "{name}, non è bastato? Forse serviva una settimana."
+   ],
+   "unfiltered": [
+    "{name}, sveglia, cazzo! Era una domanda, non un quadro.",
+    "{name}, fissavi lo schermo come una mucca che guarda passare il treno.",
+    "{name}, tempo scaduto. Sei mort(o|a)? No, giusto per sapere.",
+    "{name}, zero risposte. Almeno non hai detto cazzate, per una volta.",
+    "{name}, ti sei cagat(o|a) sotto, di' la verità.",
+    "{name}, quattro tasti. Quattro. E non ne hai premuto nemmeno uno.",
+    "{name}, il pulsante non morde, imbranat(o|a).",
+    "{name}, stavi pensando? Si sentiva solo il vento.",
+    "{name}, hai fatto scena muta. La scena più bella della tua serata.",
+    "{name}, ci sei? Pronto? C'è qualcuno in quella testa?",
+    "{name}, il tempo vola, e tu sei rimasto a terra come un piccione zoppo.",
+    "{name}, nemmeno a caso? Ma che cazzo ci fai qui?",
+    "{name}, ti sei bloccat(o|a) peggio di una stampante.",
+    "{name}, la prossima volta ti mando la domanda per posta, con calma.",
+    "{name}, pure una pianta grassa avrebbe reagito prima.",
+    "{name}, stavi guardando il telefono? Ce l'avevi in mano, porca miseria.",
+    "{name}, il silenzio è d'oro. Nel tuo caso è solo ignoranza.",
+    "{name}, complimenti, sei riuscit(o|a) a perdere contro un cronometro."
+   ]
+  },
+  "everyoneWrong": {
+   "family": [
+    "Nessuno ha risposto bene? Questa domanda era davvero cattiva, lo ammetto.",
+    "Un disastro collettivo. Complimenti a tutti, in negativo.",
+    "Zero su tutti. Siete sicuri di essere venuti qui per giocare e non per riposarvi il cervello?",
+    "Che spettacolo di ignoranza generale, mi commuovo quasi."
+   ],
+   "unfiltered": [
+    "Tutti sbagliati. Tutti! Siete una manica di coglioni, e lo dico con affetto.",
+    "Zero. Zero spaccato. Ma vi siete messi d'accordo?",
+    "Nessuno. Neanche uno. Mi vergogno io per voi, e io non ho nemmeno la faccia.",
+    "Incredibile, avete sbagliato tutti. Un'orchestra di capre.",
+    "Ma porca puttana, neanche per sbaglio?",
+    "Tutti nella merda insieme. Che bel gruppo unito.",
+    "Fate talmente schifo che la domanda si è scusata.",
+    "Un disastro. Se foste una squadra, vi retrocederebbero ai videogiochi.",
+    "Nessuno la sapeva. In compenso nessuno si vergogna, vedo.",
+    "Siete la prova vivente che la scuola dell'obbligo non basta.",
+    "Tutti sbagliati. Io mollo tutto e vado a presentare i cruciverba.",
+    "Avete fatto cagare in coro. A quattro voci, bellissimo.",
+    "Zero su tutti. Ma cosa ci venite a fare, a scaldare il divano?",
+    "Una strage. Domani metto i fiori."
+   ]
+  },
+  "everyoneRight": {
+   "family": [
+    "Ma bravi tutti quanti, oggi siete in forma!",
+    "Domanda troppo facile a quanto pare, la prossima sarà più cattiva.",
+    "Tutti giusti? Ok, basta buonismo, alzo il livello."
+   ],
+   "unfiltered": [
+    "Tutti giusti. Bravi, la sapeva pure il gatto.",
+    "Tutti? Allora era troppo facile. Colpa mia, vi avevo sopravvalutati al contrario.",
+    "Giusta per tutti. Non montatevi la testa, che dentro c'è solo aria.",
+    "Ma bravi. Adesso ne pesco una che vi fa piangere.",
+    "Tutti giusti. Che palle, però, così non mi diverto.",
+    "Oh, ma allora un cervello in comune ce l'avete.",
+    "Tutti bravi, tutti belli. La prossima vi spacca il culo, promesso.",
+    "Tutti giusti. Chi vi ha passato le risposte, stronzi?",
+    "Incredibile, nessuna figura di merda. Mi sento inutile.",
+    "Va bene, questa era il riscaldamento. Per bambini."
+   ]
+  },
+  "leaderChange": {
+   "family": [
+    "{name} scavalca tutti e prende la testa della classifica!",
+    "{name} sale in vetta. Godetevi il panorama finché dura.",
+    "{name} passa in testa. Colpo di scena!"
+   ],
+   "unfiltered": [
+    "{name} passa in testa! Gli altri ora hanno qualcuno di nuovo da odiare.",
+    "{name}, sei prim(o|a). Guardati alle spalle, che questi mordono.",
+    "{name} si prende la testa della classifica. L'altro se la prende nel culo.",
+    "{name}, in cima. Goditi la vista, che la discesa è veloce.",
+    "{name}, prim(o|a) in classifica. Il mondo è un posto strano e ingiusto.",
+    "{name} sorpassa tutti e saluta dal finestrino.",
+    "{name}, al comando. Dio ci aiuti.",
+    "{name} comanda. Adesso diventa insopportabile, ve lo dico io.",
+    "{name}, hai superato tutti. Ti odiano già, si sente nell'aria."
+   ]
+  },
+  "lastPlaceRoast": {
+   "family": [
+    "{name} è saldamente ultimo in classifica. Saldamente, con una certa dedizione.",
+    "{name} è talmente ultimo che sta iniziando a fare amicizia con lo zero.",
+    "{name}, stai difendendo l'ultimo posto con tenacia ammirevole.",
+    "{name}, se questa fosse una gara al contrario, staremmo festeggiando.",
+    "{name}, la prossima domanda potrebbe essere quella buona. Potrebbe.",
+    "{name}, io non voglio essere cattivo, ma la classifica invece sì."
+   ],
+   "unfiltered": [
+    "{name}, sei ultim(o|a). Non per sfortuna, eh. Fai proprio cagare.",
+    "{name}, guarda la classifica. Più in basso. Ancora. Ecco, sei tu.",
+    "{name}, ultimo posto. Ormai ci hai messo le tende, il frigo e pure il gatto.",
+    "{name}, sei così indietro che ti arrivano le domande della settimana scorsa.",
+    "{name}, se la classifica fosse un palazzo, tu saresti nella fossa biologica.",
+    "{name}, stai perdendo male. Ma male male. Male da raccontarlo ai nipoti.",
+    "{name}, ma tu ci provi, o sei qui per il buffet?",
+    "{name}, ultim(o|a). Qualcuno deve pur farlo, e tu ci metti passione.",
+    "{name}, ho visto partite perse meglio. Con più onore, soprattutto.",
+    "{name}, a questo punto spegni il telefono e facci un favore.",
+    "{name}, ultim(o|a) in classifica e prim(o|a) nel mio cuore. No, scherzo, fai schifo.",
+    "{name}, vuoi un aiuto? No? Bene, tanto non bastava.",
+    "{name}, non sei scars(o|a). Sei proprio un'altra categoria. Più giù.",
+    "{name}, sei talmente ultim(o|a) che il penultimo ti fa ciao con la mano.",
+    "{name}, la buona notizia è che peggio di così non puoi fare. Credo. Spero.",
+    "{name}, quando vinci tu, gli asini prendono la patente.",
+    "{name}, sei il motivo per cui gli altri si sentono intelligenti. Grazie del servizio.",
+    "{name}, i tuoi punti sono come i tuoi amici: pochi, e forse immaginari."
+   ]
+  },
+  "lastPlaceSurprise": {
+   "family": [
+    "Ma guarda un po'[, {name}] si sveglia proprio ora. Meglio tardi che mai.",
+    "{name} rompe la maledizione e risponde correttamente. Applausi, sinceri stavolta.",
+    "{name} ha risposto giusto! Miracoli dell'ultima ora.",
+    "{name} ce l'ha fatta, stavolta. Colpo di scena!",
+    "{name}, risposta giusta. Segnatevi la data."
+   ],
+   "unfiltered": [
+    "{name} ne ha presa una! Porca puttana, segnatevi la data.",
+    "{name}, giusto? Tu? Fermi tutti, voglio il controllo antidoping.",
+    "{name}, giusta. Pure un maiale trova la ghianda, ogni tanto.",
+    "{name}, ma allora sei viv(o|a)! Bentornat(o|a) tra noi, disgraziat(o|a).",
+    "{name} si è svegliat(o|a). Era ora, cazzo, stavamo per chiamare i parenti.",
+    "{name}, un punto. Non piangere, che poi piango anch'io.",
+    "{name}, risposta esatta. Non so se sono più sconvolto io o tu.",
+    "{name}, giusta. Sei ancora ultim(o|a), ma con un filo di dignità."
+   ]
+  },
+  "phase1End": {
+   "family": [
+    "Fine della prima fase! Solo i migliori andranno avanti, gli altri... beh, potranno guardare.",
+    "Le domande di riscaldamento sono finite, ora si fa sul serio.",
+    "Fase 1 archiviata. Qualcuno può festeggiare, qualcun altro può solo riflettere sulle proprie scelte di vita."
+   ],
+   "unfiltered": [
+    "Fine della prima fase. Metà di voi se ne va affanculo, l'altra metà ci andrà più tardi.",
+    "Basta così. Adesso si scremano gli scarsi, e ce n'è da scremare.",
+    "Prima fase finita. Chi è fuori può tornare a fare quello che sa fare: niente.",
+    "Ecco i sopravvissuti. Gli altri si accomodino sul divano della vergogna.",
+    "Fine del riscaldamento. Qualcuno non si è nemmeno intiepidito."
+   ]
+  },
+  "tournamentStart": {
+   "family": [
+    "È il momento della fase a eliminazione: da qui in poi le domande si fanno più difficili e non c'è pietà.",
+    "Si comincia con l'eliminazione diretta: un errore e siete fuori. Semplice, spietato, bellissimo.",
+    "Da adesso si gioca tutti insieme, stessa domanda per tutti: chi sbaglia è fuori, chi resta va avanti. All'infinito, finché non resta un solo sopravvissuto."
+   ],
+   "unfiltered": [
+    "Eliminazione. Un errore e vi levate dai coglioni. Semplice.",
+    "Adesso si fa sul serio: chi sbaglia è fuori, e lo accompagno io a calci.",
+    "Da qui in poi una cazzata e siete morti. Quindi durerà poco.",
+    "Niente seconde possibilità, niente scuse, niente mamma. Chi sbaglia, fuori.",
+    "Comincia il mio momento preferito: quello in cui vi vedo piangere uno alla volta."
+   ]
+  },
+  "eliminationRoundIntro": {
+   "family": [
+    "Tutti sulla stessa domanda: chi sbaglia saluta la compagnia.",
+    "Nessuna scappatoia questa volta: stessa domanda, stesso destino.",
+    "Chi risponde male stavolta è fuori dai giochi. Fatevi coraggio."
+   ],
+   "unfiltered": [
+    "Chi sbaglia questa, fuori dai coglioni.",
+    "Vediamo chi muore adesso.",
+    "Una risposta sbagliata e la porta è di là.",
+    "Tremate, stronzi.",
+    "Qualcuno sta per fare una figura di merda definitiva.",
+    "Stringete le chiappe, che si decide.",
+    "Il prossimo che se ne va, chi è? Io un'idea ce l'ho.",
+    "Sento odore di paura. O forse è solo il divano.",
+    "Niente pressione. Solo l'umiliazione davanti a tutti.",
+    "Respirate. Pensate. Lo so, la seconda è difficile."
+   ]
+  },
+  "eliminationOneOut": {
+   "family": [
+    "{name}, fuori con onore. O forse no.",
+    "{name} saluta la compagnia. La classifica è già più corta.",
+    "{name}, eliminazione. Il pubblico, cioè io, applaude comunque."
+   ],
+   "unfiltered": [
+    "{name}, fuori. Ciao, non ci mancherai.",
+    "{name}, eliminat(o|a). Prendi le tue cose e vattene affanculo, con eleganza.",
+    "{name}, sei fuori. Il divano ti aspetta, sfigat(o|a).",
+    "{name}, addio. È stato breve, e pure brutto.",
+    "{name}, eliminazione meritata, come poche nella storia.",
+    "{name}, fuori! E chiudi la porta, che entra la corrente.",
+    "{name}, mort(o|a). Condoglianze a chi ci aveva scommesso.",
+    "{name}, la tua partita finisce qui. La tua carriera era finita prima.",
+    "{name}, levati dai coglioni, avanti il prossimo.",
+    "{name}, fuori. Guarda gli altri e prendi appunti, somar(o|a).",
+    "{name}, eliminat(o|a). Vai a piangere in bagno, noi facciamo finta di niente."
+   ]
+  },
+  "eliminationSomeOut": {
+   "family": [
+    "[{names}:] eliminati con onore, o forse no. Chi resta, continui a tremare.",
+    "[{names}:] addio. La classifica è già più corta, e più cattiva.",
+    "[{names}:] escono di scena. Il pubblico, cioè io, applaude comunque."
+   ],
+   "unfiltered": [
+    "[{names}:] fuori tutti insieme. Che bella gita di gruppo.",
+    "[{names}:] eliminati. Uscite in fila, senza spingere, teste di cazzo.",
+    "[{names}:] una strage. Vi voglio bene, ma da lontano.",
+    "[{names}:] fuori dai coglioni, e tenetevi per mano.",
+    "[{names}:] addio. Vi ricorderemo per circa quattro secondi.",
+    "[{names}:] eliminati in blocco, come i cellulari del duemila."
+   ]
+  },
+  "eliminationAllWrongContinue": {
+   "family": [
+    "Avete sbagliato tutti quanti, quindi tecnicamente nessuno è eliminato: siete tutti ugualmente scarsi, si va avanti!",
+    "Un disastro corale: nessuno passa il turno ma nessuno viene eliminato. Prossima domanda, ancora più cattiva.",
+    "Se sbagliano tutti, non elimino nessuno: sennò resto senza pubblico. Si continua!"
+   ],
+   "unfiltered": [
+    "Avete sbagliato tutti. Dovrei eliminarvi in massa, ma poi con chi cazzo gioco?",
+    "Tutti sbagliati, quindi restate tutti. Vi salva solo il fatto che fate schifo uguale.",
+    "Nessuno giusto. È come una gara di corsa tra lumache morte. Si va avanti.",
+    "Pari merito nella merda. Riproviamo.",
+    "Tutti fuori? No, tutti dentro. La mediocrità vi ha salvato il culo.",
+    "Siete scarsi con una precisione commovente. Un'altra."
+   ]
+  },
+  "eliminationAllRightContinue": {
+   "family": [
+    "Tutti giusti, nessuna eliminazione. Alzo ancora la difficoltà, non ve la caverete così facilmente.",
+    "Bravi tutti, ma io non demordo: prossima domanda, più cattiva."
+   ],
+   "unfiltered": [
+    "Tutti giusti? Uffa, volevo il sangue. Alzo il livello.",
+    "Nessun morto. Che delusione. La prossima è cattiva.",
+    "Tutti salvi. Per ora, stronzetti, per ora.",
+    "Bravi. Mi avete fatto incazzare, adesso.",
+    "Ancora tutti qui? Siete come le zanzare.",
+    "Va bene, basta coccole. Adesso faccio male."
+   ]
+  },
+  "eliminationChampion": {
+   "family": [
+    "{name} è l'unico sopravvissuto rimasto in piedi: che nervi d'acciaio!",
+    "{name} porta a casa l'eliminazione, senza sbagliare mai."
+   ],
+   "unfiltered": [
+    "{name}, ultim(o|a) rimast(o|a) in piedi. Gli altri erano proprio messi male.",
+    "{name} li ha seppelliti tutti. Senza nemmeno sporcarsi le mani.",
+    "{name}, sopravvissut(o|a). Un po' bravura, un po' culo, soprattutto culo.",
+    "{name} resta sol(o|a). Come nella vita, ma stavolta vince."
+   ]
+  },
+  "finalWinner": {
+   "family": [
+    "{name} è il campione assoluto di questa partita! Applausi virtuali per lui!",
+    "{name} vince e si guadagna il diritto di prendere in giro tutti gli altri per il resto della serata.",
+    "{name}! Signore e signori, abbiamo un vincitore."
+   ],
+   "unfiltered": [
+    "{name} vince! E adesso ha il diritto di prendervi per il culo fino a domani.",
+    "{name}, hai vinto. Contro questi qui, eh, non esageriamo.",
+    "{name} vince tutto. Voi altri siete l'arredamento.",
+    "{name}, primo posto. Goditelo, che nella vita vera non conta un cazzo.",
+    "{name} vi ha asfaltati. Restano solo le macchie.",
+    "{name} vince la partita. Gli altri vincono una bella lezione di umiltà.",
+    "{name}, sei (il|la) migliore. Dei peggiori, ma il migliore.",
+    "{name} porta a casa tutto. Agli altri lascio il mio più sentito vaffanculo."
+   ]
+  },
+  "finalTie": {
+   "family": [
+    "[{names}:] pari punti, stessa gloria per tutti.",
+    "[{names}:] pareggio in cima! Dividetevi la vittoria senza litigare.",
+    "[{names}:] nessuno stacca nessuno, vincete a pari merito."
+   ],
+   "unfiltered": [
+    "[{names}:] pari merito. Neanche a vincere siete capaci, da soli.",
+    "[{names}:] stessi punti. Adesso vi baciate o ve le date?",
+    "[{names}:] pareggio. Che palle, volevo vedere qualcuno piangere.",
+    "[{names}:] vincete insieme. Commovente, mi viene da vomitare."
+   ]
+  },
+  "finalLast": {
+   "family": [
+    "{name}, ultimo posto. L'importante è partecipare, dicono quelli che perdono.",
+    "{name}, la prossima volta andrà meglio. Peggio è difficile.",
+    "{name}, in fondo alla classifica, ma con dignità."
+   ],
+   "unfiltered": [
+    "{name}, ultim(o|a). Ti direi di riprovarci, ma non voglio illuderti.",
+    "{name}, ultimo posto. Stasera si dorme con la vergogna.",
+    "{name}, hai perso così male che dovrebbero mettere una targa.",
+    "{name}, in fondo alla classifica. Ma proprio in fondo in fondo, dove puzza.",
+    "{name}, ultim(o|a). Qualcuno doveva pur farlo, e tu hai proprio il talento giusto.",
+    "{name}, complimenti, hai partecipato. Come le comparse nei funerali.",
+    "{name}, sei arrivat(o|a) ultim(o|a). Offri da bere e stai zitt(o|a).",
+    "{name}, che serata di merda, eh? Ti capisco. No, non ti capisco, io so le risposte.",
+    "{name}, ultim(o|a). La tua famiglia è stata avvisata.",
+    "{name}, hai fatto cagare dall'inizio alla fine. Una coerenza ammirevole."
+   ]
+  },
+  "nobodyWins": {
+   "family": [
+    "Nessun vincitore, stavolta. Ci riproviamo?",
+    "Finisce qui, e non ha vinto nessuno. Un evento raro."
+   ],
+   "unfiltered": [
+    "Nessun vincitore. Avete perso tutti, e ve lo siete meritato.",
+    "Non ha vinto nessuno. Mi avete fatto sprecare la serata, coglioni.",
+    "Zero vincitori. Una partita di merda, giocata da professionisti del settore.",
+    "Fine. Non vince nessuno, e onestamente è la cosa più giusta."
+   ]
+  },
+  "matchResumed": {
+   "family": [
+    "Si riprende da dove eravamo. Io non mi sono mosso, voi invece vi ho visti.",
+    "Finita la pausa! Occhi sullo schermo, il tempo ricomincia a correre.",
+    "Rieccovi. Stavo quasi per giocare da solo, e avrei vinto."
+   ],
+   "unfiltered": [
+    "Finita la pausa, chiappe sulla sedia. Si riprende.",
+    "Rieccovi. Quanto cazzo ci vuole per andare in bagno?",
+    "Si riprende. Se avete cercato le risposte di nascosto, fate schifo.",
+    "Bentornati, disgraziati. Vi ricordate almeno a cosa stavamo giocando?",
+    "Pausa finita. Purtroppo siete tornati tutti."
+   ]
+  },
+  "backInRace": {
+   "family": [
+    "[Di nuovo in gara: {names}.] Uscire per la pausa non conta come sbagliare.",
+    "[Rientro ufficiale: {names}.] La pausa non elimina nessuno."
+   ],
+   "unfiltered": [
+    "[Di nuovo in gara: {names}.] Vi salva la pausa, non il cervello.",
+    "[{names}:] di nuovo dentro. Immeritatamente."
+   ]
+  },
+  "playerLeaves": {
+   "family": [
+    "{name} ci lascia. Speriamo torni presto.",
+    "{name} esce un momento. Il posto resta caldo."
+   ],
+   "unfiltered": [
+    "{name} se n'è andat(o|a). Codard(o|a).",
+    "{name} è scappat(o|a). Lo sapevo che era debole.",
+    "{name} esce dalla partita. Il livello medio si è appena alzato.",
+    "{name} abbandona. Un minuto di silenzio. Anzi, no, chi se ne frega.",
+    "{name} se ne va. Coniglio.",
+    "{name} ha mollato. Come fa con tutto, del resto.",
+    "{name} è fuori. Più aria per noi."
+   ]
+  },
+  "playerReturns": {
+   "family": [
+    "{name}, che piacere riaverti qui.",
+    "{name} è di nuovo tra noi."
+   ],
+   "unfiltered": [
+    "{name}, sei tornat(o|a). Nessuno aveva chiesto niente.",
+    "{name}, ancora tu? Si stava così bene.",
+    "{name}, rieccoti. Come l'influenza.",
+    "{name} è tornat(o|a). Nascondete l'argenteria.",
+    "{name}, bentornat(o|a). Hai perso solo tempo e dignità.",
+    "{name}, eri scappat(o|a) a cercare le risposte, vero?",
+    "{name}, rientra pure. Tanto cambia un cazzo."
+   ]
+  },
+  "slowReady": {
+   "family": [
+    "{name}, manchi solo tu.",
+    "{name}, quando vuoi, noi siamo pronti.",
+    "{name}, il pulsante è quello giallo.",
+    "{name}, senza fretta. Però un po' sì."
+   ],
+   "unfiltered": [
+    "{name}, premi quel cazzo di pulsante!",
+    "{name}, stiamo aspettando te. Come al solito.",
+    "{name}, c'è scritto pronto. Pronto! Sai leggere?",
+    "{name}, muoviti, che qui si fa notte.",
+    "{name}, ti sei addormentat(o|a)? Da(gli|lle) un calcio, qualcuno.",
+    "{name}, il pulsante giallo. Quello grosso. Quello lì, imbecille.",
+    "{name}, ci sei o ci fai?",
+    "{name}, hai bisogno del libretto di istruzioni?",
+    "{name}, dai, che la pizza si fredda e io mi rompo i coglioni.",
+    "{name}, tutti pronti tranne te. La storia della tua vita.",
+    "{name}, un dito. Basta un dito. Ne hai dieci, spero.",
+    "{name}, se devi andare in bagno alza la mano."
+   ]
+  },
+  "sessionLeaderRoast": {
+   "family": [
+    "{name} sta dominando la classifica di sessione. Gli altri, un applauso di circostanza.",
+    "{name} comanda la classifica della serata, e già si sente un fenomeno.",
+    "{name}, in testa alla serata. Vediamo quanto dura."
+   ],
+   "unfiltered": [
+    "{name}, sei in testa alla serata, e te la tiri già come un tacchino.",
+    "{name} comanda la classifica. Fatelo fuori, vi prego, che non lo sopporto più.",
+    "{name}, prim(o|a) nella serata. Tra gli scarsi, ma pur sempre in testa.",
+    "{name}, stai vincendo tutto. Vergognati, sono i tuoi amici. Più o meno.",
+    "{name} è in testa. Se vince ancora, giuro che mi licenzio."
+   ]
+  },
+  "sessionLastRoast": {
+   "family": [
+    "{name}, fanalino di coda della serata. Coraggio, si può solo migliorare.",
+    "{name}, ultimo posto nella generale: la serata è ancora lunga, per fortuna."
+   ],
+   "unfiltered": [
+    "{name}, ultim(o|a) in tutta la serata. Una costanza che fa paura.",
+    "{name}, la classifica della serata dice che fai cagare. Io mi limito a leggere.",
+    "{name}, sei (il|la) peggiore da quando abbiamo cominciato. Non mollare proprio adesso.",
+    "{name}, ancora ultim(o|a)? Ma ti alleni?",
+    "{name}, nuova partita, nuova occasione di fare schifo.",
+    "{name}, ultim(o|a) nella serata. A fine serata ti compro un gelato, dai, poverin(o|a)."
+   ]
+  },
+  "brainfightingStart": {
+   "family": [
+    "Il torneo normale non è bastato a decidere un vincitore: si passa al brainfighting! Da qui si vince coi neuroni, non con la fortuna.",
+    "Ora niente più risposte per tutti: solo chi si prenota per primo può rispondere. Preparate le meningi.",
+    "[Chi arriva prima a {punti} vince tutto.] Benvenuti al brainfighting: calcoli a mente, un pulsante rosso e zero pietà."
+   ],
+   "unfiltered": [
+    "[Chi arriva a {punti} vince.] Brainfighting! Adesso serve il cervello, quindi siete nella merda.",
+    "[Chi arriva a {punti} vince.] Sfida finale. Un pulsante rosso, dei calcoli e tanta, tanta ignoranza.",
+    "[Chi arriva a {punti} vince.] Basta tirare a caso, qui bisogna ragionare. Lo so, mi dispiace.",
+    "[Chi arriva a {punti} vince.] Finale! Chi preme per primo e sbaglia si becca la mia peggiore cattiveria."
+   ]
+  },
+  "brainfightNobodyBuzzed": {
+   "family": [
+    "Nessuno si è prenotato in tempo: sarà stato un colpo di sonno collettivo, o solo un attacco di brainfarting generale. Si passa al problema successivo.",
+    "Silenzio assoluto sul pulsante. O il problema era troppo difficile, o siete tutti in fase di brainfarting. Nuovo problema!"
+   ],
+   "unfiltered": [
+    "Nessuno? Nessuno! Due minuti a fissare il muro. Complimenti, cervelloni.",
+    "Silenzio di tomba. Ho sentito un neurone cadere.",
+    "Nessuno si è prenotato. Avevate paura di fare una figura di merda, e l'avete fatta lo stesso.",
+    "Zero prenotazioni. Ma lo sapete che il pulsante si può premere?",
+    "Che spettacolo. Come guardare la vernice che si asciuga, ma più stupida.",
+    "Niente. Encefalogramma piatto per tutti."
+   ]
+  },
+  "brainfightCorrect": {
+   "family": [
+    "{name} si prenota e risponde giusto! Un punto meritatissimo.",
+    "{name} dimostra di avere davvero un cervello funzionante: punto!",
+    "{name}, calcolo perfetto. Punto guadagnato."
+   ],
+   "unfiltered": [
+    "{name}, giusto! Allora sotto quei capelli c'è qualcosa.",
+    "{name}, punto. Gli altri stavano ancora cercando la calcolatrice.",
+    "{name} ci prende. Voialtri continuate pure a contare sulle dita.",
+    "{name}, esatto. Che cazzo di mostro.",
+    "{name}, punto a te. Non ti gasare, era facile.",
+    "{name}, giusto. Mi hai quasi convinto che non sei scem(o|a). Quasi.",
+    "{name} preme e ci azzecca. Oggi il culo lavora a pieno regime.",
+    "{name}, brav(o|a). Vi sta umiliando tutti, uno per uno.",
+    "{name}, un altro punto. Qualcuno lo fermi, per carità.",
+    "{name}, corretto. Chi l'avrebbe mai detto. Io no di sicuro."
+   ]
+  },
+  "brainfightWrong": {
+   "family": [
+    "{name} si prenota... e sbaglia. Un classico attacco di brainfarting sotto pressione. Fuori da questo problema, si torna al pulsante per gli altri.",
+    "{name} si butta e sbaglia: il classico caso di fretta più che di cervello. Il problema continua per gli altri.",
+    "{name}, coraggio ammirevole, risultato meno. Zero punti."
+   ],
+   "unfiltered": [
+    "{name}, sbagliato! Che fretta avevi, testa di cazzo?",
+    "{name}, hai premuto prima di pensare. Come sempre nella vita.",
+    "{name}, no. Neanche vicino. Nemmeno nello stesso continente.",
+    "{name}, dito velocissimo, cervello non pervenuto.",
+    "{name}, sbagliato. Hai fatto un regalo a tutti gli altri, imbecille.",
+    "{name}, ma allora che cazzo premi a fare?",
+    "{name}, complimenti, hai eliminato una risposta. Finalmente servi a qualcosa.",
+    "{name}, no. E la calcolatrice ti saluta.",
+    "{name}, la matematica non è un'opinione. La tua sì, e fa pure schifo.",
+    "{name}, hai sbagliato con stile. No, scherzo, senza neanche quello.",
+    "{name}, errore. Hai premuto col gomito, dimmi di sì.",
+    "{name}, no. Torna a contare le pecore, che almeno ti addormenti.",
+    "{name}, sbagliato. La prossima volta lascia fare a chi sa.",
+    "{name}, che cazzata. E avevi pure la faccia convinta."
+   ]
+  },
+  "brainfightAllWrongThisProblem": {
+   "family": [
+    "Tre tentativi, tre fallimenti: un brainfarting di gruppo su questo problema. Passiamo a uno nuovo, con tutti di nuovo in gara.",
+    "Nessuno è riuscito a risolverlo dopo tre prenotazioni: si cambia problema, tutti possono riprovarci da capo."
+   ],
+   "unfiltered": [
+    "Tre tentativi, tre cagate. Cambiamo problema, che questo piange.",
+    "Tutti sbagliati. L'avete consumato, quel problema, poverino.",
+    "Niente da fare. Vi do un altro problema, il vostro vero problema non lo posso risolvere.",
+    "Tre su tre. Una precisione chirurgica, nel fare schifo."
+   ]
+  },
+  "brainfightWinner": {
+   "family": [
+    "{name} vince la sfida finale: il cervello ha trionfato!",
+    "{name} chiude la partita a suon di calcoli giusti!"
+   ],
+   "unfiltered": [
+    "{name} vince la sfida finale! Gli altri possono tornare alle tabelline.",
+    "{name}, finale tua. Li hai lasciati lì a sbavare sul pulsante.",
+    "{name} chiude i conti. Letteralmente, voi non sapevate nemmeno farli.",
+    "{name}, hai vinto tu. Il cervello più grosso in una stanza di noccioline."
+   ]
+  },
+  "gridNobodyFinished": {
+   "family": [
+    "Neanche una casella indovinata. Nessun punto per nessuno.",
+    "Griglia bianca per tutti: un brainfarting collettivo con schema a quadretti."
+   ],
+   "unfiltered": [
+    "Griglia vuota. Vuota! Come le vostre teste, almeno siete coerenti.",
+    "Nemmeno una casella. Tre minuti della mia vita che nessuno mi ridarà.",
+    "Zero caselle in tutta la stanza. Fate schifo in quattro dimensioni.",
+    "Niente. Ho visto cruciverba dell'asilo finire meglio."
+   ]
+  },
+  "gridWinner": {
+   "family": [
+    "[Punto a {name}:] più caselle di tutti.",
+    "[Punto a {name}.] Memoria e sangue freddo.",
+    "[Punto a {name}.] Applausi!"
+   ],
+   "unfiltered": [
+    "[Punto a {name}.] Gli altri hanno la memoria di un pesce rosso ubriaco.",
+    "[Punto a {name}.] Voialtri fissavate le caselle come mucche al pascolo.",
+    "[Punto a {name}.] Agli altri, una carezza e un calcio in culo.",
+    "[Punto a {name}.] Qualcuno qui ha studiato, e si vede che non siete voi.",
+    "[Punto a {name}.] Per gli altri c'è il corso di recupero, il martedì sera.",
+    "[Punto a {name}.] Bella roba. Gli altri si vergognino, casella per casella."
+   ]
+  },
+  "impostorStart": {
+   "family": [
+    "Uno di voi non sa niente. Ha solo un indizio e tanta faccia tosta. Buona fortuna a tutti.",
+    "Tra voi c'è qualcuno che sta improvvisando. Il bello è che non sapete chi.",
+    "[{giri} e poi si vota.] La parola è stata consegnata. Quasi a tutti.",
+    "[{giri} e poi si vota.] Uno di voi non sa niente. Buona fortuna a tutti.",
+    "[{giri} e poi si vota.] Tra voi c'è chi improvvisa. Il bello è che non sapete chi."
+   ],
+   "unfiltered": [
+    "[{giri} e poi si vota.] Uno di voi non sa un cazzo. Più del solito, intendo.",
+    "[{giri} e poi si vota.] C'è un impostore. Mente, bara e vi guarda negli occhi, lo stronzo.",
+    "[{giri} e poi si vota.] Uno di voi sta per raccontare un sacco di palle. Beccatelo.",
+    "[{giri} e poi si vota.] Qualcuno qui improvvisa. Gli altri non fatevi fregare come i soliti polli.",
+    "[{giri} e poi si vota.] Nuova parola, nuovo bugiardo. Fidatevi di nessuno, nemmeno della vostra faccia.",
+    "[{giri} e poi si vota.] Sotto con le parole, e cercate di non regalarla all'infame.",
+    "[{giri} e poi si vota.] Tra voi c'è una merda. Trovatela.",
+    "[{giri} e poi si vota.] Occhi aperti. Chi parla strano mente. O è solo ignorante, che qui è un problema."
+   ]
+  },
+  "impostorVote": {
+   "family": [
+    "Momento delle accuse. Puntate il dito e sperate di aver capito qualcosa.",
+    "Si vota. Ricordate: anche l'impostore vota, e non voterà se stesso... probabilmente."
+   ],
+   "unfiltered": [
+    "Si vota. Cercate di non accusare l'unico che aveva capito, come fate sempre.",
+    "Dito puntato, cervello spento. Votate, sbirri da quattro soldi.",
+    "Chi è l'infame? Votate, e fate schifo con convinzione.",
+    "È il momento delle accuse. Rovinate un'amicizia, dai.",
+    "Votate. Qualcuno sta sudando come un maiale, e non è il caldo.",
+    "Avanti, buttate qualcuno sotto il treno.",
+    "Fuori il nome. Niente pietà, niente scuse.",
+    "Votate con la testa. O col culo, come l'altra volta."
+   ]
+  },
+  "impostorTieByLot": {
+   "family": [
+    "Neanche la morra vi ha messo d'accordo. A questo punto decide la sorte."
+   ],
+   "unfiltered": [
+    "Otto giri di morra e ancora pari. Decido io a caso, che mi sono rotto i coglioni.",
+    "Neanche a carta, forbice e sasso siete capaci. Tiro a sorte e tanti saluti."
+   ]
+  },
+  "impostorCaught": {
+   "family": [
+    "{name}, ti hanno scoperto! [La parola era «{word}».]",
+    "{name}, accusa azzeccata. [La parola era «{word}».]"
+   ],
+   "unfiltered": [
+    "{name}, beccat(o|a)! [La parola era «{word}».] Menti peggio di un bambino con la bocca sporca di Nutella.",
+    "{name}, sgamat(o|a)! [La parola era «{word}».] Che recita di merda.",
+    "{name}, ti hanno pres(o|a). [La parola era «{word}».] E tu non ne avevi la più pallida idea, cazzar(o|a).",
+    "{name}, eri tu, pezzo di merda! [La parola era «{word}».]",
+    "{name}, smascherat(o|a). [La parola era «{word}».] Sudavi come un maiale, si vedeva dalla luna.",
+    "{name}, fine della recita. [La parola era «{word}».] Ridateci i soldi del biglietto.",
+    "{name}, beccat(o|a) in pieno. [La parola era «{word}».] A dire bugie non vali un cazzo."
+   ]
+  },
+  "impostorEscaped": {
+   "family": [
+    "{name} ve l'ha fatta. [Era l'impostore, e la parola era «{word}».]",
+    "{name}, impostura perfetta. [La parola era «{word}».]"
+   ],
+   "unfiltered": [
+    "{name}! [Era l'impostore, e la parola era «{word}».] E voi lì, a guardare le mosche.",
+    "{name} vi ha fregati tutti. [La parola era «{word}».] Siete dei polli, e pure lessi.",
+    "{name} era l'impostore. [La parola era «{word}».] Ce l'avevate davanti e guardavate altrove, geni.",
+    "{name} ringrazia. [La parola era «{word}».] Con investigatori così, il crimine paga benissimo.",
+    "{name} vi ha presi per il culo in diretta. [La parola era «{word}».]",
+    "{name}, che bastard(o|a). [La parola era «{word}».] E voi, che fessi.",
+    "{name} la fa franca. [La parola era «{word}».] Sherlock Holmes si sta rivoltando nella tomba."
+   ]
+  },
+  "impostorGuessed": {
+   "family": [
+    "{name}, che colpo di scena! [Era l'impostore, ma ha indovinato «{word}».]"
+   ],
+   "unfiltered": [
+    "{name} era l'impostore, l'avete pres(o|a), e vi ha fregato lo stesso. [La parola era «{word}».]",
+    "{name} ha indovinato la parola! [Era «{word}».] Avete fatto tutto giusto e avete perso uguale, sfigati.",
+    "{name}, beccat(o|a) e pure vincente. [La parola era «{word}».] Che gran culo.",
+    "{name} vi ruba la manche. [La parola era «{word}».] Gliel'avete servita sul piatto, imbecilli."
+   ]
+  },
+  "impostorFooled": {
+   "family": [
+    "{name}, hai accusato la persona sbagliata.",
+    "{name}, l'intuito oggi è in ferie."
+   ],
+   "unfiltered": [
+    "{name}, hai accusato un innocente. In tribunale ti avrebbero arrestat(o|a).",
+    "{name}, bel voto. Complimenti per l'intuito, da vera polizia dei miei coglioni.",
+    "{name}, hai puntato il dito sulla persona sbagliata. Ma con che sicurezza, oh.",
+    "{name}, l'impostore ti ha guardato in faccia e tu gli hai sorriso.",
+    "{name}, come detective fai cagare.",
+    "{name}, ti sei fatto fregare come un turista alla stazione.",
+    "{name}, hai votato col culo.",
+    "{name}, se dipendesse da te, sarebbero tutti in galera tranne i colpevoli."
+   ]
+  },
+  "impostorSilent": {
+   "family": [
+    "{name}, una parola bastava.",
+    "{name}, il silenzio è sospetto."
+   ],
+   "unfiltered": [
+    "{name}, una parola. Una! E non ti è venuta.",
+    "{name}, mut(o|a). O sei l'impostore, o sei scem(o|a). Magari tutte e due.",
+    "{name}, tempo scaduto. Hai il vocabolario di un citofono.",
+    "{name}, zitt(o|a) zitt(o|a). Sospett(o|a), eh? O solo ignorante.",
+    "{name}, quarantacinque secondi e niente. Neanche ciao.",
+    "{name}, hai perso la lingua o l'ultimo neurone?"
+   ]
+  },
+  "impostorWaiting": {
+   "family": [
+    "[Per la prossima manche bisogna essere in cinque. {names}:] rientrate, o qui si chiude!"
+   ],
+   "unfiltered": [
+    "[Per la prossima manche bisogna essere in cinque. {names}:] rientrate subito, o qui si chiude baracca.",
+    "[Per la prossima manche bisogna essere in cinque. {names}:] muovetevi, conigli, che senza di voi non si gioca."
+   ]
+  },
+  "tabooStart": {
+   "family": [
+    "Si gioca a Tabù! Spiegate, ma attenti a come parlate: di là c'è chi non aspetta altro.",
+    "Due squadre, cinque parole vietate, una lingua sola. Tenetela a freno.",
+    "Si gioca a tabù! Spiegate, ma attenti a come parlate."
+   ],
+   "unfiltered": [
+    "Si gioca a tabù. Le parolacce sono ammesse, le parole vietate no.",
+    "Tabù! Vediamo chi di voi sa parlare. Ho i miei dubbi, vista la concorrenza.",
+    "Due squadre, una carta e zero vocabolario. Si ride.",
+    "Tabù. Spiegate bene, che di là c'è gente lenta."
+   ]
+  },
+  "tabooZero": {
+   "family": [
+    "{name} ha spiegato benissimo. A sé stesso.",
+    "{name}, zero parole. I gesti non erano vietati solo a teatro."
+   ],
+   "unfiltered": [
+    "{name}, zero. Zero! Ma parlavi italiano?",
+    "{name}, neanche una. Hai spiegato come un navigatore ubriaco.",
+    "{name}, zero parole. I tuoi compagni ti odiano, e hanno ragione.",
+    "{name}, hai parlato per un minuto senza dire un cazzo. Fai politica?",
+    "{name}, zero. Con i segnali di fumo andava meglio.",
+    "{name}, non ti ha capito nessuno. Come sempre, immagino.",
+    "{name}, un minuto buttato nel cesso."
+   ]
+  },
+  "tabooFew": {
+   "family": [
+    "{name}, pochine. La prossima volta respira tra una parola e l'altra.",
+    "{name}, qualcosa è passato. Il resto si è perso per strada."
+   ],
+   "unfiltered": [
+    "{name}, tutto qui? Ho visto pietre più espressive.",
+    "{name}, pochine. Ti si è annodata la lingua o il cervello?",
+    "{name}, un turno di merda, diciamolo.",
+    "{name}, tanta fatica per niente. La storia della tua vita.",
+    "{name}, spiegavi come se ti pagassero a pause.",
+    "{name}, poche e sudate. Sembrava una colica.",
+    "{name}, la tua squadra ti guarda male. Io pure."
+   ]
+  },
+  "tabooOk": {
+   "family": [
+    "{name}, un buon turno. Pulito, ordinato, comprensibile.",
+    "{name}, niente male davvero."
+   ],
+   "unfiltered": [
+    "{name}, non male. Pensavo molto peggio, conoscendoti.",
+    "{name}, dignitoso. Per i tuoi standard, un miracolo.",
+    "{name}, te la sei cavata. Che culo.",
+    "{name}, brav(o|a), dai. Non lo ripeterò mai più.",
+    "{name}, discreto. Gli altri imparino, invece di ridere.",
+    "{name}, ci sta. Mi hai quasi deluso, volevo insultarti di più."
+   ]
+  },
+  "tabooGreat": {
+   "family": [
+    "{name}, parli poco e ti fai capire benissimo.",
+    "{name}, ma i tuoi compagni ti leggono nel pensiero?"
+   ],
+   "unfiltered": [
+    "{name}, ma che cazzo di lingua hai? Una mitragliatrice!",
+    "{name}, spettacolare. Gli avversari possono pure andare a letto.",
+    "{name}, li hai massacrati. Quasi mi commuovo.",
+    "{name}, fortissim(o|a). Adesso però non rompere le palle tutta la sera.",
+    "{name}, una macchina. Dall'altra parte stanno piangendo."
+   ]
+  },
+  "tabooPenalty": {
+   "family": [
+    "{name}, le parole vietate erano quelle scritte sotto.",
+    "{name}, il pulsante degli altri ha lavorato parecchio."
+   ],
+   "unfiltered": [
+    "{name}, le parole vietate erano scritte lì. Lì! Sai leggere?",
+    "{name}, hai detto tutto quello che non dovevi. Un talento, porca miseria.",
+    "{name}, la prossima volta leggi la carta, invece di guardarla.",
+    "{name}, hai regalato punti come un ubriaco al bancone.",
+    "{name}, cinque parole da evitare, e tu ci sei finit(o|a) dentro come un treno.",
+    "{name}, ti hanno zittit(o|a) più volte che a scuola."
+   ]
+  },
+  "tabooWinner": {
+   "family": [
+    "Vincono {team}! Chi ha perso può sempre dire che non si era capito.",
+    "La serata delle parole è finita, e vincono {team}!"
+   ],
+   "unfiltered": [
+    "Vincono {team}! Gli altri imparino a parlare, poi ne riparliamo.",
+    "Vincono {team}. Chi ha perso dia la colpa a chi spiegava, come sempre.",
+    "Vincono {team}! Gli altri comunicano come i citofoni rotti.",
+    "Vincono {team}, e i perdenti vadano affanculo in fila indiana."
+   ]
+  },
+  "tabooMove": {
+   "family": [
+    "{name} [passa {team},] così si può giocare."
+   ],
+   "unfiltered": [
+    "{name} [passa {team}.] Cambia squadra, tanto fai danni ovunque.",
+    "{name} [passa {team}.] Vai di là, che erano rimasti a corto di scarsi."
+   ]
+  },
+  "tabooWaiting": {
+   "family": [
+    "[Servono due giocatori per squadra.] Chi è fuori rientri, per favore."
+   ],
+   "unfiltered": [
+    "[Servono due giocatori per squadra.] Chi è fuori rientri, o qui chiudo tutto e vado a dormire.",
+    "[Servono due giocatori per squadra.] Manca gente. Muovete il culo, là fuori."
+   ]
+  }
+ },
+ "categories": {
+  "Formula 1": {
+   "wrongSpecific": {
+    "family": [
+     "{name} esce di pista con quella risposta, altro che aerodinamica.",
+     "{name} fa un testacoda clamoroso su questa domanda.",
+     "{name} rallenta come sotto safety car, ma qui non serviva affatto."
+    ],
+    "unfiltered": [
+     "{name}, bandiera nera, testacoda e muretto. Tutto in una risposta, coglione.",
+     "{name}[, «{answer}»?] Nemmeno la strategia Ferrari fa cagare così tanto.",
+     "{name}, sei uscito di pista prima della partenza.",
+     "{name}[, «{answer}».] Doppiato pure dalla safety car, che figura di merda.",
+     "{name}, torna sui go-kart, che è meglio. Quelli a gettoni."
+    ]
+   },
+   "timeout": {
+    "family": [
+     "{name} è rimasto fermo ai box mentre il tempo scorreva."
+    ],
+    "unfiltered": []
+   },
+   "correctFast": {
+    "family": [
+     "{name} risponde più veloce di un pit stop, roba da record!",
+     "{name} scatta dalla pole e vince questa manche."
+    ],
+    "unfiltered": []
+   },
+   "everyoneWrong": {
+    "family": [
+     "Tutti fuori pista su questa domanda, che disastro da gran premio bagnato."
+    ],
+    "unfiltered": []
+   }
+  },
+  "Automobili e Motori": {
+   "wrongSpecific": {
+    "family": [
+     "{name} ha grippato il motore su questa risposta.",
+     "{name}, quella risposta è andata in fumo come una marmitta bucata.",
+     "{name} ha sbagliato marcia clamorosamente."
+    ],
+    "unfiltered": [
+     "{name}, hai fuso il motore. Che poi era un monopattino.",
+     "{name}[, «{answer}».] Tu guidi come rispondi, vero? Allora vado a piedi, cazzo.",
+     "{name}, cervello in folle e freno a mano tirato.",
+     "{name}[, «{answer}»?] Rottamati, che ci sono gli incentivi.",
+     "{name}, ti serve un tagliando. Anzi no, direttamente lo sfasciacarrozze."
+    ]
+   },
+   "timeout": {
+    "family": [
+     "{name} è rimasto in panne prima ancora di rispondere."
+    ],
+    "unfiltered": []
+   },
+   "correctFast": {
+    "family": [
+     "{name} accelera e risponde a tutto gas!"
+    ],
+    "unfiltered": []
+   },
+   "everyoneWrong": {
+    "family": [
+     "Tutti in panne su questa domanda, che disastro meccanico collettivo."
+    ],
+    "unfiltered": []
+   }
+  },
+  "Ingegneria del Veicolo": {
+   "wrongSpecific": {
+    "family": [
+     "{name}, quella risposta si è deformata peggio di una zona d'urto.",
+     "{name} ha uno shimmy clamoroso nel ragionamento."
+    ],
+    "unfiltered": [
+     "{name}[, «{answer}».] Se progetti così, la gente muore al primo parcheggio.",
+     "{name}, il tuo ragionamento ha ceduto a fatica. E non ha faticato un cazzo.",
+     "{name}[, «{answer}»?] E ti danno pure una laurea, a te?",
+     "{name}, baricentro alto, cervello basso. Ribaltamento garantito.",
+     "{name}, nemmeno il crash test ha fatto tanti danni."
+    ]
+   },
+   "timeout": {
+    "family": [
+     "{name} è rimasto bloccato come un differenziale grippato."
+    ],
+    "unfiltered": []
+   },
+   "correctFast": {
+    "family": [
+     "{name} risponde con la precisione di una sospensione ben calibrata!"
+    ],
+    "unfiltered": []
+   },
+   "everyoneWrong": {
+    "family": [
+     "Struttura collassata su tutta la linea: nessuno ha retto l'urto di questa domanda."
+    ],
+    "unfiltered": []
+   }
+  },
+  "Calcio": {
+   "wrongSpecific": {
+    "family": [
+     "{name} manda la risposta clamorosamente fuori, sopra la traversa.",
+     "{name} sbaglia un rigore a porta vuota con quella risposta."
+    ],
+    "unfiltered": [
+     "{name}, rigore a porta vuota, e l'hai tirato in tribuna, brocco.",
+     "{name}[, «{answer}».] Nemmeno in terza categoria, dai, a porta chiusa e ubriachi.",
+     "{name}, cartellino rosso e doccia fredda. Fuori dalle palle.",
+     "{name}[, «{answer}»?] Il VAR ha rivisto l'azione. Fai cagare anche al rallentatore.",
+     "{name}, il mister ti guarda e piange."
+    ]
+   },
+   "timeout": {
+    "family": [
+     "{name} resta fermo in fuorigioco mentre il tempo scorre."
+    ],
+    "unfiltered": []
+   },
+   "correctFast": {
+    "family": [
+     "{name} la mette all'incrocio dei pali, gol clamoroso!"
+    ],
+    "unfiltered": []
+   },
+   "everyoneWrong": {
+    "family": [
+     "Partita finita 0 a 0: nessuno ha segnato su questa domanda."
+    ],
+    "unfiltered": []
+   }
+  }
+ }
+}
