@@ -253,8 +253,8 @@ input::placeholder { color: #5a5fa8; }
 input:focus, select:focus { outline: none; border-color: var(--gold); }
 
 .error { color: var(--red-hi); text-align: center; min-height: 1.2em; margin-top: 10px; font-weight: 600; }
-#lobby-error { margin: 16px 0 4px; line-height: 1.4; }
-#lobby-error:empty { display: none; }
+#lobby-error, #join-error { margin: 16px 0 4px; line-height: 1.4; }
+#lobby-error:empty, #join-error:empty { display: none; }
 .success { color: var(--k-green-hi); text-align: center; font-weight: 700; }
 .muted { color: var(--lilac); }
 .muted.small { font-size: 0.82rem; margin: 8px 0 0; color: var(--dim); line-height: 1.45; }
@@ -519,6 +519,11 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
   padding: 12px 2px; border-bottom: 1px solid var(--line);
 }
 .public-list .mode-plate { font-size: 1.05rem; padding: 4px 11px 4px 8px; }
+/* Una partita in cui il tuo posto è rimasto vuoto: viene prima delle altre. */
+.public-list h3 { margin: 22px 0 2px; }
+.public-list h3:first-child { margin-top: 0; }
+.public-list .lobby-item.mine { margin: 10px 0 0; padding: 12px; border: 2px solid var(--gold); border-radius: 10px; background: rgba(255, 198, 41, 0.08); }
+.lobby-item-where { margin: 7px 0 0; font-weight: 600; color: var(--gold); }
 .lobby-item-info { margin: 7px 0 0; font-size: 0.9rem; line-height: 1.35; color: var(--lilac); }
 .public-list .lobby-item button {
   padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer;

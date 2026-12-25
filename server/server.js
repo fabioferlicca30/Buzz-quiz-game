@@ -8,7 +8,7 @@ const { Server } = require('socket.io');
 const questionBank = require('./lib/QuestionBank');
 const brainfightingBank = require('./lib/BrainfightingBank');
 const gridGame = require('./lib/GridGame');
-const { GameRoom } = require('./lib/GameRoom');
+const { GameRoom, nameKey } = require('./lib/GameRoom');
 
 const app = express();
 const server = http.createServer(app);
@@ -113,17 +113,51 @@ function generateCode() {
   return code;
 }
 
-function publicLobbies() {
-  return [...rooms.values()]
-    .filter((r) => r.visibility === 'public' && r.state === 'lobby' && r.connectedCount > 0)
-    .map((r) => ({
+// L'elenco "Partite aperte" per chi si presenta con questo nome: le stanze pubbliche in cui si può
+// entrare, più quelle già cominciate in cui lui c'era e adesso manca. Quelle col codice non
+// compaiono mai: ci si rientra dal codice, sempre con lo stesso nome.
+function openRooms(nickname) {
+  const list = [];
+  for (const r of rooms.values()) {
+    if (r.visibility !== 'public') continue;
+    const waiting = r.state === 'lobby' && r.connectedCount > 0;
+    const mine = r.canComeBack(nickname) && (r.isInMatch() || r.connectedCount > 0);
+    if (!waiting && !mine) continue;
+    const { phase, where } = r.progress();
+    list.push({
       code: r.code,
+      mine,
+      started: r.state !== 'lobby',
+      where: r.state === 'lobby' ? null : [phase, where.charAt(0).toLowerCase() + where.slice(1)].filter(Boolean).join(': '),
       players: r.connectedCount,
       mode: r.mode,
       difficulty: r.difficulty,
       categories: r.categories,
-    }));
+    });
+  }
+  return list.sort((a, b) => Number(b.mine) - Number(a.mine));
 }
+
+// Il telefono dall'altra parte risponde? Uno che si è spento risulta collegato ancora per quasi un
+// minuto, e intanto terrebbe occupato il suo stesso posto.
+const SEAT_CHECK_MS = 2500;
+function isAnswering(socketId) {
+  const other = io.sockets.sockets.get(socketId);
+  if (!other) return Promise.resolve(false);
+  return new Promise((resolve) => { other.timeout(SEAT_CHECK_MS).emit('seat:check', (err) => resolve(!err)); });
+}
+
+// Le stanze vivono in memoria. Quelle rimaste senza nessuno per ore non le riprende più nessuno.
+const EMPTY_ROOM_MS = 3 * 3600000;
+setInterval(() => {
+  for (const [code, room] of rooms) {
+    room.emptySince = room.connectedCount ? null : room.emptySince || Date.now();
+    if (!room.emptySince || Date.now() - room.emptySince < EMPTY_ROOM_MS) continue;
+    room.dropMatch();
+    room.playerList.forEach((p) => room.clearTimers(p));
+    rooms.delete(code);
+  }
+}, 10 * 60000).unref();
 
 const reportError = (room) => (err) => {
   console.error('Errore durante la partita', room.code, err);
@@ -134,45 +168,83 @@ function broadcastLobbyState(room) {
   room.refreshHost();
   io.to(room.code).to(outside(room.code)).emit('lobby:update', room.publicSummary());
   if (room.visibility === 'public') {
-    io.emit('lobby:publicList', publicLobbies());
+    io.emit('lobby:listChanged'); // ognuno richiede il suo: dipende dal nome
   }
 }
 
 io.on('connection', (socket) => {
-  // Un posto nuovo, oppure il proprio se con quel nome ce n'è uno rimasto vuoto: chi rientra
-  // riscrivendo il codice non deve comparire due volte.
-  const enter = (room, nickname, seen, cb) => {
-    const back = room.reconnectPlayer(socket.id, { nickname });
-    const player = back ? back.player : room.addPlayer(newId(), nickname.trim(), { socketId: socket.id });
+  // Il giocatore ha il suo posto: gli si dice chi è, e gli si mette davanti il momento in cui è la
+  // partita (domanda aperta col tempo che resta, pausa, griglia, classifica...).
+  const welcome = (room, player, { replaced = null, seen, cb }) => {
+    // Il vecchio filo dello stesso posto va staccato, altrimenti due schede giocherebbero insieme.
+    const old = replaced && io.sockets.sockets.get(replaced);
+    if (old) {
+      old.data = {};
+      old.emit('session:replaced');
+      old.disconnect(true);
+    }
     room.learnFrom(seen); // ciò che questo telefono ha già visto, anche in altre stanze
     sit(socket, room, player);
-    cb && cb({ ok: true, code: room.code, you: youAre(room, player), summary: room.publicSummary() });
+    const you = youAre(room, player);
+    cb && cb({
+      ok: true,
+      code: room.code,
+      state: room.state,
+      you,
+      progress: you.leftMatch ? room.progress() : null,
+      summary: room.publicSummary(),
+    });
+    if (room.state !== 'lobby' && !you.leftMatch) room.resumeFor(io, player.id);
+    room.wakeWaiters();
     broadcastLobbyState(room);
+    room.progressChanged();
+  };
+
+  // Si entra scrivendo un nome. Se in quella stanza il nome c'era già e il posto è vuoto, si rientra
+  // lì, anche a partita in corso: stesso nome, stesso giocatore. Per questo in una stanza non ci
+  // possono essere due nomi uguali.
+  const join = async (room, nickname, seen, cb) => {
+    const fail = (error) => cb && cb({ error });
+    if (!nameKey(nickname)) return fail('Nickname mancante');
+    const sameName = () => {
+      const seat = room.seatNamed(nickname);
+      return seat && seat.connected && seat.socketId !== socket.id ? seat.socketId : null;
+    };
+    const holder = sameName();
+    if (holder && await isAnswering(holder)) return fail(`In questa stanza c'è già ${room.seatNamed(nickname).nickname}: scegli un altro nome`);
+    if (rooms.get(room.code) !== room) return fail('La partita non c\'è più');
+    const now = sameName();
+    if (now && now !== holder) return fail('Qualcuno è appena entrato con questo nome: scegline un altro');
+
+    const isLive = (id) => id !== holder && io.sockets.sockets.has(id);
+    const back = room.reconnectPlayer(socket.id, { nickname, isLive, revive: true });
+    if (back) return welcome(room, back.player, { replaced: back.replaced, seen, cb });
+    if (room.state === 'lobby') return welcome(room, room.addPlayer(newId(), nickname.trim(), { socketId: socket.id }), { seen, cb });
+    if (room.canComeBack(nickname)) return welcome(room, room.comeBack(newId(), nickname.trim(), { socketId: socket.id }), { seen, cb });
+    return fail('La partita è già iniziata. Se c\'eri anche tu, usa lo stesso nome di prima');
   };
 
   socket.on('lobby:create', ({ nickname, visibility, seen, ...settings }, cb) => {
-    if (!nickname || !nickname.trim()) return cb && cb({ error: 'Nickname mancante' });
-    const room = openRoom(generateCode(), null, { visibility, ...settings });
-    enter(room, nickname, seen, cb);
+    if (!nameKey(nickname)) return cb && cb({ error: 'Nickname mancante' });
+    join(openRoom(generateCode(), null, { visibility, ...settings }), nickname, seen, cb);
   });
 
   socket.on('lobby:join', ({ code, nickname, seen }, cb) => {
     const room = rooms.get((code || '').toUpperCase());
     if (!room) return cb && cb({ error: 'Codice partita non trovato' });
-    if (room.state !== 'lobby') return cb && cb({ error: 'La partita è già iniziata' });
-    if (!nickname || !nickname.trim()) return cb && cb({ error: 'Nickname mancante' });
-    enter(room, nickname, seen, cb);
+    join(room, nickname, seen, cb);
   });
 
-  socket.on('lobby:joinPublic', ({ nickname, seen }, cb) => {
-    const open = [...rooms.values()].find((r) => r.visibility === 'public' && r.state === 'lobby' && r.connectedCount > 0);
-    if (!open) return cb && cb({ error: 'Nessuna partita pubblica disponibile al momento, creane una tu!' });
-    if (!nickname || !nickname.trim()) return cb && cb({ error: 'Nickname mancante' });
-    enter(open, nickname, seen, cb);
-  });
-
-  socket.on('lobby:list', (cb) => {
-    cb && cb({ lobbies: publicLobbies() });
+  socket.on('lobby:list', ({ nickname } = {}, cb) => {
+    if (cb) cb({ rooms: openRooms(nickname) });
+    // Il suo posto risulta ancora occupato? Magari è lui, caduto da pochi secondi: se dall'altra
+    // parte non risponde nessuno si chiude quel filo, e la stanza compare nell'elenco.
+    for (const r of rooms.values()) {
+      const seat = r.visibility === 'public' && r.isInMatch() && nameKey(nickname) && r.seatNamed(nickname);
+      if (!seat || !seat.connected || seat.socketId === socket.id) continue;
+      const id = seat.socketId;
+      isAnswering(id).then((alive) => { if (!alive) io.sockets.sockets.get(id)?.conn.close(); });
+    }
   });
 
   // Rientro dopo una caduta di connessione, un ricaricamento o una scheda riaperta: il giocatore
@@ -187,8 +259,8 @@ io.on('connection', (socket) => {
     let player = back && back.player;
 
     if (!player) {
-      const wanted = String(nickname || '').trim().toLowerCase();
-      const taken = room.playerList.some((p) => p.connected && (p.token === token || p.nickname.trim().toLowerCase() === wanted));
+      const wanted = nameKey(nickname);
+      const taken = room.playerList.some((p) => p.connected && (p.token === token || nameKey(p.nickname) === wanted));
       // In sala d'attesa, se il posto è scaduto, ci si risiede: col proprio gettone, così chi
       // aveva creato la stanza la ritrova sua.
       if (room.state === 'lobby' && wanted && !taken) {
@@ -198,31 +270,7 @@ io.on('connection', (socket) => {
       }
     }
 
-    // Il vecchio filo dello stesso posto va staccato, altrimenti due schede giocherebbero insieme.
-    const old = back && back.replaced && io.sockets.sockets.get(back.replaced);
-    if (old) {
-      old.data = {};
-      old.emit('session:replaced');
-      old.disconnect(true);
-    }
-
-    room.learnFrom(seen);
-    sit(socket, room, player);
-    const you = youAre(room, player);
-    cb && cb({
-      ok: true,
-      code: room.code,
-      state: room.state,
-      you,
-      progress: you.leftMatch ? room.progress() : null,
-      summary: room.publicSummary(),
-    });
-    // Ricostruisce la schermata: domanda ancora aperta col tempo che resta, pausa col pulsante
-    // "Pronto", griglia, buzz o classifica finale, a seconda di dove siamo arrivati.
-    if (room.state !== 'lobby' && !you.leftMatch) room.resumeFor(io, player.id);
-    room.wakeWaiters();
-    broadcastLobbyState(room);
-    room.progressChanged();
+    welcome(room, player, { replaced: back && back.replaced, seen, cb });
   });
 
   // Una scheda che torna in primo piano controlla di essere ancora seduta e si rimette in pari:
@@ -262,7 +310,7 @@ io.on('connection', (socket) => {
     if (problem) return cb && cb({ error: problem });
     cb && cb({ ok: true });
     room.run(io).catch(reportError(room));
-    io.emit('lobby:publicList', publicLobbies());
+    io.emit('lobby:listChanged');
   });
 
   // Il posto di chi sta facendo una mossa di gioco. A partita ferma non se ne accettano.
@@ -441,6 +489,7 @@ io.on('connection', (socket) => {
     const { room, player } = seatOf(socket);
     if (!room) return;
     room.markDisconnected(player);
+    room.reviewPause(); // era l'ultimo collegato?
     room.notifyReadyWatcher();
     room.changed();
     room.progressChanged();

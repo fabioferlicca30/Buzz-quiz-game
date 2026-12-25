@@ -142,10 +142,12 @@ async function answerAndWaitPause(players) {
     const domanda5 = (await view(a)).question;
     await a.click('#btn-ready');
     await b.close();
-    const inizioAttesa = Date.now();
-    const aSblocca = await waitFor(a, (v) => v.question !== domanda5, GRACE_MS + 25000);
-    const attesa = Date.now() - inizioAttesa;
-    check(aSblocca.question !== domanda5, `se l'altro non torna, la partita riparte comunque (dopo ${Math.round(attesa / 1000)}s)`);
+    // Rimasto da solo non vince a tavolino: la partita si ferma, e decide lui se andare avanti.
+    const ferma = await a.waitForSelector('#pause-panel:not(.hidden)', { timeout: GRACE_MS + 10000 }).catch(() => null);
+    check(Boolean(ferma), 'se l\'altro non torna, la partita si ferma e lo dice');
+    await a.click('#btn-pause-goon');
+    const aSblocca = await waitFor(a, (v) => v.question !== domanda5, 15000);
+    check(aSblocca.question !== domanda5, 'e chi è rimasto può farla ripartire senza di lui');
   } catch (e) {
     console.log('ERRORE NEL TEST:', e.message.split('\n')[0]);
     failed++;

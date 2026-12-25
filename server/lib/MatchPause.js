@@ -1,12 +1,15 @@
 // Pausa, ripresa e cambio di gioco. Funzioni innestate sul prototipo di GameRoom, come quelle
 // dell'Impostore: `this` è la stanza.
 //
-// La partita si ferma da sola in due casi:
+// La partita si ferma da sola in tre casi:
 //   'tutti'  chiunque ci sia è uscito dalla partita. È il modo di dire "basta, facciamo altro" (o
 //            "pausa"): da qui si esce solo con la scelta di chi conduce, riprendere o cambiare gioco.
-//   'soli'   dentro è rimasto un solo giocatore in gara e gli altri sono usciti. Senza questa
-//            fermata, mentre si esce uno alla volta l'ultimo verrebbe proclamato vincitore. Riparte
-//            appena uno rientra, oppure se chi è rimasto decide di continuare senza di loro.
+//   'soli'   dentro è rimasto un solo giocatore in gara: gli altri sono usciti, o sono caduti da
+//            più della tolleranza. Senza questa fermata, mentre si esce uno alla volta l'ultimo
+//            verrebbe proclamato vincitore. Riparte appena uno rientra, oppure se chi è rimasto
+//            decide di continuare senza di loro.
+//   'vuota'  non è più collegato nessuno. Se tornano entro la tolleranza (è mancata la rete a
+//            tutti) riparte da sola; più tardi si ritrovano fuori, come se fossero usciti tutti.
 
 const { MatchClock, leftAfterPause } = require('./MatchClock');
 const { MIN_PLAYERS } = require('./ImpostorGame');
@@ -15,6 +18,9 @@ const host = require('./Host');
 // Chi esce e viene eliminato perché il round comincia senza di lui, se entro questo tempo escono
 // anche gli altri, stava solo uscendo per primo: alla ripresa è di nuovo in gara.
 const EXODUS_MS = 2 * 60000;
+
+// Per quanto tempo chi è caduto viene considerato ancora presente. Sovrascrivibile solo per i test.
+const RECONNECT_GRACE_MS = Number(process.env.RECONNECT_GRACE_MS) || 60000;
 
 const MatchPause = {
   isInMatch() {
@@ -28,19 +34,34 @@ const MatchPause = {
 
   // Perché la partita dovrebbe essere ferma in questo momento, oppure null.
   pauseReason() {
-    const out = this.playerList.filter((p) => !p.gone && p.leftMatch);
-    if (!out.length) return null;
+    const seats = this.playerList.filter((p) => !p.gone);
+    if (!seats.some((p) => p.connected)) return 'vuota';
     const inside = this.insidePlayers();
     if (!inside.length) return 'tutti';
     const racing = inside.filter((p) => this.canStillPlay(p));
-    const mayReturn = out.filter((p) => this.canStillPlay(p) && !this.goOnWithout.has(p.id));
-    return racing.length < 2 && mayReturn.length ? 'soli' : null;
+    return racing.length < 2 && this.awayPlayers().some((p) => !this.goOnWithout.has(p.id)) ? 'soli' : null;
+  },
+
+  // Chi manca ma, tornando, sarebbe ancora in gara: uscito dalla partita, o caduto da troppo.
+  awayPlayers() {
+    return this.playerList.filter((p) => !p.gone && (p.leftMatch || !this.isPresent(p)) && this.canStillPlay(p));
   },
 
   // Da chiamare ogni volta che cambia chi c'è e chi no. `skip`: a chi non ridisegnare lo schermo.
   reviewPause({ skip = null } = {}) {
     if (!this.isInMatch()) return;
     if (this.paused && this.paused.kind === 'tutti') return; // decide chi conduce, non chi va e viene
+    // Torna il primo dopo che non c'era più nessuno. Se è passato poco si riparte e basta, con la
+    // tolleranza da capo per gli altri; se è passato tanto, lui da solo non deve trovarsi a giocare.
+    if (this.paused && this.paused.kind === 'vuota' && this.playerList.some((p) => p.connected)) {
+      if (Date.now() - this.paused.since < RECONNECT_GRACE_MS) this.renewGrace();
+      else {
+        this.playerList.filter((p) => !p.gone && !p.leftMatch).forEach((p) => {
+          p.leftMatch = true;
+          p.leftAt = this.paused.since;
+        });
+      }
+    }
     const kind = this.pauseReason();
     if (!kind) {
       if (this.paused) this.unfreeze({ skip });
@@ -60,7 +81,8 @@ const MatchPause = {
   pausePayload() {
     return {
       kind: this.paused.kind,
-      out: this.playerList.filter((p) => !p.gone && p.leftMatch && this.canStillPlay(p)).map((p) => p.nickname),
+      out: this.awayPlayers().filter((p) => p.leftMatch).map((p) => p.nickname),
+      lost: this.awayPlayers().filter((p) => !p.leftMatch).map((p) => p.nickname), // caduti, non usciti
       canGoOn: this.insidePlayers().filter((p) => this.canStillPlay(p)).map((p) => p.id),
     };
   },
@@ -92,7 +114,7 @@ const MatchPause = {
   goOnAlone(id) {
     const player = this.players.get(id);
     if (!this.paused || this.paused.kind !== 'soli' || !player || player.leftMatch || !this.canStillPlay(player)) return false;
-    this.playerList.filter((p) => p.leftMatch).forEach((p) => this.goOnWithout.add(p.id));
+    this.awayPlayers().forEach((p) => this.goOnWithout.add(p.id));
     this.reviewPause();
     return true;
   },
@@ -182,4 +204,4 @@ const MatchPause = {
   },
 };
 
-module.exports = { MatchPause };
+module.exports = { MatchPause, RECONNECT_GRACE_MS };

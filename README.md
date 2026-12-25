@@ -10,9 +10,9 @@ Stack: **Node.js + Express + Socket.io** sul backend, **HTML/CSS/JS puro** sul f
 
 1. Un giocatore crea una partita scegliendo: visibilità (**chiusa** con codice a 5 caratteri, o **aperta** a chiunque), modalità, livello di difficoltà e categoria.
 2. Gli altri entrano con il codice oppure scelgono la partita dalla lista di quelle **aperte**.
-3. **Fase 1**: 10 domande a risposta multipla, 10 secondi a testa per rispondere (la domanda si chiude comunque in anticipo, appena tutti hanno risposto).
+3. **Fase 1**: 10 domande a risposta multipla. Per rispondere ci sono **10, 20 o 30 secondi**, a scelta di chi crea la partita; vale anche per l'eliminazione (la domanda si chiude comunque in anticipo, appena tutti hanno risposto).
    - **Modalità Rush**: chi risponde correttamente più veloce prende più punti (1°=3, 2°=2, 3°=1, dal 4° in poi 0), risposta sbagliata = -1.
-   - **Modalità Classica**: punti fissi (2) a chiunque risponda giusto entro i 10 secondi, indipendentemente dalla velocità; sbagliare non toglie punti.
+   - **Modalità Classica**: punti fissi (2) a chiunque risponda giusto in tempo, indipendentemente dalla velocità; sbagliare non toglie punti.
    - Dopo ogni domanda il presentatore commenta il risultato — prima una lode a chi ha risposto meglio, poi (se qualcuno ha sbagliato) una battuta mirata su UN giocatore scelto a caso tra chi ha risposto male, che cita la sua risposta reale — e si passa alla domanda successiva solo quando **tutti i giocatori ancora nella partita cliccano "Pronto"** (o dopo 20 secondi di attesa, come rete di sicurezza). Chi ha abbandonato la partita in corso (vedi sotto) non viene più aspettato.
 4. Finita la Fase 1, il migliore **50% (arrotondato per eccesso, minimo 2)** dei giocatori collegati accede alla **fase a eliminazione**, insieme a **tutti quelli a pari punti con l'ultimo che passa**. Gli altri diventano spettatori e vedono comunque lo show.
 5. **Fase a eliminazione (a oltranza)**: stessa domanda per tutti i qualificati, contemporaneamente.
@@ -33,7 +33,7 @@ Ho dovuto decidere alcuni dettagli che non avevi specificato — sono facilmente
 - **Nessuna risposta data (Rush)**: vale 0 punti, non -1 (la penalità si applica solo a una risposta sbagliata data attivamente). Durante la fase a eliminazione, invece, non rispondere in tempo conta come "sbagliare" ai fini dell'eliminazione (coerente con lo spirito "chi non risponge giusto è fuori").
 - **Piazzamento oltre il vincitore**: chi viene eliminato più tardi nella fase a eliminazione piazza meglio di chi è uscito prima; a parità di round di eliminazione, si usa come spareggio il punteggio di Fase 1. Chi non si è nemmeno qualificato per la fase a eliminazione piazza sotto tutti i qualificati, ordinato per punteggio di Fase 1.
 - **Niente si ripete nella stessa serata**: domande, problemi del Brainfighting, caselle delle griglie e parole dell'Impostore hanno una memoria unica (`server/lib/SessionMemory.js`). Vale tra torneo ed eliminazione, tra una partita e l'altra e anche **creando una stanza nuova** o dopo un riavvio del server, perché la memoria la portano i telefoni: ognuno annota i codici di ciò che ha visto e li consegna entrando in stanza (valgono quelli di tutti, non solo di chi la crea). Una serata dura 12 ore. Se il livello richiesto finisce si passa al più vicino; solo quando è finito **tutto** il mazzo delle discipline scelte si ricomincia, da ciò che è uscito da più tempo. A parità, si preferisce ciò che non è mai uscito nemmeno le altre sere.
-- **Classifica di sessione per nickname**: il punteggio cumulativo di sessione è associato al nickname scelto dal giocatore (non al socket/dispositivo), così regge anche se qualcuno si riconnette con una scheda diversa. Di conseguenza, due giocatori con lo stesso identico nickname nella stessa sessione condividerebbero il punteggio cumulativo: è un'ipotesi ragionevole per un gioco tra amici, ma tienilo a mente se il tuo gruppo ama i nomi doppi.
+- **Classifica di sessione per nickname**: il punteggio cumulativo di sessione è associato al nickname scelto dal giocatore (non al socket/dispositivo), così regge anche se qualcuno rientra da un altro telefono. In una stanza non ci possono essere due nomi uguali.
 - **Battute "a sorpresa" sulla classifica**: circa una volta ogni tre domande della Fase 1, con più di 2 giocatori in gioco, il presentatore ha una probabilità di prendere in giro chi è ultimo in classifica invece del commento standard. È volutamente casuale, per non essere ripetitivo.
 - **Codice partita**: 5 caratteri alfanumerici (senza caratteri ambigui tipo 0/O o 1/I).
 - **Categorie di nicchia sempre escluse da "Tutte"**: l'esclusione vale anche nei casi limite in cui il mazzo di domande stesse per esaurirsi durante una partita lunghissima (es. una fase a eliminazione infinita) — il gioco allarga la ricerca ignorando la difficoltà, mai la categoria. Chi vuole giocare solo a Formula 1 o solo a Calcio deve selezionarli esplicitamente dai tasti categoria, e può combinarne quante ne vuole insieme (es. "Formula 1" + "Automobili e Motori").
@@ -191,16 +191,17 @@ quiz-party/
 npm test
 ```
 
-Sei suite, 302 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Sette suite, 335 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
 - `test_impostor.js` — regole della modalità impostore: parole, voto, morra, punteggio, imprevedibilità del ruolo;
 - `test_impostor_phase.js` — manche intere giocate dall'inizio alla fine, compresa la verifica che la parola segreta non finisca mai in un evento visibile a tutti;
 - `test_ripetizioni.js` — niente torna nella stessa serata (domande, problemi, griglie, parole, stanze diverse) e il mazzo non contiene doppioni;
-- `test_pausa.js` — partita ferma e ripresa, ultimo rimasto dentro, cambio di gioco con i punti della serata, taglio del torneo a pari punti.
+- `test_pausa.js` — partita ferma e ripresa, ultimo rimasto dentro, cambio di gioco con i punti della serata, taglio del torneo a pari punti;
+- `test_rientro.js` — tempo per rispondere, rientro col nome a partita in corso, partita che si ferma se cadono tutti.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_rientro.js` rientra da telefoni senza memoria, col solo nome: stanza aperta, stanza col codice, telefono spento di colpo, tutti scollegati. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
@@ -264,6 +265,15 @@ Le parole sono in `server/data/impostorwords.json` (**400 coppie parola-indizio 
 Si può ricaricare la pagina o chiudere il browser a metà partita — per rispondere a un messaggio, per sbaglio, per un aggiornamento — e rientrare.
 
 **Tolleranza di 60 secondi.** Chi si disconnette non esce dalla partita: per un minuto il gioco lo considera ancora presente, lo aspetta nella pausa del "Pronto" (sempre entro il tetto di 20 secondi della pausa), lo tiene tra chi riceve la domanda e non lo elimina per assenza. Se rientra in tempo ritrova il suo posto; se non torna, allo scadere del minuto la partita smette di aspettarlo. Senza questa tolleranza, ricaricando durante la pausa il gioco partiva subito con la domanda successiva e chi rientrava si ritrovava spettatore.
+
+**Rientrare col proprio nome.** Si può sempre rientrare, anche a partita in corso e da un altro telefono, a patto di usare **lo stesso nome di prima** (maiuscole e minuscole non contano):
+
+- **stanze aperte**: da "Partite aperte" compaiono in cima quelle in cui c'era qualcuno con quel nome che adesso manca, con il punto a cui sono arrivate e il pulsante "Rientra". Le altre partite già cominciate non si vedono;
+- **stanze col codice**: non compaiono in nessun elenco, si rientra da "Ho un codice" con lo stesso nome.
+
+Si ritrovano posto, punti e stato: chi nel frattempo è stato eliminato rientra per guardare. Vale anche per chi era uscito dalla stanza di sua volontà; se intanto gli altri hanno cominciato un'altra partita, nel torneo e nell'Impostore gioca da quel momento, altrimenti guarda fino alla successiva. Siccome il nome è la chiave, **in una stanza non possono esserci due nomi uguali**. Un posto occupato non si può prendere: il server controlla che dall'altra parte risponda qualcuno, così un telefono spento di colpo non tiene occupato il suo posto.
+
+**Se cadono in tanti.** Se si scollegano tutti, la partita si ferma subito: tornando entro un minuto riparte da sola, più tardi ci si ritrova fuori, in pausa, e chi conduce sceglie se riprenderla. Se in gara resta collegato uno solo, passato il minuto la partita si ferma e lui decide se aspettare o continuare.
 
 **Provare da soli con più schede.** Tablet e telefoni addormentano le schede in secondo piano, e per il server sembrano cadute. La scheda che si sta guardando garantisce per le altre dello stesso browser: in elenco risultano "scheda in pausa" e i loro turni non saltano. Ogni giocatore ha un'identità fissa e un gettone segreto salvato nella sua scheda: cambiando connessione non perde niente e non compare due volte.
 

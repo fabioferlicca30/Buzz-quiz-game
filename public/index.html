@@ -96,7 +96,7 @@
     <div class="monitor"><h2 class="question-text">A che gioco giochiamo?</h2></div>
     <div class="mode-keys" id="opt-mode">
       <button class="key key-yellow" data-value="rush"><svg class="ic" aria-hidden="true"><use href="icons.svg#rush"></use></svg><span class="key-text"><b>Rush</b><span>Più sei veloce, più punti prendi</span></span></button>
-      <button class="key key-blue" data-value="classic"><svg class="ic" aria-hidden="true"><use href="icons.svg#classic"></use></svg><span class="key-text"><b>Classica</b><span>Punti fissi, dieci secondi a domanda</span></span></button>
+      <button class="key key-blue" data-value="classic"><svg class="ic" aria-hidden="true"><use href="icons.svg#classic"></use></svg><span class="key-text"><b>Classica</b><span>Punti fissi a ogni risposta giusta</span></span></button>
       <button class="key key-orange" data-value="brainfight"><svg class="ic" aria-hidden="true"><use href="icons.svg#brainfight"></use></svg><span class="key-text"><b>Brainfighting</b><span>Dritti alla sfida finale: buzzer, calcoli e griglie</span></span></button>
       <button class="key key-green" data-value="impostor"><svg class="ic" aria-hidden="true"><use href="icons.svg#impostor"></use></svg><span class="key-text"><b>Impostore</b><span>Uno di voi bluffa. Si gioca almeno in cinque</span></span></button>
     </div>
@@ -132,6 +132,15 @@
           </div>
         </div>
         <p class="detail-hint" id="level-hint"></p>
+      </div>
+
+      <div class="detail" data-for="torneo">
+        <h3 id="lbl-seconds">Secondi per rispondere</h3>
+        <div class="pick-row" id="opt-seconds" role="group" aria-labelledby="lbl-seconds">
+          <button class="seg-btn active" data-value="10">10</button>
+          <button class="seg-btn" data-value="20">20</button>
+          <button class="seg-btn" data-value="30">30</button>
+        </div>
       </div>
 
       <div class="detail hidden" data-for="impostor" id="impostor-settings">
@@ -209,10 +218,11 @@
   <div class="card">
     <label>Codice partita</label>
     <input id="input-code" type="text" maxlength="5" placeholder="ES. AB12C" style="text-transform:uppercase" />
+    <p class="muted small">Se la partita è già cominciata e c'eri anche tu, usa lo stesso nome di prima e riprendi il tuo posto.</p>
+    <p class="error" id="join-error" role="alert"></p>
     <button class="btn btn-primary" id="btn-join-confirm">Entra</button>
     <button class="btn btn-ghost" id="btn-join-back">Indietro</button>
   </div>
-  <p class="error" id="join-error"></p>
 </section>
 
 <!-- NUOVA DOMANDA -->

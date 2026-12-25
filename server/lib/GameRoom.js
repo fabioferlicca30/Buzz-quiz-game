@@ -3,14 +3,14 @@ const questionBank = require('./QuestionBank');
 const brainfightingBank = require('./BrainfightingBank');
 const gridGame = require('./GridGame');
 const { ImpostorPhase } = require('./ImpostorPhase');
-const { MatchPause } = require('./MatchPause');
+const { MatchPause, RECONNECT_GRACE_MS } = require('./MatchPause');
 const { MatchClock } = require('./MatchClock');
 const { ROUNDS_PER_MATCH: DEFAULT_GIRI } = require('./ImpostorGame');
 const { SessionMemory } = require('./SessionMemory');
 const host = require('./Host');
 
 const PHASE1_QUESTIONS = 10;
-const QUESTION_TIME_MS = 10000;
+const ANSWER_SECONDS = [10, 20, 30]; // tempo per rispondere, a scelta di chi crea la stanza
 const HOST_BEAT_GAP_MS = 2600; // pausa tra la prima e la seconda battuta del presentatore
 const READY_PRE_DELAY_MS = 1500; // piccola pausa fissa prima che appaia il pulsante "Pronto"
 const READY_TIMEOUT_MS = 20000; // rete di sicurezza: si va avanti comunque dopo questo tempo
@@ -18,7 +18,6 @@ const READY_TIMEOUT_MS = 20000; // rete di sicurezza: si va avanti comunque dopo
 // messaggio, rete che va e viene) resta in partita per questo tempo come se ci fosse. Il gioco
 // continua ad aspettarlo e a considerarlo in gara, così quando rientra ritrova il suo posto
 // invece di scoprire che la partita è andata avanti senza di lui.
-const RECONNECT_GRACE_MS = Number(process.env.RECONNECT_GRACE_MS) || 60000; // sovrascrivibile solo per i test
 // In sala d'attesa il posto resta più a lungo: chi passa a un'altra scheda, o blocca il telefono
 // mentre aspetta gli altri, deve ritrovarlo. Oltre questo tempo sparisce dall'elenco.
 const LOBBY_SEAT_MS = Number(process.env.LOBBY_SEAT_MS) || 5 * 60000;
@@ -61,6 +60,9 @@ const GRID_CHANCE = 0.5; // probabilità di proporre una griglia invece di un pr
 
 // Il gettone è il segreto che dimostra "questo posto è mio": lo conosce solo la scheda che ci è
 // seduta. L'id invece è pubblico, compare negli eventi e non dà nessun diritto.
+// Due nomi sono lo stesso nome se cambiano solo maiuscole e spazi attorno: il telefono la prima
+// lettera la fa maiuscola quando gli pare.
+const nameKey = (nickname) => String(nickname || '').trim().slice(0, 16).trim().toLowerCase();
 const newToken = () => crypto.randomBytes(12).toString('hex');
 
 function roundDifficulty(baseDifficulty, roundIndex) {
@@ -87,6 +89,9 @@ class GameRoom {
     // fuori dalla partita. Il server fa entrare ogni socket in un canale col nome del giocatore,
     // quindi `io.to(id)` raggiunge sempre la sua connessione attuale.
     this.players = new Map(); // id -> player
+    // Chiunque si sia mai seduto qui (nome normalizzato -> come l'aveva scritto la prima volta). Con
+    // lo stesso nome si può sempre rientrare, anche a partita in corso (vedi comeBack).
+    this.names = new Map();
     // Chiamate dal server quando cambia qualcosa da ridisegnare: elenco dei presenti (onChange)
     // e andamento della partita per chi la segue da fuori (onProgress).
     this.onChange = null;
@@ -166,6 +171,8 @@ class GameRoom {
       ? [...new Set(settings.categories.filter((c) => known.has(c)))]
       : []; // [] = "tutte"
     this.hostMode = settings.hostMode === 'unfiltered' ? 'unfiltered' : 'family'; // presentatore: 'family' o 'unfiltered' (non family friendly)
+    // Tempo per rispondere alle domande a scelta multipla (torneo ed eliminazione).
+    this.answerSeconds = ANSWER_SECONDS.includes(Number(settings.answerSeconds)) ? Number(settings.answerSeconds) : ANSWER_SECONDS[0];
     // Punti necessari per vincere il brainfighting: lo sceglie chi crea la stanza, perché è
     // ciò che decide quanto dura la sfida finale. Fuori dall'intervallo si ricade sul default.
     this.winningScore = clampWinningScore(settings.winningScore);
@@ -189,11 +196,14 @@ class GameRoom {
   }
 
   addPlayer(id, nickname, { socketId = id, token = null } = {}) {
+    // Chi c'era già ritrova il nome scritto com'era: è la chiave dei suoi punti di serata.
+    const key = nameKey(nickname);
+    if (!this.names.has(key)) this.names.set(key, nickname.slice(0, 16));
     const player = {
       id,
       socketId, // la connessione attuale: cambia a ogni rientro
       token: token || newToken(),
-      nickname: nickname.slice(0, 16),
+      nickname: this.names.get(key),
       score: 0,
       connected: true,
       qualified: false,
@@ -217,16 +227,19 @@ class GameRoom {
   // da una scheda NUOVA che trova la memoria condivisa del browser: non deve scalzare quella
   // che sta già giocando.
   //
+  // Con `revive` vale anche il posto di chi era uscito dalla stanza di sua volontà: serve a chi
+  // torna apposta scrivendo il suo nome, mai ai rientri automatici.
+  //
   // Restituisce { player, replaced } (replaced = connessione da chiudere) oppure null.
-  reconnectPlayer(socketId, { token = null, nickname = '', isLive = null, onlyIfFree = false } = {}) {
+  reconnectPlayer(socketId, { token = null, nickname = '', isLive = null, onlyIfFree = false, revive = false } = {}) {
     const taken = (p) => p.connected && p.socketId !== socketId && !(typeof isLive === 'function' && !isLive(p.socketId));
-    const seats = this.playerList.filter((p) => !p.gone);
+    const seats = this.playerList.filter((p) => !p.gone || revive);
     let seat = token ? seats.find((p) => p.token === token) : null;
     if (seat && onlyIfFree && taken(seat)) return null;
     if (!seat) {
-      const wanted = String(nickname || '').slice(0, 16).trim().toLowerCase();
+      const wanted = nameKey(nickname);
       if (!wanted) return null;
-      const free = seats.filter((p) => p.nickname.trim().toLowerCase() === wanted && !taken(p));
+      const free = seats.filter((p) => nameKey(p.nickname) === wanted && !taken(p));
       seat = free.find((p) => !p.connected) || free[0];
     }
     if (!seat) return null;
@@ -235,12 +248,42 @@ class GameRoom {
     seat.socketId = socketId;
     seat.connected = true;
     seat.disconnectedAt = null;
+    if (seat.gone) { seat.gone = false; seat.leftMatch = false; seat.leftAt = null; }
     this.clearTimers(seat);
-    // Erano usciti tutti mentre lui non c'era: li raggiunge fuori, dove si decide cosa fare.
-    if (this.paused && this.paused.kind === 'tutti') seat.leftMatch = true;
-    this.refreshHost();
-    this.reviewPause({ skip: seat.id });
+    this.settleIn(seat);
     return { player: seat, replaced };
+  }
+
+  // Chi è appena arrivato, o tornato, prende parte a quello che sta succedendo.
+  settleIn(player) {
+    this.goOnWithout.delete(player.id);
+    // Erano usciti tutti mentre lui non c'era: li raggiunge fuori, dove si decide cosa fare.
+    if (this.paused && this.paused.kind === 'tutti') player.leftMatch = true;
+    this.refreshHost();
+    if (!player.leftMatch) this.joinOpenQuestion(player.id);
+    this.reviewPause({ skip: player.id }); // il suo schermo lo disegna il server subito dopo
+  }
+
+  seatNamed(nickname) {
+    const key = nameKey(nickname);
+    const seats = this.playerList.filter((p) => nameKey(p.nickname) === key);
+    return seats.find((p) => p.connected) || seats.find((p) => !p.gone) || seats[0] || null;
+  }
+
+  // Chi si presenta con questo nome era già qui, e il suo posto adesso è vuoto?
+  canComeBack(nickname) {
+    const seat = this.seatNamed(nickname);
+    return this.names.has(nameKey(nickname)) && !(seat && seat.connected);
+  }
+
+  // Era nella stanza, se n'è andato, e nel frattempo gli altri hanno cominciato un'altra partita:
+  // un posto non ce l'ha più, ma il suo nome sì. Nel torneo e nell'Impostore gioca da adesso, con
+  // zero punti; dove la gara è già ristretta (eliminazione, sfida finale) guarda fino alla prossima.
+  comeBack(id, nickname, { socketId }) {
+    const player = this.addPlayer(id, nickname, { socketId });
+    if (this.state === 'elimination') player.eliminated = true;
+    this.settleIn(player);
+    return player;
   }
 
   clearTimers(player) {
@@ -297,6 +340,10 @@ class GameRoom {
     this.hostId = host ? host.id : null;
   }
 
+  get answerMs() {
+    return this.answerSeconds * 1000;
+  }
+
   get hostName() {
     return this.players.get(this.hostId)?.nickname || null;
   }
@@ -323,6 +370,7 @@ class GameRoom {
       categories: this.categories,
       hostMode: this.hostMode,
       winningScore: this.winningScore,
+      answerSeconds: this.answerSeconds,
       impostorManches: this.impostorManches,
       impostorGiri: this.impostorGiri,
       state: this.state,
@@ -675,7 +723,7 @@ class GameRoom {
     const points = (p) => (inFinal ? this.bfScores.get(p.id) || 0 : p.score);
     const STATUS = (p) => {
       if (p.gone) return 'andato via';
-      if (p.leftMatch) return 'fuori';
+      if (p.leftMatch) return p.connected || (p.asleep && this.isPresent(p)) ? 'fuori' : 'disconnesso';
       if (!this.canStillPlay(p)) return 'eliminato';
       if (p.connected) return 'in gara';
       return p.asleep && this.isPresent(p) ? 'scheda in pausa' : 'disconnesso';
@@ -779,17 +827,20 @@ class GameRoom {
     player.leftMatch = false;
     player.leftAt = null;
     this.goOnWithout.delete(id);
-    // Domanda del torneo ancora aperta: può rispondere anche a questa.
-    const waiting = this.currentEligibleIds;
-    if (this.state === 'phase1' && this.acceptingAnswers && waiting && !waiting.includes(id)) {
-      waiting.push(id);
-      const open = (this.resumeStep || [])[0];
-      if (open && open.name === 'game:question') open.payload = { ...open.payload, eligibleIds: [...waiting] };
-    }
+    this.joinOpenQuestion(id);
     this.reviewPause({ skip: id }); // il suo schermo lo ridisegna il server subito dopo
     this.wakeWaiters();
     this.progressChanged();
     return this.canStillPlay(player);
+  }
+
+  // Domanda del torneo ancora aperta: chi arriva adesso può rispondere anche a questa.
+  joinOpenQuestion(id) {
+    const waiting = this.currentEligibleIds;
+    if (this.state !== 'phase1' || !this.acceptingAnswers || !waiting || waiting.includes(id)) return;
+    waiting.push(id);
+    const open = (this.resumeStep || [])[0];
+    if (open && open.name === 'game:question') open.payload = { ...open.payload, eligibleIds: [...waiting] };
   }
 
   // Chiamato anche alla disconnessione di un giocatore, così non si resta bloccati ad
@@ -941,15 +992,15 @@ class GameRoom {
       difficulty: question.difficulty,
       text: question.text,
       answers: question.answers,
-      timeLimitMs: QUESTION_TIME_MS,
+      timeLimitMs: this.answerMs,
       startTs: Date.now(),
       eligibleIds: [...eligibleIds], // lista esplicita, mai null: riflette anche chi ha abbandonato la partita
     };
     io.to(this.code).emit('game:question', questionPayload);
-    this.rememberStep('game:question', questionPayload, QUESTION_TIME_MS);
+    this.rememberStep('game:question', questionPayload, this.answerMs);
     this.setStage({ kind: 'phase1', index, total });
 
-    await this.waitForAnswers(eligibleIds, QUESTION_TIME_MS);
+    await this.waitForAnswers(eligibleIds, this.answerMs);
     this.acceptingAnswers = false;
 
     const result = this.resolveQuestion(scoringMode, question, activeIds);
@@ -1117,9 +1168,10 @@ class GameRoom {
     // Chi ha appena ricaricato la pagina non perde la qualificazione: conta chi è presente.
     // Chi in questo momento è fuori dalla partita invece non occupa un posto tra i qualificati:
     // verrebbe eliminato al primo round, togliendolo a chi sta giocando.
-    const present = this.scoreboard().filter((p) => this.isPresent(this.players.get(p.id)));
-    const playing = present.filter((p) => !p.leftMatch);
-    const standings = [...playing, ...present.filter((p) => p.leftMatch)];
+    // Chi manca del tutto sta in fondo, ma in classifica c'è: può sempre tornare.
+    const everyone = this.scoreboard().filter((p) => !this.players.get(p.id).gone);
+    const playing = everyone.filter((p) => this.isPlaying(this.players.get(p.id)));
+    const standings = [...playing, ...everyone.filter((p) => !playing.includes(p))];
     const n = playing.length;
     let qualifiersCount = Math.min(n, Math.max(2, Math.ceil(n / 2)));
     // Chi è a pari punti con l'ultimo che passa, passa anche lui: altrimenti a decidere sarebbe
@@ -1217,16 +1269,16 @@ class GameRoom {
         difficulty: question.difficulty,
         text: question.text,
         answers: question.answers,
-        timeLimitMs: QUESTION_TIME_MS,
+        timeLimitMs: this.answerMs,
         startTs: Date.now(),
         eligibleIds: [...active],
         remainingCount: active.length,
       };
       io.to(this.code).emit('game:question', elimQuestionPayload);
-      this.rememberStep('game:question', elimQuestionPayload, QUESTION_TIME_MS);
+      this.rememberStep('game:question', elimQuestionPayload, this.answerMs);
       this.setStage({ kind: 'elimination', round: roundIndex + 1, remaining: active.length });
 
-      await this.waitForAnswers(active, QUESTION_TIME_MS);
+      await this.waitForAnswers(active, this.answerMs);
       this.acceptingAnswers = false;
 
       const correctIds = [];
@@ -1911,4 +1963,4 @@ class GameRoom {
 // ma sono metodi di stanza a tutti gli effetti: qui vengono innestati sul prototipo.
 Object.assign(GameRoom.prototype, ImpostorPhase, MatchPause);
 
-module.exports = { GameRoom, roundDifficulty };
+module.exports = { GameRoom, roundDifficulty, nameKey };

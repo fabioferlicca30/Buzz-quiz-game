@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, sei suite in `test/`, 302 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, sette suite in `test/`, 335 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -87,6 +87,23 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Morra**: durante lo spareggio si comunica quanti hanno tirato, mai cosa.
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
+
+## Rientro col nome e tempo per rispondere (25 dicembre 2026, versione 1.8.0)
+
+- `room.answerSeconds` (10, 20, 30) vale per torneo ed eliminazione (Rush e Classica). La sfida
+  finale ha i suoi tempi.
+- **Il nome è la chiave**: `nameKey` lo normalizza, `room.names` ricorda chiunque si sia seduto,
+  `canComeBack(nome)` dice se può rientrare. Ogni ingresso scritto a mano passa da `join` in
+  `server.js`, che rifiuta i nomi già collegati; `welcome` è l'unico punto che fa sedere e ridisegna.
+  I rientri automatici (`lobby:reconnect`) non riportano mai chi era uscito di sua volontà.
+- `isAnswering` chiede al telefono se c'è (`seat:check`): serve perché un telefono spento risulta
+  collegato ancora per 45 secondi. Per chiudere un filo morto dall'elenco si usa `conn.close()`, non
+  `disconnect()`: così un telefono solo lento si ricollega da sé.
+- `lobby:list` dipende dal nome, quindi il server non manda l'elenco: dice `lobby:listChanged` e
+  ognuno richiede il suo.
+- Pausa `'vuota'`: nessuno collegato. Prima la partita andava avanti da sola fino alla fine. La pausa
+  `'soli'` vale ora anche per chi è caduto da più di un minuto, non solo per chi è uscito.
+- Le stanze senza nessuno vengono cancellate dopo tre ore.
 
 ## Pausa e cambio di gioco (23 dicembre 2026, versione 1.7.0)
 
@@ -256,7 +273,7 @@ server/lib/ImpostorPhase.js     svolgimento della modalità Impostore (innestato
 server/lib/MatchClock.js        l'orologio della partita (tutte le attese)
 server/lib/MatchPause.js        pausa, ripresa e cambio di gioco (innestato su GameRoom)
 server/data/impostorwords.json  400 coppie parola-indizio
-test/                           le sei suite di `npm test`, più le prove nel browser (`e2e_*`)
+test/                           le sette suite di `npm test`, più le prove nel browser (`e2e_*`)
 server/data/questions.json      2631 domande
 server/data/griddata.json       soggetti e attributi delle griglie
 server/data/f1stints.js         piloti F1 con scuderie e anni (da qui si calcolano i compagni)

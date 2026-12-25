@@ -7,7 +7,7 @@
   let currentRoomCode = null;
   let isHost = false; // posso avviare la partita adesso (lo dice il server, vedi applyRoom)
   let myToken = null; // dimostra che questo posto è mio quando la connessione cambia
-  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'family', categories: [], winningScore: 3, impostorManches: 0, impostorGiri: 3 };
+  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'family', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3 };
   let newQuestionState = { difficulty: 'facile', correct: 0 };
   let playersById = new Map(); // id -> nickname (aggiornata da lobby/scoreboard)
   let currentEligibleIds = null;
@@ -459,10 +459,11 @@
       document.getElementById('detail-room').classList.toggle('hidden', Boolean(changingFrom)); // la stanza resta la stessa
       document.getElementById('btn-create-confirm').textContent = changingFrom ? 'Giochiamo a questo' : 'Crea la partita';
       refreshLevel();
-      const isImpostor = createSettings.mode === 'impostor';
-      document.querySelectorAll('.detail[data-for]').forEach((el) => {
-        el.classList.toggle('hidden', (el.dataset.for === 'impostor') !== isImpostor);
-      });
+      // Il tempo per rispondere riguarda le domande a quattro risposte, quindi Rush e Classica: la
+      // sfida finale ha i suoi tempi.
+      const { mode } = createSettings;
+      const shown = { impostor: mode === 'impostor', quiz: mode !== 'impostor', torneo: mode === 'rush' || mode === 'classic' };
+      document.querySelectorAll('.detail[data-for]').forEach((el) => el.classList.toggle('hidden', !shown[el.dataset.for]));
     }
     setError('create-error', '');
     refreshCreateBar();
@@ -536,6 +537,7 @@
   wireSegmented('opt-difficulty', (v) => { createSettings.difficulty = v; refreshLevel(); });
   wireSegmented('opt-hostmode', (v) => (createSettings.hostMode = v));
   wireSegmented('opt-winningscore', (v) => (createSettings.winningScore = parseInt(v, 10)));
+  wireSegmented('opt-seconds', (v) => (createSettings.answerSeconds = parseInt(v, 10)));
   wireSegmented('opt-manches', (v) => (createSettings.impostorManches = parseInt(v, 10)));
   wireSegmented('opt-giri', (v) => (createSettings.impostorGiri = parseInt(v, 10)));
   wireSegmented('nq-difficulty', (v) => (newQuestionState.difficulty = v));
@@ -552,12 +554,13 @@
   function openChangeGame() {
     if (!room) return;
     changingFrom = document.body.dataset.screen;
-    ['mode', 'difficulty', 'hostMode', 'winningScore', 'impostorManches', 'impostorGiri'].forEach((k) => { createSettings[k] = room[k]; });
+    ['mode', 'difficulty', 'hostMode', 'winningScore', 'answerSeconds', 'impostorManches', 'impostorGiri'].forEach((k) => { createSettings[k] = room[k]; });
     createSettings.categories = [...room.categories];
     const light = (id, value) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => b.classList.toggle('active', b.dataset.value === String(value)));
     light('opt-difficulty', createSettings.difficulty);
     light('opt-hostmode', createSettings.hostMode);
     light('opt-winningscore', createSettings.winningScore);
+    light('opt-seconds', createSettings.answerSeconds);
     light('opt-manches', createSettings.impostorManches);
     light('opt-giri', createSettings.impostorGiri);
     document.querySelectorAll('#opt-mode .key').forEach((k) => k.classList.remove('selected'));
@@ -765,50 +768,66 @@
   document.getElementById('btn-join-confirm').addEventListener('click', () => {
     const code = document.getElementById('input-code').value.trim().toUpperCase();
     if (!code) return setError('join-error', 'Inserisci un codice valido');
-    socket.emit('lobby:join', { code, nickname: myNickname, seen: seenForServer() }, (res) => {
-      if (res.error) return setError('join-error', res.error);
-      takeSeat(res);
-      showScreen('screen-lobby');
-    });
+    joinRoom(code, (error) => setError('join-error', error));
   });
+
+  // Entra in una stanza, oppure ci rientra: se c'eri già, con lo stesso nome ritrovi il tuo posto
+  // anche a partita cominciata, e sullo schermo il momento in cui sono gli altri.
+  function joinRoom(code, onError) {
+    socket.emit('lobby:join', { code, nickname: myNickname, seen: seenForServer() }, (res) => {
+      if (res.error) return onError(res.error);
+      onError('');
+      myNickname = res.you.nickname;
+      takeSeat(res);
+      showWhereIAm(res);
+      if (res.state !== 'lobby' && !res.you.leftMatch) toast('Sei rientrato nella partita');
+    });
+  }
 
   // ---- Partite pubbliche --------------------------------------------
   function refreshPublicList() {
-    socket.emit('lobby:list', (res) => renderPublicList(res.lobbies || []));
+    socket.emit('lobby:list', { nickname: myNickname }, (res) => renderPublicList(res.rooms || []));
   }
 
-  function renderPublicList(lobbies) {
+  // Prima le partite in cui c'eri anche tu e il tuo posto è rimasto vuoto, anche se sono già
+  // cominciate; poi quelle in sala d'attesa, dove può entrare chiunque.
+  function renderPublicList(rooms) {
     const el = document.getElementById('public-list');
-    if (!lobbies.length) {
-      el.innerHTML = '<p class="muted">Nessuna partita aperta in questo momento. Creane una tu!</p>';
+    el.innerHTML = '';
+    if (!rooms.length) {
+      el.innerHTML = `<p class="muted">Nessuna partita aperta in questo momento.</p>
+        <p class="muted small">Se ne stavi giocando una, controlla il nome: ora sei ${escapeHtml(myNickname)}, e per rientrare serve lo stesso di prima. Se la partita era con il codice, si rientra da "Ho un codice".</p>`;
       return;
     }
-    el.innerHTML = '';
-    lobbies.forEach((l) => {
-      const div = document.createElement('div');
-      div.className = 'lobby-item';
-      const quanti = l.players === 1 ? '1 giocatore' : `${l.players} giocatori`;
-      const dove = l.mode === 'impostor' ? '' : `<br/>${escapeHtml(describeTopics(l.categories))}`;
-      div.innerHTML = `<div>${modePlate(l.mode)}<p class="lobby-item-info">${quanti}${dove}</p></div>`;
-      const btn = document.createElement('button');
-      btn.textContent = 'Unisciti';
-      btn.addEventListener('click', () => {
-        socket.emit('lobby:join', { code: l.code, nickname: myNickname, seen: seenForServer() }, (res) => {
-          if (res.error) return toast(res.error);
-          takeSeat(res);
-          showScreen('screen-lobby');
-        });
-      });
-      div.appendChild(btn);
-      el.appendChild(div);
-    });
+    const mine = rooms.filter((r) => r.mine);
+    const others = rooms.filter((r) => !r.mine);
+    const title = (text) => { const h = document.createElement('h3'); h.textContent = text; el.appendChild(h); };
+    if (mine.length) title(`Qui c'era ${myNickname}`);
+    mine.forEach((r) => el.appendChild(roomItem(r)));
+    if (mine.length && others.length) title('In sala d\'attesa');
+    others.forEach((r) => el.appendChild(roomItem(r)));
   }
 
-  socket.on('lobby:publicList', (lobbies) => {
-    if (document.getElementById('screen-public').classList.contains('active')) {
-      renderPublicList(lobbies);
-    }
+  function roomItem(r) {
+    const div = document.createElement('div');
+    div.className = r.mine ? 'lobby-item mine' : 'lobby-item';
+    const quanti = r.players === 0 ? 'Nessuno collegato' : (r.players === 1 ? '1 giocatore' : `${r.players} giocatori`);
+    const dove = r.mode === 'impostor' ? '' : `<br/>${escapeHtml(describeTopics(r.categories))}`;
+    const punto = r.where ? `<p class="lobby-item-where">${escapeHtml(r.where)}</p>` : '';
+    div.innerHTML = `<div>${modePlate(r.mode)}${punto}<p class="lobby-item-info">${quanti}${dove}</p></div>`;
+    const btn = document.createElement('button');
+    btn.textContent = r.mine ? 'Rientra' : 'Unisciti';
+    btn.addEventListener('click', () => joinRoom(r.code, (error) => { if (error) { toast(error); refreshPublicList(); } }));
+    div.appendChild(btn);
+    return div;
+  }
+
+  socket.on('lobby:listChanged', () => {
+    if (document.body.dataset.screen === 'screen-public') refreshPublicList();
   });
+
+  // Il server chiede se da questa parte c'è ancora qualcuno: basta rispondere (vedi isAnswering).
+  socket.on('seat:check', (cb) => { if (typeof cb === 'function') cb(); });
 
   // ---- Creazione domanda ------------------------------------------------
   document.getElementById('btn-nq-submit').addEventListener('click', () => {
@@ -897,7 +916,8 @@
       const LEVELS = { superdifficile: 'super difficile' };
       const livello = LEVELS[summary.difficulty] || summary.difficulty;
       const punti = `${summary.winningScore || 3} ${summary.winningScore === 1 ? 'punto' : 'punti'}`;
-      frase = `${describeTopics(summary.categories, 3)}, livello ${livello}, sfida finale a ${punti}. ${host}.${ingresso}`;
+      const tempo = summary.mode === 'brainfight' ? '' : `${summary.answerSeconds || 10} secondi a domanda, `;
+      frase = `${describeTopics(summary.categories, 3)}, livello ${livello}, ${tempo}sfida finale a ${punti}. ${host}.${ingresso}`;
     }
     document.getElementById('lobby-settings').innerHTML = `${modePlate(summary.mode)}<p>${escapeHtml(frase)}</p>`;
 
@@ -1627,12 +1647,17 @@
     if (iHaveLeftMatch) return;
     stopTimer();
     const canGoOn = data.canGoOn.includes(myId);
-    const one = data.out.length === 1;
-    const who = data.out.length ? `${listNames(data.out)} ${one ? 'è uscito' : 'sono usciti'} dalla partita.` : 'Gli altri sono usciti dalla partita.';
-    document.getElementById('pause-text').textContent = `${who} Se esci anche tu potete riprendere più tardi, o cambiare gioco tenendo i punti della serata.`;
+    // Uscito e caduto non sono la stessa cosa: il primo l'ha voluto, il secondo sta cercando di tornare.
+    const missing = [...data.out, ...data.lost];
+    const one = missing.length === 1;
+    const who = [];
+    if (data.out.length) who.push(`${listNames(data.out)} ${data.out.length === 1 ? 'è uscito' : 'sono usciti'} dalla partita.`);
+    if (data.lost.length) who.push(data.lost.length === 1 ? `${data.lost[0]} si è disconnesso: può rientrare con lo stesso nome.` : `${listNames(data.lost)} si sono disconnessi: possono rientrare con lo stesso nome.`);
+    if (!who.length) who.push('Gli altri sono usciti dalla partita.');
+    document.getElementById('pause-text').textContent = `${who.join(' ')} Se esci anche tu potete riprendere più tardi, o cambiare gioco tenendo i punti della serata.`;
     const goOn = document.getElementById('btn-pause-goon');
     goOn.classList.toggle('hidden', !canGoOn);
-    goOn.textContent = one ? `Continua senza ${data.out[0]}` : 'Continua senza di loro';
+    goOn.textContent = one ? `Continua senza ${missing[0]}` : 'Continua senza di loro';
     document.getElementById('pause-panel').classList.remove('hidden');
   });
   function hidePausePanel() {
@@ -1655,7 +1680,8 @@
   }
   document.getElementById('btn-leave-session').addEventListener('click', () => {
     document.getElementById('exit-menu').classList.add('hidden');
-    if (!confirm('Uscire dalla stanza? Per tornarci a partita iniziata non basterà il codice.')) return;
+    const comeTornare = room && room.visibility === 'public' ? 'da "Partite aperte"' : `con il codice ${currentRoomCode}`;
+    if (!confirm(`Uscire dalla stanza? Potrai rientrare ${comeTornare}, usando lo stesso nome: ${myNickname}.`)) return;
     leaveRoom();
   });
 
