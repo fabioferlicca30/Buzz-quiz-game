@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, otto suite in `test/`, 373 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, otto suite in `test/`, 374 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -87,6 +87,17 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Morra**: durante lo spareggio si comunica quanti hanno tirato, mai cosa.
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
+
+## Voce del presentatore (25 dicembre 2026, versione 1.10.0)
+
+- Tutta sul telefono, in `public/app.js` (`sayAloud`, `voiceOn`, `hush`): il server manda solo
+  `filler: true` sulle battute di passaggio (`FILLERS` in `Host.js`), che a voce si saltano se sta
+  ancora parlando.
+- Con la voce accesa il fumetto segue la voce: `showHostLine` mette in fila UNA battuta, la più
+  recente. Una modalità in cui parlano i giocatori deve chiamare `hush()` quando comincia il turno.
+- iPhone e Chrome lasciano parlare solo dopo un tocco: per questo c'è una frase muta al primo tocco.
+- La scelta sta in `sessionStorage` (per scheda e per stanza), così con più schede nello stesso
+  browser parla solo quella di chi conduce.
 
 ## Tabù (25 dicembre 2026, versione 1.9.0)
 

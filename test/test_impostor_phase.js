@@ -4,6 +4,7 @@
 // le manche non ripetano mai una parola.
 const { GameRoom } = require('../server/lib/GameRoom');
 const imp = require('../server/lib/ImpostorGame');
+const { pickImpostor } = imp;
 
 let failed = 0;
 const check = (cond, msg) => {
@@ -142,11 +143,22 @@ async function playManche(room, io, { strategy = 'accusaImpostore', guess = null
     check(new Set(uscite).size === uscite.length, `${uscite.length} manche di seguito senza mai ripetere una parola`);
     check(room.memory.seen.size === uscite.length, 'la stanza tiene memoria di tutte quelle già uscite');
 
-    // E il ruolo gira, senza però diventare prevedibile: in 12 manche su 5 giocatori nessuno
-    // deve essere rimasto a zero, e nessuno deve averlo fatto troppe volte.
+    // E il ruolo gira, senza però diventare prevedibile. È un sorteggio pesato, quindi su una serata
+    // sola non c'è niente di certo: si guarda su tante serate da 12 manche in 5.
     const volte = IDS.map((id) => room.impostorTimesAsImpostor.get(id) || 0);
-    check(volte.every((v) => v > 0), 'in dodici manche il ruolo tocca a tutti almeno una volta');
-    check(Math.max(...volte) <= 5, `e a nessuno più di ${Math.max(...volte)} volte`);
+    check(volte.reduce((a, b) => a + b, 0) === 12, 'la stanza conta quante volte è toccato a ciascuno');
+    const SERATE = 4000;
+    let esclusi = 0;
+    let troppo = 0;
+    for (let k = 0; k < SERATE; k++) {
+      const times = new Map();
+      let prev = null;
+      for (let m = 0; m < 12; m++) { prev = pickImpostor(IDS, times, prev); times.set(prev, (times.get(prev) || 0) + 1); }
+      if (IDS.some((id) => !times.get(id))) esclusi += 1;
+      if (Math.max(...times.values()) > 5) troppo += 1;
+    }
+    check(esclusi / SERATE < 0.03, `in dodici manche il ruolo tocca quasi sempre a tutti (resta fuori qualcuno ${esclusi} volte su ${SERATE})`);
+    check(troppo / SERATE < 0.03, `e quasi mai a uno solo più di cinque volte (${troppo} su ${SERATE})`);
   }
 
   // ---- 4b. Il turno passa appena la parola arriva ------------------------

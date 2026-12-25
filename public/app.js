@@ -149,30 +149,143 @@
     if (browR) browR.setAttribute('d', MASCOT_BROWS[useMood].r);
   }
 
+  // Arriva una battuta. Senza voce si mostra e basta. Con la voce accesa, se il presentatore sta
+  // ancora parlando la battuta aspetta il suo turno: il fumetto cambia quando comincia a dirla.
   function showHostLine(data) {
-    const text = typeof data === 'string' ? data : (data && data.text) || '';
-    const mood = (data && typeof data === 'object' && data.mood) || 'neutral';
-    if (!text) return;
+    const line = typeof data === 'string' ? { text: data } : data || {};
+    if (!line.text) return;
+    if (line.party) spawnConfetti(70);
+    if (!speaking) return presentLine(line);
+    if (line.filler) nextLine = null; // la domanda è già qui: finisce la frase e tace
+    else nextLine = line; // ne aspetta una sola, la più recente
+  }
+
+  function presentLine(line) {
     const bubble = document.getElementById('host-bubble');
-    const textEl = document.getElementById('host-text');
     const mascot = document.getElementById('mascot');
-    textEl.textContent = text;
-    setMascotMood(mood);
+    document.getElementById('host-text').textContent = line.text;
+    setMascotMood(line.mood);
     bubble.classList.remove('hidden');
     mascot.classList.add('talking');
-
     clearTimeout(hostBubbleTimeout);
     clearTimeout(talkingTimeout);
-    const talkMs = Math.max(1200, Math.min(4500, text.length * 55));
-    talkingTimeout = setTimeout(() => mascot.classList.remove('talking'), talkMs);
-    // In modalità "spotlight" (pausa tra una domanda e l'altra) il fumetto resta visibile
-    // finché non si passa alla domanda successiva (gestito altrove), non sparisce da solo.
-    if (!bubble.classList.contains('spotlight')) {
-      hostBubbleTimeout = setTimeout(() => bubble.classList.add('hidden'), 5200);
-    }
-
-    if (data && data.party) spawnConfetti(70);
+    if (voiceOn() && sayAloud(line)) return; // bocca e fumetto seguono la voce (vedi lineSpoken)
+    talkingTimeout = setTimeout(() => mascot.classList.remove('talking'), Math.max(1200, Math.min(4500, line.text.length * 55)));
+    hideBubbleIn(5200);
   }
+
+  // In modalità "spotlight" (pausa tra una domanda e l'altra) il fumetto resta visibile finché
+  // non si passa alla domanda successiva (gestito altrove), non sparisce da solo.
+  function hideBubbleIn(ms) {
+    const bubble = document.getElementById('host-bubble');
+    clearTimeout(hostBubbleTimeout);
+    if (!bubble.classList.contains('spotlight')) hostBubbleTimeout = setTimeout(() => bubble.classList.add('hidden'), ms);
+  }
+
+  // ---- La voce del presentatore ---------------------------------------------
+  // È quella del telefono (Web Speech): niente file da scaricare e legge anche i nomi. Nella stessa
+  // stanza deve parlare un telefono solo, quindi di base è accesa per chi conduce e spenta per gli
+  // altri; ognuno può cambiarla per il suo. La scelta vale per questa stanza e questa scheda.
+  const VOICE_KEY = 'quizparty:voce';
+  const synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  let speaking = null; // la frase che sta dicendo adesso
+  let nextLine = null; // quella che aspetta
+  let speechGuard = null;
+  let voiceReady = false; // il browser lascia parlare solo dopo un tocco
+
+  function voiceChoice() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(VOICE_KEY));
+      return saved && saved.code === currentRoomCode ? saved.on : null;
+    } catch (err) { return null; }
+  }
+  function voiceOn() {
+    if (!synth) return false;
+    const choice = voiceChoice();
+    return choice === null ? isHost : choice;
+  }
+
+  // Tra le voci italiane installate, la più naturale; a pari qualità una maschile, che al pupazzo
+  // sta meglio. Le voci "effetto" dell'iPhone per ultime.
+  function italianVoice() {
+    const score = (v) => (/natural|neural|premium|enhanced|migliorat|online/i.test(v.name) ? 4 : 0)
+      + (/luca|cosimo|diego|giuseppe|rocco|giorgio|benigno|cataldo|gianni/i.test(v.name) ? 3 : 0)
+      + (/google/i.test(v.name) ? 2 : 0)
+      - (/eddy|flo\b|grand|reed|rocko|sandy|shelley/i.test(v.name) ? 6 : 0);
+    return synth.getVoices().filter((v) => /^it([-_]|$)/i.test(v.lang)).sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  const noItalian = () => synth.getVoices().length > 0 && !italianVoice();
+  if (synth) synth.getVoices(); // alcuni browser cominciano a caricarle solo quando le si chiede
+
+  // Dice la battuta. Restituisce false se non può, e allora resta il fumetto.
+  function sayAloud(line) {
+    if (!synth || noItalian()) return false;
+    const text = line.text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim();
+    if (!text) return false;
+    const u = new SpeechSynthesisUtterance(text);
+    const rude = Boolean(room) && room.hostMode === 'unfiltered';
+    const MOOD = { celebrate: [0.15, 0.06], hype: [0.12, 0.06], happy: [0.08, 0], laugh: [0.1, 0.03], evil: [-0.15, -0.05], shock: [0.15, 0] };
+    const [pitch, rate] = MOOD[line.mood] || [0, 0];
+    u.lang = 'it-IT';
+    u.voice = italianVoice();
+    u.pitch = (rude ? 0.75 : 1.08) + pitch;
+    u.rate = 1.08 + rate;
+    speaking = u;
+    u.onend = () => lineSpoken(u);
+    u.onerror = () => lineSpoken(u);
+    // Certi telefoni non dicono mai di aver finito: oltre il tempo ragionevole si va avanti.
+    clearTimeout(speechGuard);
+    speechGuard = setTimeout(() => { if (speaking === u) { synth.cancel(); lineSpoken(u); } }, 3000 + text.length * 120);
+    synth.speak(u);
+    return true;
+  }
+
+  function lineSpoken(u) {
+    if (speaking !== u) return; // era già stata interrotta
+    speaking = null;
+    clearTimeout(speechGuard);
+    document.getElementById('mascot').classList.remove('talking');
+    const line = nextLine;
+    nextLine = null;
+    if (line) presentLine(line);
+    else hideBubbleIn(1400);
+  }
+
+  // Zitto subito: si esce, ci si ferma, o tocca a qualcun altro parlare.
+  function hush() {
+    nextLine = null;
+    if (!speaking) return;
+    speaking = null;
+    clearTimeout(speechGuard);
+    synth.cancel();
+    document.getElementById('mascot').classList.remove('talking');
+    hideBubbleIn(1400);
+  }
+
+  function renderVoice() {
+    const on = voiceOn();
+    document.querySelectorAll('[data-voice]').forEach((btn) => {
+      btn.classList.toggle('hidden', !synth);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.querySelector('span').textContent = on ? 'Il presentatore parla da qui' : 'Presentatore muto su questo telefono';
+    });
+  }
+  document.querySelectorAll('[data-voice]').forEach((btn) => btn.addEventListener('click', () => {
+    const on = !voiceOn();
+    if (on && noItalian()) return toast('Questo telefono non ha una voce italiana: accendila su un altro');
+    try { sessionStorage.setItem(VOICE_KEY, JSON.stringify({ code: currentRoomCode, on })); } catch (err) { /* modalità privata */ }
+    if (on) showHostLine({ text: 'Eccomi! Da adesso mi sentite da questo telefono.', mood: 'happy' });
+    else { hush(); toast('Presentatore muto su questo telefono'); }
+    document.getElementById('exit-menu').classList.add('hidden');
+    renderVoice();
+  }));
+  document.addEventListener('pointerdown', () => {
+    if (voiceReady || !voiceOn()) return;
+    voiceReady = true;
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    synth.speak(u);
+  });
 
   // Copia il pupazzo del presentatore dove serve (home, scelta del presentatore, scopa), con
   // l'espressione voluta: è sempre lui, disegnato una volta sola in index.html.
@@ -881,6 +994,7 @@
     finalWait.textContent = `Ora ${who} sceglie: rigiocare o cambiare gioco.`;
     setError('lobby-error', '');
     renderLobby(summary);
+    renderVoice();
     if (iHaveLeftMatch && lastProgress) renderOutside(lastProgress); // può essere cambiato chi decide
     // È appena caduto qualcuno: se è una scheda di questo browser lo si dice subito.
     if (summary.players.some((p) => !p.connected && !p.asleep)) vouchForSiblings();
@@ -1037,6 +1151,7 @@
     readyRequiredIds = null;
     lastScoreboardOrder = [];
     eliminationRoster = new Map();
+    hush();
     clearTimeout(hostBubbleTimeout);
     ['host-bubble', 'buzz-wrap', 'brainfight-scores', 'grid-wrap', 'impostor-wrap', 'elimination-chips', 'spectator-banner', 'exit-menu']
       .forEach((id) => document.getElementById(id).classList.add('hidden'));
@@ -1679,6 +1794,7 @@
   socket.on('match:paused', (data) => {
     if (iHaveLeftMatch) return;
     stopTimer();
+    hush();
     const canGoOn = data.canGoOn.includes(myId);
     // Uscito e caduto non sono la stessa cosa: il primo l'ha voluto, il secondo sta cercando di tornare.
     const missing = [...data.out, ...data.lost];
@@ -1726,6 +1842,7 @@
     hidePausePanel();
     hideResultPause();
     stopTimer();
+    hush();
     document.getElementById('host-bubble').classList.add('hidden');
     renderOutside(progress);
     showScreen('screen-outside');
@@ -2111,6 +2228,7 @@
     tb('game-phase-label').textContent = 'Tabù';
     tb('game-category').textContent = '';
     tb('game-progress').textContent = `Turno ${data.turn}/${data.total}`;
+    if (data.phase === 'play') hush(); // adesso parla chi spiega
     if (data.phase === 'play' && data.timeLimitMs) startTimer(data.timeLimitMs); else stopTimer();
     if (data.phase !== 'play') tb('timer-fill').style.width = '0%';
     keepAwake(true);

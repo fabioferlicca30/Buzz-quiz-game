@@ -668,6 +668,10 @@ const MOODS = {
 // primo era già a terra quando cominciavano a cadere i coriandoli del finale.
 const PARTY_LINES = new Set(['gridWinner', 'impostorCaught']);
 
+// Battute di passaggio, dette mentre la domanda è già sullo schermo: a voce, se il presentatore
+// sta ancora finendo quella di prima, si saltano invece di parlare sopra alla domanda.
+const FILLERS = new Set(['questionIntro', 'eliminationRoundIntro']);
+
 function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
@@ -697,7 +701,7 @@ function say(key, vars = {}, ctx = {}) {
   for (const [k, v] of Object.entries(vars)) {
     line = line.split(`{${k}}`).join(v);
   }
-  return { text: line, mood: MOODS[key] || 'neutral', party: PARTY_LINES.has(key) };
+  return { text: line, mood: MOODS[key] || 'neutral', party: PARTY_LINES.has(key), filler: FILLERS.has(key) };
 }
 
 module.exports = { say };

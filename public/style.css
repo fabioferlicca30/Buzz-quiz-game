@@ -584,6 +584,17 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
 .mascot.mood-laugh .eye { transform: scaleY(0.15); transform-origin: center; }
 .mascot.mood-celebrate .mascot-head { fill: var(--gold-hi); }
 
+/* Voce del presentatore: accesa di solito su un telefono solo, quello di chi conduce. */
+.voice-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px auto 6px; padding: 10px 16px;
+  border: 2px solid var(--panel-edge); border-radius: 999px; background: none; cursor: pointer;
+  color: var(--lilac); font-family: var(--ui); font-size: 0.92rem; font-weight: 600; text-align: left;
+}
+.voice-toggle svg { flex: none; }
+.voice-toggle .v-on, .voice-toggle[aria-pressed="true"] .v-off { display: none; }
+.voice-toggle[aria-pressed="true"] .v-on { display: inline; }
+.voice-toggle[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+
 /* Il fumetto: rosso buzzer, è la voce dello show. Coda verso il pupazzo. */
 .host-text-wrap {
   position: relative;
@@ -649,6 +660,7 @@ body:is([data-screen="screen-lobby"], [data-screen="screen-final"], [data-screen
 body:is([data-screen="screen-lobby"], [data-screen="screen-final"], [data-screen="screen-outside"]) .exit-hint { display: none; }
 /* Scegliendo il gioco, in quell'angolo c'è già la freccia per tornare indietro. */
 body[data-screen="screen-create"] .exit-menu-wrap { display: none; }
+.exit-menu .voice-toggle { justify-content: flex-start; margin: 0; border: none; border-radius: 10px; }
 .exit-menu button:hover { background: rgba(255, 255, 255, 0.12); }
 .exit-menu button.danger { background: var(--red); color: #fff; }
 .exit-menu button.ghost { background: none; color: var(--lilac); }
