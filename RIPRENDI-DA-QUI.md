@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, dieci suite in `test/`, 452 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, dieci suite in `test/`, 454 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -88,7 +88,7 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
 
-## Punti serata, "Non la so", Impostore rapida (27 dicembre 2026, versione 1.12.0)
+## Punti serata, "Non la so", Impostore rapida (27 dicembre 2026, versioni 1.12.0 e 1.12.1)
 
 Deciso da Fabio:
 - **Rush**: 3 punti al più veloce, poi si scala di 3/N. Un punto vale 3×N punti serata: in 8 il
@@ -96,6 +96,9 @@ Deciso da Fabio:
   Si sommano a 1000/500/250 e restano anche a chi viene eliminato.
 - **La carta dell'Impostore è identica per tutti**: rossa o verde, si leggeva dal riflesso sugli
   occhiali. Vale per qualunque cosa segreta: niente colori diversi a tutto schermo.
+- **All'impostore che scrive la parola segreta il gioco non dice niente**, né a turno né nella rapida
+  (`checkImpostorWord`): il rifiuto gliela confermava. Agli altri resta vietata.
+- Nella Classica chi sbaglia perde 1 punto: confermato.
 - Per l'ultimo tentativo dell'impostore 100 secondi; nella rapida 45, 60 o 100, di base 100.
 
 Da sapere:

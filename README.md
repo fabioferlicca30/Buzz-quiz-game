@@ -208,7 +208,7 @@ quiz-party/
 npm test
 ```
 
-Dieci suite, 452 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Dieci suite, 454 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
@@ -269,7 +269,8 @@ Un gioco di parole e bluff, senza domande a risposta multipla. **Servono almeno 
 
 1. A ogni manche tutti ricevono la stessa **parola segreta**, tranne uno: l'**impostore**, che vede la scritta "Sei l'impostore" e solo un **indizio** della stessa famiglia (es. parola *Pizza*, indizio *Forno*). La carta è **uguale per tutti**, scura: con un riquadro verde o rosso il ruolo si leggeva nel riflesso sugli occhiali.
 2. **Tre giri di parole**: a turno ognuno consegna una parola sola che dimostri di conoscere quella segreta, senza regalarla all'impostore. Il turno passa appena la parola arriva (al massimo 45 secondi). Chi apre cambia a ogni giro, perché parlare per ultimi è un vantaggio enorme. Tutti vedono tutte le parole, divise per giocatore e per giro.
-   - **Rapida**: scrivono **tutti insieme**, con un tempo a scelta (45, 60 o 100 secondi). Si vede chi è pronto, non cosa ha scritto; finché manca qualcuno si può cambiare parola; pronti tutti, le parole si scoprono insieme. Due uguali nello stesso giro valgono entrambe. Se l'impostore scrive proprio la parola segreta il gioco non lo avverte: potendo correggere, la troverebbe per tentativi.
+   - **Rapida**: scrivono **tutti insieme**, con un tempo a scelta (45, 60 o 100 secondi). Si vede chi è pronto, non cosa ha scritto; finché manca qualcuno si può cambiare parola; pronti tutti, le parole si scoprono insieme. Due uguali nello stesso giro valgono entrambe.
+   - Chi sa la parola segreta non la può scrivere. Se invece la scrive l'**impostore**, il gioco la prende come le altre e non gli dice niente: rifiutandola gliela confermerebbe.
 3. **Voto**: ognuno accusa chi pensa sia l'impostore. Vince l'accusa con più voti.
 4. **Pareggio**: i pari merito si sfidano a **sasso-carta-forbice**, tutti insieme. Chi tira il simbolo vincente si salva, chi resta per ultimo è l'accusato. I tiri restano nascosti finché non hanno tirato tutti.
 5. **Punti**:

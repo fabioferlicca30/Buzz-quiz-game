@@ -121,10 +121,7 @@ const ImpostorPhase = {
     if (this.impostorPace === 'rapida') return this.submitQuickWord(socketId, word, cb);
     if (r.currentPlayerId !== socketId) return cb && cb({ error: 'Non è il tuo turno' });
 
-    const check = imp.validateSubmission(word, {
-      secretWord: r.word,
-      usedWords: r.submissions.map((s) => s.word),
-    });
+    const check = this.checkImpostorWord(socketId, word);
     if (check.error) return cb && cb({ error: check.error });
 
     r.submissions.push({ playerId: socketId, giro: r.giro, word: check.word });
@@ -132,17 +129,23 @@ const ImpostorPhase = {
     if (this._impostorWatcher) this._impostorWatcher();
   },
 
+  // Chi sa la parola segreta non la può scrivere. All'impostore che la scrive per caso, invece, non
+  // si dice niente e la parola vale: rifiutandola gliela si confermerebbe.
+  checkImpostorWord(id, word) {
+    const r = this.impostorRound;
+    return imp.validateSubmission(word, {
+      secretWord: id === r.impostorId ? null : r.word,
+      usedWords: r.submissions.map((s) => s.word),
+    });
+  },
+
   // Rapida: la parola resta nascosta, e si può cambiare, finché non sono pronti tutti. Due che
-  // scrivono la stessa non potevano saperlo: valgono entrambe. All'impostore che scrive proprio la
-  // parola segreta non si dice niente: potendo correggere, proverebbe finché il gioco la rifiuta.
+  // scrivono la stessa non potevano saperlo: valgono entrambe.
   submitQuickWord(id, word, cb) {
     const r = this.impostorRound;
     if (!r.drafts) return cb && cb({ error: 'Le parole sono già state scoperte' });
     if (!r.players.includes(id)) return cb && cb({ error: 'Non stai giocando questa manche' });
-    const check = imp.validateSubmission(word, {
-      secretWord: id === r.impostorId ? null : r.word,
-      usedWords: r.submissions.map((s) => s.word),
-    });
+    const check = this.checkImpostorWord(id, word);
     if (check.error) return cb && cb({ error: check.error });
     r.drafts.set(id, { word: check.word, ready: true });
     cb && cb({ ok: true, word: check.word });

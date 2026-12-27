@@ -282,6 +282,29 @@ async function playManche(room, io, { strategy = 'accusaImpostore', guess = null
     check(vuota.finale.championNames.length === 0 && vuota.finale.standings.every((s) => s.sessionPointsAwarded === 0 && s.placement === null), 'se nessuno ha fatto punti non vince nessuno, e non si regalano punti serata');
   }
 
+  // A turno: la parola segreta è vietata a chi la sa, ma all'impostore il gioco non la conferma.
+  {
+    const room = makeRoom(NICKS, { impostorGiri: 1 });
+    room.impostorTimings = { ...room.impostorTimings, word: 3000 };
+    const io = fakeIo('TEST');
+    room.runImpostorManche(io, 1, 1);
+    const esiti = {};
+    for (let i = 0; i < 1500 && Object.keys(esiti).length < 5; i++) {
+      const r = room.impostorRound;
+      const id = r && r.currentPlayerId;
+      if (r) r.word = 'Pizza'; // alcune parole segrete sono due, e quelle non le può scrivere nessuno
+      if (id && !esiti[id]) {
+        room.submitImpostorWord(id, r.word, (res) => { esiti[id] = res; });
+        if (esiti[id].error) room.submitImpostorWord(id, 'parola' + i, () => {});
+      }
+      await sleep(2);
+    }
+    const r = room.impostorRound;
+    check(IDS.filter((id) => id !== r.impostorId).every((id) => /segreta/.test(esiti[id].error)), 'a turno: chi sa la parola segreta non la può scrivere');
+    check(esiti[r.impostorId].ok && !esiti[r.impostorId].error && r.submissions.some((s) => s.playerId === r.impostorId && s.word === r.word), 'ma se la scrive l\'impostore il gioco la prende come le altre, senza confermargliela');
+    room.dropMatch();
+  }
+
   // ---- 11. Rapida: scrivono tutti insieme ----------------------------------------
   {
     const room = makeRoom(NICKS, { impostorPace: 'rapida', impostorGiri: 2, impostorSeconds: 60 });
@@ -294,7 +317,9 @@ async function playManche(room, io, { strategy = 'accusaImpostore', guess = null
     const until = async (fn) => { for (let i = 0; i < 1500 && !fn(); i++) await sleep(2); return fn(); };
     await until(() => room.impostorRound && room.impostorRound.drafts);
     const r = room.impostorRound;
+    r.word = 'Pizza';
     const innocenti = IDS.filter((id) => id !== r.impostorId);
+    const ordine = [r.impostorId, ...innocenti]; // chi esce più sotto non deve essere l'impostore
     const scrivi = (id, parola) => { let res; room.submitImpostorWord(id, parola, (x) => { res = x; }); return res; };
     check(board().writing && board().timeLimitMs === 3000 && board().waitingIds.length === 5, 'si parte tutti insieme');
     check(/segreta/.test(scrivi(innocenti[0], r.word).error), 'chi sa la parola segreta non la può scrivere');
@@ -316,14 +341,14 @@ async function playManche(room, io, { strategy = 'accusaImpostore', guess = null
     check(Date.now() - t0 < 1500, 'senza aspettare la fine del tempo');
     await until(() => r.drafts && r.giro === 1);
     check(/già detta/.test(scrivi(innocenti[1], 'terza').error), 'al giro dopo quelle già viste non valgono più');
-    for (const id of IDS.slice(0, 3)) scrivi(id, 'due' + IDS.indexOf(id));
-    room.editImpostorWord(IDS[0], () => {});
-    room.leaveMatch(IDS[3]);
+    for (const id of ordine.slice(0, 3)) scrivi(id, 'due' + ordine.indexOf(id));
+    room.editImpostorWord(ordine[0], () => {});
+    room.leaveMatch(ordine[3]);
     check(io.room.filter((e) => e.name === 'impostor:quickStatus').pop().payload.waitingIds.length === 2, 'chi esce non si aspetta più');
     await until(() => r.submissions.length >= 9);
     const secondo = r.submissions.filter((s) => s.giro === 1);
-    check(secondo.find((s) => s.playerId === IDS[0]).word === 'due0', 'scaduto il tempo, a chi stava correggendo resta quella che aveva scritto');
-    check(secondo.find((s) => s.playerId === IDS[4]).word === '—' && !secondo.some((s) => s.playerId === IDS[3]), 'chi non ha scritto passa, chi è uscito non compare');
+    check(secondo.find((s) => s.playerId === ordine[0]).word === 'due0', 'scaduto il tempo, a chi stava correggendo resta quella che aveva scritto');
+    check(secondo.find((s) => s.playerId === ordine[4]).word === '—' && !secondo.some((s) => s.playerId === ordine[3]), 'chi non ha scritto passa, chi è uscito non compare');
     await until(() => r.phase === 'vote');
     for (const id of IDS) room.submitImpostorVote(id, r.impostorId, () => {});
     await until(() => r.phase === 'guess');
