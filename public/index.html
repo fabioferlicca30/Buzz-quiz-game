@@ -163,6 +163,22 @@
           <button class="seg-btn" data-value="8">8</button>
         </div>
       </div>
+      <div class="detail hidden" data-for="impostor">
+        <h3 id="lbl-pace">Come si scrivono le parole</h3>
+        <div class="pick-pair" id="opt-pace" role="group" aria-labelledby="lbl-pace">
+          <button class="seg-btn active" data-value="turni"><span class="pick-text"><b>A turno</b><span>Uno alla volta, 45 secondi a testa</span></span></button>
+          <button class="seg-btn" data-value="rapida"><span class="pick-text"><b>Rapida</b><span>Scrivete tutti insieme</span></span></button>
+        </div>
+      </div>
+      <div class="detail hidden" data-for="rapida">
+        <h3 id="lbl-imp-seconds">Secondi per scrivere</h3>
+        <div class="pick-row" id="opt-imp-seconds" role="group" aria-labelledby="lbl-imp-seconds">
+          <button class="seg-btn" data-value="45">45</button>
+          <button class="seg-btn" data-value="60">60</button>
+          <button class="seg-btn active" data-value="100">100</button>
+        </div>
+        <p class="detail-hint">Appena siete pronti tutti si va avanti, senza aspettare la fine del tempo.</p>
+      </div>
       <div class="detail hidden" data-for="impostor" id="impostor-settings">
         <h3 id="lbl-giri">Giri di parole prima del voto</h3>
         <div class="pick-row" id="opt-giri" role="group" aria-labelledby="lbl-giri">
@@ -377,6 +393,9 @@
     <button class="answer-btn answer-green" data-idx="3"><span class="answer-gloss"></span><span class="answer-label-text"></span></button>
   </div>
 
+  <button class="btn btn-ghost btn-giveup hidden" id="btn-pass">Non la so</button>
+  <p class="muted small pass-note hidden" id="pass-note"></p>
+
   <div id="brainfight-scores" class="brainfight-scores hidden"></div>
 
   <!-- SFIDA A GRIGLIA 2x2 (calcio, F1, cinema/serie TV, geografia) -->
@@ -420,7 +439,9 @@
       <div class="impostor-turn-label" id="impostor-turn-label"></div>
       <input id="impostor-word-input" type="text" autocomplete="off" maxlength="24" placeholder="La tua parola..." />
       <button class="btn btn-primary" id="impostor-word-send">Consegna</button>
+      <button class="btn btn-ghost hidden" id="impostor-word-edit">Cambia parola</button>
       <div class="error" id="impostor-word-error"></div>
+      <p class="muted small hidden" id="impostor-word-status"></p>
     </div>
 
     <div id="impostor-vote-wrap" class="impostor-vote hidden">
@@ -536,7 +557,7 @@
     <ol id="final-standings" class="standings-list"></ol>
 
     <h3>Classifica della serata</h3>
-    <p class="muted small">1000 punti al primo, 500 al secondo, 250 al terzo di ogni partita giocata stasera.</p>
+    <p class="muted small">1000 punti al primo, 500 al secondo, 250 al terzo di ogni partita, più quelli raccolti giocando.</p>
     <ol id="session-standings" class="standings-list session-standings"></ol>
 
     <div id="session-awards-wrap" class="hidden">

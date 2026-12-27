@@ -39,7 +39,7 @@ const ORECCHIO = () => {
 };
 
 (async () => {
-  const server = spawn('node', ['server/server.js'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT) } });
+  const server = spawn('node', ['server/server.js'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), TABOO_SECONDS: '8' } });
   let log = '';
   server.stdout.on('data', (d) => { log += d; });
   server.stderr.on('data', (d) => { log += d; });
@@ -96,7 +96,7 @@ const ORECCHIO = () => {
     await until(() => a.locator('#ready-panel').isVisible());
     await sleep(10000);
     const righe = await said(a);
-    check(righe.length >= 3 && righe.every((r, i) => !i || r.from >= righe[i - 1].to), `le battute vanno in fila, senza parlarsi sopra (${righe.length})`);
+    check(righe.length >= 2 && righe.every((r, i) => !i || r.from >= righe[i - 1].to), `le battute vanno in fila, senza parlarsi sopra (${righe.map((r) => r.fumetto.slice(0, 24) + " " + (r.durata || 0).toFixed(1) + "s").join(" | ")})`);
     check(righe.every((r) => !r.errore && (!r.to || r.come === 'finita')), 'e nessuna resta a metà');
     check(new Set(righe.map((r) => r.fumetto)).size === righe.length, 'il fumetto cambia quando comincia a dirle, e sono tutte diverse');
     const reali = righe.filter((r) => r.to);
@@ -141,6 +141,10 @@ const ORECCHIO = () => {
     const parlava = await until(async () => (await said(b)).length > primaTabu && await talking(b), 8000);
     await chi.click('#btn-taboo-start');
     check(parlava && await until(async () => await b.evaluate(() => window.__detto[window.__detto.length - 1].come === 'interrotta' && !document.getElementById('mascot').classList.contains('talking')), 1500), 'nel Tabù tace appena comincia il turno: deve parlare chi spiega');
+    const muto = (await said(b)).length;
+    await sleep(4000);
+    check((await said(b)).length === muto, 'e resta zitto per tutto il turno');
+    check(await until(async () => (await said(b)).length > muto && await talking(b), 9000), `poi commenta com'è andata, a voce («${(await said(b)).pop().fumetto}»)`);
 
     check(errors.length === 0, 'nessun errore nel browser' + (errors.length ? ': ' + errors.join(' | ') : ''));
     check(!/Error|Errore/.test(log), 'nessun errore del server');

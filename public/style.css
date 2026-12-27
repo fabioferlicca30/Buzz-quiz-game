@@ -813,6 +813,7 @@ body[data-screen="screen-create"] .exit-menu-wrap { display: none; }
 .sb-pts { font-family: var(--display); font-size: 1.25rem; text-align: right; white-space: nowrap; }
 .pts-delta { margin-left: 8px; font-family: var(--ui); font-size: 0.85rem; font-weight: 700; color: var(--k-green); vertical-align: 2px; animation: deltaPop 0.45s ease-out; }
 .pts-delta.zero { color: var(--dim); }
+.pts-delta.down { color: #ff6b6b; }
 @keyframes deltaPop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
 .rank-arrow { display: inline-block; margin-right: 6px; font-size: 0.75em; }
 .rank-arrow.rank-up { color: var(--k-green); }
@@ -950,7 +951,11 @@ body[data-screen="screen-create"] .exit-menu-wrap { display: none; }
 .grid-cell.revealed { font-family: var(--ui); font-size: 0.88rem; font-weight: 600; font-style: italic; color: var(--lilac); border-style: dashed; cursor: default; }
 .grid-cell.shake { animation: shake 0.35s ease; }
 #grid-status { text-align: center; margin-top: 8px; }
+.btn-giveup, #impostor-word-edit { border: 2px solid var(--panel-edge); border-radius: 12px; color: #fff; }
 .btn-giveup { margin-top: 8px; }
+.answers-grid + .btn-giveup { margin-top: 14px; }
+.pass-note { text-align: center; }
+.btn-giveup:disabled { opacity: 0.6; }
 #grid-giveup-status { text-align: center; }
 
 .grid-input-wrap { margin-top: 12px; background: var(--panel-solid); border: 2px solid var(--gold); border-radius: 12px; padding: 12px; }
@@ -972,6 +977,9 @@ body[data-screen="screen-create"] .exit-menu-wrap { display: none; }
 .session-standings li.top { background: linear-gradient(90deg, rgba(255, 198, 41, 0.16), rgba(255, 198, 41, 0) 80%); }
 /* Fine prima fase: chi passa e chi no. */
 #phase1-standings li { display: flex; justify-content: space-between; }
+#phase1-standings .p1-pts { text-align: right; }
+#phase1-standings .p1-pts b { font-weight: inherit; }
+#phase1-standings .p1-pts small { display: block; font-size: 0.8rem; color: var(--gold); }
 #phase1-standings li.qualified span:last-child { color: var(--k-green); }
 #phase1-standings li.out { color: var(--dim); }
 
@@ -1015,32 +1023,32 @@ body[data-screen="screen-create"] .exit-menu-wrap { display: none; }
 
 
 /* ---------------- Modalità impostore ---------------- */
+/* Rapida: chi scrive ha sotto gli occhi la sua parola e la casella; il tabellone viene dopo. */
 .impostor-wrap { margin-top: 4px; }
+.impostor-wrap.scrivono { display: flex; flex-direction: column; }
+.impostor-wrap.scrivono .impostor-board { order: 1; }
+.impostor-wrap.hidden { display: none; }
 
-/* La carta del ruolo: l'unica cosa da non far vedere agli altri, quindi grande e chiara. */
-.impostor-role { position: relative; text-align: center; margin-bottom: 18px; padding: 16px 16px 18px; border-radius: 14px; }
+/* La carta del ruolo: l'unica cosa da non far vedere agli altri. Uguale per tutti, e scura: un
+   riquadro acceso si riflette sugli occhiali e sulle dita e dice da lontano chi è l'impostore. */
+.impostor-role {
+  position: relative; text-align: center; margin-bottom: 18px; padding: 14px 16px 16px; border-radius: 14px;
+  background: #05062a; color: var(--lilac); box-shadow: inset 0 0 0 2px var(--panel-edge);
+}
 .impostor-role .role-label { font-size: 0.95rem; font-weight: 600; }
 .impostor-role .role-word {
   font-family: var(--display); font-size: clamp(2.2rem, 11vw, 2.8rem); line-height: 1.05; margin: 2px 0 6px; word-break: break-word;
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  color: #fff;
 }
-.impostor-role .role-note { font-size: 0.86rem; line-height: 1.4; }
-.impostor-role.innocente {
-  background: linear-gradient(180deg, var(--k-green-hi), var(--k-green) 40%); color: var(--ink);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5), 0 6px 0 var(--k-green-lip), 0 9px 0 var(--ink);
-}
-.impostor-role.innocente .role-word { color: var(--ink); text-shadow: 0 3px 0 rgba(255, 255, 255, 0.35); }
-.impostor-role.impostore {
-  background: linear-gradient(180deg, var(--red-hi), var(--red) 40%); color: #fff;
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 6px 0 var(--red-lip), 0 9px 0 var(--ink);
-}
-
+.impostor-role .role-note { font-size: 0.86rem; line-height: 1.4; min-height: 2.8em; }
 /* Il tabellone: una colonna per giocatore, le sue parole giro dopo giro. */
 .impostor-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-bottom: 14px; }
 .impostor-col { background: #05062a; border-radius: 10px; padding: 8px 6px; box-shadow: inset 0 0 0 2px var(--panel-edge); }
 .impostor-col.turno { box-shadow: inset 0 0 0 3px var(--gold), 0 0 16px rgba(255, 198, 41, 0.35); }
 .impostor-col .col-name { font-size: 0.85rem; font-weight: 700; text-align: center; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .impostor-col.turno .col-name { color: var(--gold); }
+.impostor-col.pronto { box-shadow: inset 0 0 0 2px var(--k-green); }
+.impostor-col.pronto .col-name { color: var(--k-green); }
 .impostor-col .col-word { font-size: 0.92rem; font-weight: 600; text-align: center; padding: 5px 2px; border-radius: 6px; background: #1b1f66; margin-bottom: 4px; word-break: break-word; }
 .impostor-col .col-word.vuota { background: none; color: var(--panel-edge); box-shadow: inset 0 0 0 1px var(--line); }
 
@@ -1062,6 +1070,7 @@ body[data-screen="screen-create"] .exit-menu-wrap { display: none; }
 
 .impostor-result { text-align: center; padding: 6px 4px 10px; }
 .impostor-result .esito { font-family: var(--display); font-size: 1.6rem; line-height: 1.15; margin-bottom: 8px; color: var(--gold); }
+.impostor-result .punti { margin-top: 10px; font-size: 1.1rem; font-weight: 700; color: #fff; }
 .impostor-result .parola { font-size: 0.95rem; color: var(--lilac); }
 
 

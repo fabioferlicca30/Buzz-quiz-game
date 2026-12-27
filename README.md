@@ -11,8 +11,9 @@ Stack: **Node.js + Express + Socket.io** sul backend, **HTML/CSS/JS puro** sul f
 1. Un giocatore crea una partita scegliendo: visibilità (**chiusa** con codice a 5 caratteri, o **aperta** a chiunque), modalità, livello di difficoltà e categoria.
 2. Gli altri entrano con il codice oppure scelgono la partita dalla lista di quelle **aperte**.
 3. **Fase 1**: 10 domande a risposta multipla. Per rispondere ci sono **10, 20 o 30 secondi**, a scelta di chi crea la partita; vale anche per l'eliminazione (la domanda si chiude comunque in anticipo, appena tutti hanno risposto).
-   - **Modalità Rush**: chi risponde correttamente più veloce prende più punti (1°=3, 2°=2, 3°=1, dal 4° in poi 0), risposta sbagliata = -1.
-   - **Modalità Classica**: punti fissi (2) a chiunque risponda giusto in tempo, indipendentemente dalla velocità; sbagliare non toglie punti.
+   - **Modalità Rush**: il più veloce a rispondere giusto prende **3 punti**, poi si scala di **3 diviso il numero di giocatori in gara** (in 8: 3, 2,63, 2,25 … 0,38). Chi sbaglia perde 1.
+   - **Modalità Classica**: 2 punti a chiunque risponda giusto in tempo, indipendentemente dalla velocità. Chi sbaglia perde 1.
+   - **"Non la so"**: zero punti, e nessuno aspetta la fine del tempo per te. C'è anche nella fase a eliminazione (vale come una risposta sbagliata) e nella sfida finale (rinunci a quel problema; se passano tutti si scopre la risposta e si va avanti).
    - Dopo ogni domanda il presentatore commenta il risultato — una battuta mirata su UN giocatore tra chi ha risposto male, che cita la sua risposta reale, e una su quello che è successo in classifica — e si passa alla domanda successiva solo quando **tutti i giocatori ancora nella partita cliccano "Pronto"** (o dopo 20 secondi di attesa, come rete di sicurezza). Chi ha abbandonato la partita in corso (vedi sotto) non viene più aspettato.
 4. Finita la Fase 1, il migliore **50% (arrotondato per eccesso, minimo 2)** dei giocatori collegati accede alla **fase a eliminazione**, insieme a **tutti quelli a pari punti con l'ultimo che passa**. Gli altri diventano spettatori e vedono comunque lo show.
 5. **Fase a eliminazione (a oltranza)**: stessa domanda per tutti i qualificati, contemporaneamente.
@@ -22,15 +23,15 @@ Stack: **Node.js + Express + Socket.io** sul backend, **HTML/CSS/JS puro** sul f
    - La difficoltà sale di un livello a ogni round — facile → medio → difficile → super difficile → impossibile 💀 — fino a fermarsi su "impossibile", e le domande vengono pescate senza ripetizioni finché il mazzo non si esaurisce, nel qual caso il mazzo si ricicla: la fase può durare, in teoria, all'infinito.
    - Si va avanti così finché non resta **un solo giocatore che non ha mai risposto male** in questa fase: è lui il vincitore della partita.
    - Anche qui: risultato commentato dal presentatore, poi si aspetta il click "Pronto" di tutti prima del round successivo.
-6. **Punteggio di sessione**: alla fine di ogni partita si assegnano punti cumulativi in base al piazzamento finale — **1000 punti al 1° posto, 500 al 2°, 250 al 3°, 0 dal 4° in poi**. A fine partita chi conduce sceglie se **rigiocare** o **cambiare gioco** nella stessa stanza: il punteggio di sessione si somma partita dopo partita, per un vero e proprio torneo della serata. **A pari merito si condividono posizione e punti** (due primi: 1000 a testa, poi viene il terzo), in tutte le modalità.
+6. **Punteggio di sessione**: alla fine di ogni partita si assegnano punti cumulativi in base al piazzamento finale — **1000 punti al 1° posto, 500 al 2°, 250 al 3°** — **più i punti fatti giocando**, che restano anche a chi viene eliminato. Nella Rush ogni punto della Fase 1 ne vale 3 × il numero di giocatori (in 8: 72 per la risposta più veloce, 720 al massimo), nella Classica 10 (200 al massimo), nell'Impostore 100. Sotto zero non si va. A fine partita chi conduce sceglie se **rigiocare** o **cambiare gioco** nella stessa stanza: il punteggio di sessione si somma partita dopo partita, per un vero e proprio torneo della serata. **A pari merito si condividono posizione e punti** (due primi: 1000 a testa, poi viene il terzo), in tutte le modalità.
 7. Il presentatore virtuale — un pupazzetto animato che parla e cambia espressione — commenta ogni domanda, ogni risposta e l'esito finale. Durante la pausa tra una domanda e l'altra passa in primo piano al centro dello schermo, e la classifica mostra con una piccola animazione (frecce e scorrimento) chi ha appena scavalcato chi.
 
 ### Alcune scelte di design (dove le regole non erano specificate nel dettaglio)
 
 Ho dovuto decidere alcuni dettagli che non avevi specificato — sono facilmente modificabili nel codice se non ti piacciono:
 
-- **Punti modalità Classica**: 2 punti per risposta corretta, 0 per sbagliata/nessuna risposta. Modificabile in `server/lib/GameRoom.js`, funzione `resolveQuestion`.
-- **Nessuna risposta data (Rush)**: vale 0 punti, non -1 (la penalità si applica solo a una risposta sbagliata data attivamente). Durante la fase a eliminazione, invece, non rispondere in tempo conta come "sbagliare" ai fini dell'eliminazione (coerente con lo spirito "chi non risponge giusto è fuori").
+- **Punti delle domande**: le costanti `RUSH_TOP`, `CLASSIC_POINTS`, `WRONG_POINTS` e `sessionPerPoint` in cima a `server/lib/GameRoom.js`.
+- **Nessuna risposta, o "Non la so"**: vale 0 punti, non -1 (la penalità si applica solo a una risposta sbagliata data attivamente). Durante la fase a eliminazione, invece, conta come "sbagliare" (coerente con lo spirito "chi non risponde giusto è fuori").
 - **Piazzamento oltre il vincitore**: chi viene eliminato più tardi nella fase a eliminazione piazza meglio di chi è uscito prima; a parità di round di eliminazione, si usa come spareggio il punteggio di Fase 1. Chi non si è nemmeno qualificato per la fase a eliminazione piazza sotto tutti i qualificati, ordinato per punteggio di Fase 1.
 - **Niente si ripete nella stessa serata**: domande, problemi del Brainfighting, caselle delle griglie parole dell'Impostore e carte del Tabù hanno una memoria unica (`server/lib/SessionMemory.js`). Vale tra torneo ed eliminazione, tra una partita e l'altra e anche **creando una stanza nuova** o dopo un riavvio del server, perché la memoria la portano i telefoni: ognuno annota i codici di ciò che ha visto e li consegna entrando in stanza (valgono quelli di tutti, non solo di chi la crea). Una serata dura 12 ore. Se il livello richiesto finisce si passa al più vicino; solo quando è finito **tutto** il mazzo delle discipline scelte si ricomincia, da ciò che è uscito da più tempo. A parità, si preferisce ciò che non è mai uscito nemmeno le altre sere.
 - **Classifica di sessione per nickname**: il punteggio cumulativo di sessione è associato al nickname scelto dal giocatore (non al socket/dispositivo), così regge anche se qualcuno rientra da un altro telefono. In una stanza non ci possono essere due nomi uguali.
@@ -116,7 +117,7 @@ Il presentatore è un personaggio originale disegnato in SVG (non un'immagine, q
 **Mai due volte la stessa battuta nella stessa partita.** Ogni stanza ha il suo copione in mano (`HostScript` in `server/lib/Host.js`) e segna quello che ha già detto. Finite le battute nuove per un certo momento, il presentatore tace. Da una partita all'altra preferisce quelle che in quella stanza non si sono ancora sentite.
 
 **Due presentatori**, a scelta di chi crea la partita:
-- **Sboccato** (quello di base): parolacce e insulti per tutti, circa 510 battute. Prima colpisce chi ha sbagliato, poi dice il resto. Se la prende con la prestazione, mai con quello che uno è: niente insulti a categorie di persone e niente bestemmie (c'è una prova che lo controlla).
+- **Sboccato** (quello di base): parolacce e insulti per tutti, circa 535 battute. Prima colpisce chi ha sbagliato, poi dice il resto. Se la prende con la prestazione, mai con quello che uno è: niente insulti a categorie di persone e niente bestemmie (c'è una prova che lo controlla).
 - **Educato**: circa 200 battute, pungenti ma senza turpiloquio.
 
 La sala d'attesa dice a tutti quale dei due c'è.
@@ -207,7 +208,7 @@ quiz-party/
 npm test
 ```
 
-Nove suite, 403 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Dieci suite, 452 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
@@ -217,9 +218,10 @@ Nove suite, 403 controlli, nessuna dipendenza da installare oltre a quelle del p
 - `test_pausa.js` — partita ferma e ripresa, ultimo rimasto dentro, cambio di gioco con i punti della serata, taglio del torneo a pari punti;
 - `test_rientro.js` — tempo per rispondere, rientro col nome a partita in corso, partita che si ferma se cadono tutti;
 - `test_taboo.js` — mazzo del Tabù, segretezza della carta, mosse, squadre, punti;
-- `test_presentatore.js` — partite intere in ogni gioco senza una battuta ripetuta, ogni battuta con la sua registrazione, maschile e femminile, prese in giro divise tra tutti.
+- `test_presentatore.js` — partite intere in ogni gioco senza una battuta ripetuta, ogni battuta con la sua registrazione, maschile e femminile, prese in giro divise tra tutti;
+- `test_quiz_punti.js` — punti di Rush e Classica, punti serata della Fase 1, "Non la so", "Pronto" premuto subito.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_rientro.js` rientra da telefoni senza memoria, col solo nome: stanza aperta, stanza col codice, telefono spento di colpo, tutti scollegati. `test/e2e_taboo.js` gioca una partita intera a Tabù in cinque. `test/e2e_voce.js` suona le registrazioni vere e controlla chi parla, quando, che non si parli sopra e che taccia al momento giusto. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_rapida.js` gioca l'Impostore in versione rapida e una Rush intera con "Non la so". `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_rientro.js` rientra da telefoni senza memoria, col solo nome: stanza aperta, stanza col codice, telefono spento di colpo, tutti scollegati. `test/e2e_taboo.js` gioca una partita intera a Tabù in cinque. `test/e2e_voce.js` suona le registrazioni vere e controlla chi parla, quando, che non si parli sopra e che taccia al momento giusto. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
@@ -265,16 +267,17 @@ L'archivio dei soggetti è in `server/data/griddata.json`. **È scritto a mano e
 
 Un gioco di parole e bluff, senza domande a risposta multipla. **Servono almeno 5 giocatori**: sotto, il voto diventa un lancio di dado.
 
-1. A ogni manche tutti ricevono la stessa **parola segreta**, tranne uno: l'**impostore**, che vede la scritta "Sei l'impostore" e solo un **indizio** della stessa famiglia (es. parola *Pizza*, indizio *Forno*).
+1. A ogni manche tutti ricevono la stessa **parola segreta**, tranne uno: l'**impostore**, che vede la scritta "Sei l'impostore" e solo un **indizio** della stessa famiglia (es. parola *Pizza*, indizio *Forno*). La carta è **uguale per tutti**, scura: con un riquadro verde o rosso il ruolo si leggeva nel riflesso sugli occhiali.
 2. **Tre giri di parole**: a turno ognuno consegna una parola sola che dimostri di conoscere quella segreta, senza regalarla all'impostore. Il turno passa appena la parola arriva (al massimo 45 secondi). Chi apre cambia a ogni giro, perché parlare per ultimi è un vantaggio enorme. Tutti vedono tutte le parole, divise per giocatore e per giro.
+   - **Rapida**: scrivono **tutti insieme**, con un tempo a scelta (45, 60 o 100 secondi). Si vede chi è pronto, non cosa ha scritto; finché manca qualcuno si può cambiare parola; pronti tutti, le parole si scoprono insieme. Due uguali nello stesso giro valgono entrambe. Se l'impostore scrive proprio la parola segreta il gioco non lo avverte: potendo correggere, la troverebbe per tentativi.
 3. **Voto**: ognuno accusa chi pensa sia l'impostore. Vince l'accusa con più voti.
 4. **Pareggio**: i pari merito si sfidano a **sasso-carta-forbice**, tutti insieme. Chi tira il simbolo vincente si salva, chi resta per ultimo è l'accusato. I tiri restano nascosti finché non hanno tirato tutti.
 5. **Punti**:
    - impostore scoperto → un punto a chi lo ha votato (non a lui, se ha votato se stesso per mimetizzarsi);
    - impostore non scoperto → un punto a lui solo;
-   - impostore scoperto che **indovina la parola** → ribalta la manche: punto suo, tutti gli altri a zero.
+   - impostore scoperto che **indovina la parola** → ribalta la manche: punto suo, tutti gli altri a zero. Per provarci ha 100 secondi.
 
-Chi crea la stanza sceglie **quanti giri di parole** si fanno prima di ogni voto (1, 2 o 3) e **quante manche** si giocano (3, 5, 8, o **una a testa**, cioè tante quanti i giocatori). Vince chi ha più punti alla fine; chi chiude a zero non prende punti serata. L'impostore viene sorteggiato dando più probabilità a chi lo è stato meno volte, ma mai in modo prevedibile: nemmeno all'ultima manche si può dedurre a chi tocca, e non capita mai due volte di fila alla stessa persona.
+Chi crea la stanza sceglie **quanti giri di parole** si fanno prima di ogni voto (1, 2 o 3) e **quante manche** si giocano (3, 5, 8, o **una a testa**, cioè tante quanti i giocatori). L'esito di ogni manche, anche dell'ultima, resta sullo schermo finché non sono pronti tutti. Vince chi ha più punti alla fine; ogni punto vale anche 100 punti serata, e chi chiude a zero non ne prende. L'impostore viene sorteggiato dando più probabilità a chi lo è stato meno volte, ma mai in modo prevedibile: nemmeno all'ultima manche si può dedurre a chi tocca, e non capita mai due volte di fila alla stessa persona.
 
 Le parole sono in `server/data/impostorwords.json` (**400 coppie parola-indizio su 20 temi**) e **non si ripetono mai nella stessa sessione**. La parola segreta e il ruolo non passano mai per un evento di stanza: vengono mandati solo al diretto interessato, così nemmeno aprendo la console del browser si scopre chi bluffa.
 

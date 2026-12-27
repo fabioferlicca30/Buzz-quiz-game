@@ -232,8 +232,8 @@
   },
   "timeout": {
    "family": [
-    "{name} è rimasto in silenzio, forse ha perso la connessione con il proprio cervello.",
-    "{name} si è bloccato come Windows Vista.",
+    "{name} è rimast(o|a) in silenzio, forse ha perso la connessione con il proprio cervello.",
+    "{name}, ti sei bloccat(o|a) come Windows Vista.",
     "{name}, il tempo è scaduto: strategia o panico?",
     "{name}, non è bastato? Forse serviva una settimana."
    ],
@@ -248,7 +248,7 @@
     "{name}, stavi pensando? Si sentiva solo il vento.",
     "{name}, hai fatto scena muta. La scena più bella della tua serata.",
     "{name}, ci sei? Pronto? C'è qualcuno in quella testa?",
-    "{name}, il tempo vola, e tu sei rimasto a terra come un piccione zoppo.",
+    "{name}, il tempo vola, e tu sei rimast(o|a) a terra come un piccione zoppo.",
     "{name}, nemmeno a caso? Ma che cazzo ci fai qui?",
     "{name}, ti sei bloccat(o|a) peggio di una stampante.",
     "{name}, la prossima volta ti mando la domanda per posta, con calma.",
@@ -887,7 +887,7 @@
     "{name}, mut(o|a). O sei l'impostore, o sei scem(o|a). Magari tutte e due.",
     "{name}, tempo scaduto. Hai il vocabolario di un citofono.",
     "{name}, zitt(o|a) zitt(o|a). Sospett(o|a), eh? O solo ignorante.",
-    "{name}, quarantacinque secondi e niente. Neanche ciao.",
+    "{name}, tutto quel tempo e niente. Neanche ciao.",
     "{name}, hai perso la lingua o l'ultimo neurone?"
    ]
   },
@@ -1012,6 +1012,52 @@
    "unfiltered": [
     "[Servono due giocatori per squadra.] Chi è fuori rientri, o qui chiudo tutto e vado a dormire.",
     "[Servono due giocatori per squadra.] Manca gente. Muovete il culo, là fuori."
+   ]
+  },
+  "dontKnow": {
+   "family": [
+    "{name}, almeno sei sincer(o|a). Ignorante, ma sincer(o|a).",
+    "{name} passa. Una scelta prudente, e pure un po' triste.",
+    "{name}, socratic(o|a): sai di non sapere. E si vede.",
+    "{name}, onestà apprezzata. Punti, zero.",
+    "{name} alza bandiera bianca. Con una certa eleganza, va detto.",
+    "{name}, non la sapevi. Ma almeno non ci hai fatto aspettare."
+   ],
+   "unfiltered": [
+    "{name}, non la sai. Che novità del cazzo.",
+    "{name} passa. L'unica cosa che ti riesce bene, a quanto pare.",
+    "{name}, almeno sai di essere ignorante. È un inizio, coglion(e|a).",
+    "{name}, c'è un pulsante apposta per quelli come te. E l'hai trovato subito.",
+    "{name}, ti arrendi davanti a quattro risposte? Che palle mosce.",
+    "{name}, hai premuto non la so. Potevamo scriverlo direttamente sulla tua carta d'identità.",
+    "{name}, resa immediata. Nemmeno il tempo di fare una figura di merda come si deve.",
+    "{name}, onest(o|a). Inutile, ma onest(o|a).",
+    "{name}, non la sai, non ci provi, non servi a un cazzo. Bella serata, eh?",
+    "{name}, una possibilità su quattro, e hai avuto paura pure di quella.",
+    "{name}, il cervello non è raggiungibile. Lasciate un messaggio dopo il segnale.",
+    "{name}, grazie di non averci fatto perdere tempo. Ci pensi già abbastanza di solito.",
+    "{name}, vigliacc(o|a). Almeno sbaglia, che ci facciamo due risate.",
+    "{name}, ma sei venut(o|a) a giocare o a scaldare la sedia?",
+    "{name} passa. Come i treni che hai perso nella vita.",
+    "{name}, la mano sul pulsante della resa è stata velocissima. Peccato per il resto.",
+    "{name}, non la so, dice. E noi che ci aspettavamo pure qualcosa.",
+    "{name}, che coraggio. Un coniglio ti farebbe le scarpe."
+   ]
+  },
+  "everyoneDontKnow": {
+   "family": [
+    "Non la sa nessuno. Almeno siete d'accordo su qualcosa.",
+    "Passate tutti. Facciamo finta che questa domanda non sia mai esistita.",
+    "Resa collettiva. Che bella unità di gruppo."
+   ],
+   "unfiltered": [
+    "Non la sa nessuno. Un branco di capre, ma almeno capre sincere.",
+    "Vi arrendete tutti? Ma che cazzo ci siamo riuniti a fare?",
+    "Passate tutti quanti. Una caporetto, senza nemmeno sparare un colpo.",
+    "Tutti a dire non la so. Sembra una riunione di condominio.",
+    "Zero risposte, zero vergogna. Siete proprio una bella squadra di merda.",
+    "Nessuno ci prova. Ho visto più coraggio in un'insalata.",
+    "Bandiera bianca per tutti. Andiamo avanti, che mi viene da piangere."
    ]
   }
  },

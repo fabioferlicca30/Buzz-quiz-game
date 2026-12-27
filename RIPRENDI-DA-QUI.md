@@ -29,7 +29,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori).
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, nove suite in `test/`, 403 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, dieci suite in `test/`, 452 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -87,6 +87,30 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Morra**: durante lo spareggio si comunica quanti hanno tirato, mai cosa.
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
+
+## Punti serata, "Non la so", Impostore rapida (27 dicembre 2026, versione 1.12.0)
+
+Deciso da Fabio:
+- **Rush**: 3 punti al più veloce, poi si scala di 3/N. Un punto vale 3×N punti serata: in 8 il
+  massimo della fase iniziale è 720. **Classica**: 10 punti serata a punto. **Impostore**: 100.
+  Si sommano a 1000/500/250 e restano anche a chi viene eliminato.
+- **La carta dell'Impostore è identica per tutti**: rossa o verde, si leggeva dal riflesso sugli
+  occhiali. Vale per qualunque cosa segreta: niente colori diversi a tutto schermo.
+- Per l'ultimo tentativo dell'impostore 100 secondi; nella rapida 45, 60 o 100, di base 100.
+
+Da sapere:
+- I punti serata del torneo si contano a parte (`phase1Bonus`, interi), non dai punti arrotondati a
+  due decimali. Sul telefono i punti si scrivono con `pts()`, che mette la virgola.
+- Rapida: le parole stanno in `r.drafts` finché non sono pronti tutti. Mai in un evento di stanza.
+- `openReady(io)` va chiamata **insieme all'esito**: azzerando i "Pronto" dopo le battute, chi lo
+  premeva subito andava perso e si aspettava lo scadere del tempo.
+- Nel Tabù il presentatore tace finché il telefono crede che il turno sia in corso: prima di farlo
+  parlare va mandato lo stato nuovo (`broadcastTaboo`), poi la battuta.
+- **"Punti agli altri e 0 all'impostore che aveva indovinato"** (segnalato da Fabio a fine manche):
+  l'assegnazione non ha mai sbagliato in nessuna simulazione. Dopo l'ultima manche però l'esito
+  spariva dopo 2,6 secondi e compariva la classifica della partita, col presentatore che ancora
+  diceva "ha indovinato". Ora l'esito resta e accanto ai totali c'è il punto della manche. Se
+  risuccede, chiedere quali numeri si vedevano e in quale manche.
 
 ## Presentatore cattivo e voce registrata (25 dicembre 2026, versione 1.11.0)
 
@@ -312,7 +336,7 @@ server/lib/MatchPause.js        pausa, ripresa e cambio di gioco (innestato su G
 server/data/impostorwords.json  400 coppie parola-indizio
 server/lib/TabooPhase.js        modalità Tabù (innestata su GameRoom)
 server/data/taboowords.json     637 carte del Tabù
-test/                           le nove suite di `npm test`, più le prove nel browser (`e2e_*`)
+test/                           le dieci suite di `npm test`, più le prove nel browser (`e2e_*`)
 server/data/questions.json      2631 domande
 server/data/griddata.json       soggetti e attributi delle griglie
 server/data/f1stints.js         piloti F1 con scuderie e anni (da qui si calcolano i compagni)

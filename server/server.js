@@ -363,6 +363,13 @@ io.on('connection', (socket) => {
     if (room) room.submitAnswer(player.id, answerIndex);
   });
 
+  // "Non la so": alle domande, nell'eliminazione e nella sfida finale.
+  socket.on('game:pass', () => {
+    const { room, player } = playingSeat();
+    const status = room && room.pass(player.id);
+    if (status && status.total) io.to(room.code).emit('brainfight:passStatus', status);
+  });
+
   // Fase "brainfighting": il giocatore preme il pulsante rosso per prenotarsi.
   socket.on('game:buzz', () => {
     const { room, player } = playingSeat();
@@ -418,6 +425,11 @@ io.on('connection', (socket) => {
 
   socket.on('impostor:submitWord', withRoom((room, { word }, cb, me) => {
     room.submitImpostorWord(me, word, cb);
+  }));
+
+  // Nella rapida si può riprendere la parola finché manca qualcuno.
+  socket.on('impostor:editWord', withRoom((room, payload, cb, me) => {
+    room.editImpostorWord(me, cb);
   }));
 
   socket.on('impostor:vote', withRoom((room, { targetId }, cb, me) => {

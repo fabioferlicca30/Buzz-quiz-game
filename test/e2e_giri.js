@@ -96,7 +96,7 @@ async function until(fn, ms = 12000) {
 
     // ---- 3. Pareggio: due scoprono l'impostore, gli altri votano a vuoto ----------
     let impostore = -1;
-    for (let i = 0; i < 6; i++) if (await pages[i].evaluate(() => Boolean(document.querySelector('#impostor-role.impostore')))) impostore = i;
+    for (let i = 0; i < 6; i++) if (await pages[i].evaluate(() => document.getElementById('impostor-role').dataset.role === 'impostore')) impostore = i;
     const altri = [0, 1, 2, 3, 4, 5].filter((i) => i !== impostore);
     const vota = (chi, chiAccusa) => pages[chi].locator('#impostor-vote-buttons button', { hasText: names[chiAccusa] }).click();
     await vota(altri[0], impostore); await vota(altri[1], impostore); // due giusti
@@ -104,6 +104,10 @@ async function until(fn, ms = 12000) {
     await until(async () => pages[impostore].locator('#impostor-guess-input').isVisible());
     await pages[impostore].fill('#impostor-guess-input', 'nonlaso');
     await pages[impostore].click('#impostor-guess-send');
+    await until(async () => a.locator('#impostor-result').isVisible());
+    await sleep(5000);
+    check(await a.evaluate(() => document.querySelector('.screen.active').id) === 'screen-game' && await a.locator('#impostor-result').isVisible(), 'anche dopo l\'ultima manche l\'esito resta lì finché non sono pronti tutti');
+    for (const p of pages) await p.click('#btn-ready');
     await until(async () => a.evaluate(() => document.querySelector('.screen.active').id === 'screen-final'), 20000);
     check(await a.evaluate(() => document.getElementById('final-winner').getBoundingClientRect().top > 0 && window.scrollY === 0), 'la schermata finale si apre dall\'alto, con podio e vincitori in vista');
     const fine = await a.evaluate(() => ({
@@ -115,7 +119,7 @@ async function until(fn, ms = 12000) {
     const [x, y] = [names[altri[0]], names[altri[1]]];
     check(/^Vincono /.test(fine.titolo) && fine.titolo.includes(x) && fine.titolo.includes(y), `il titolo nomina tutti e due: "${fine.titolo}"`);
     check(fine.podio.length === 2 && fine.podio.every((p) => p.endsWith(' 1')), 'sul podio stanno in due sul gradino più alto');
-    check(fine.righe.join('|') === '1+1000 serata|1+1000 serata|3|3|3|3', '1000 punti serata a testa, zero a chi non ne ha fatti');
+    check(fine.righe.join('|') === '1+1100 serata|1+1100 serata|3|3|3|3', '1000 punti serata a testa più 100 per il punto fatto, zero a chi non ne ha');
     check(await a.evaluate(() => document.querySelectorAll('#final-standings li.top').length) === 2, 'e il bollino dorato ce l\'hanno tutti e due');
     check(fine.serata === '113333', 'anche la classifica della serata li mette pari');
     await sleep(4500);

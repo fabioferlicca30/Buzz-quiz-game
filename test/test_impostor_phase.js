@@ -37,7 +37,7 @@ function makeRoom(nicks, settings = {}) {
   const r = new GameRoom('TEST', 'sock-' + nicks[0], { mode: 'impostor', ...settings });
   nicks.forEach((n) => r.addPlayer('sock-' + n, n));
   // Tempi ridotti al minimo: una manche vera durerebbe minuti, e qui ne giochiamo dodici.
-  r.impostorTimings = { word: 400, vote: 400, rps: 300, guess: 400, reveal: 5, intro: 5 };
+  r.impostorTimings = { word: 400, vote: 400, rps: 300, guess: 400, reveal: 5, intro: 5, result: 5 };
   return r;
 }
 
@@ -268,16 +268,120 @@ async function playManche(room, io, { strategy = 'accusaImpostore', guess = null
     };
     for (const ordine of [NICKS, [...NICKS].reverse()]) {
       const { finale, battuta, riga } = await fine(ordine, { ada: 2, elsa: 2, clara: 1 });
-      check(riga('ada') === '1:1000' && riga('elsa') === '1:1000', `due primi, 1000 punti a testa (primo entrato: ${ordine[0]})`);
-      check(riga('clara') === '3:250' && riga('bruno') === '4:0' && riga('dino') === '4:0', 'dopo due primi viene il terzo');
+      check(riga('ada') === '1:1200' && riga('elsa') === '1:1200', `due primi con 2 punti: 1000 a testa, più 100 per punto (primo entrato: ${ordine[0]})`);
+      check(riga('clara') === '3:350' && riga('bruno') === '4:0' && riga('dino') === '4:0', 'dopo due primi viene il terzo');
       check([...finale.championNames].sort().join() === 'ada,elsa' && battuta.includes('ada') && battuta.includes('elsa'), 'e il presentatore li nomina entrambi');
     }
     const secondi = await fine(NICKS, { ada: 3, bruno: 1, clara: 1 });
-    check(secondi.riga('ada') === '1:1000' && secondi.riga('bruno') === '2:500' && secondi.riga('clara') === '2:500' && secondi.riga('dino') === '4:0', 'due secondi, 500 a testa e nessun terzo');
+    check(secondi.riga('ada') === '1:1300' && secondi.riga('bruno') === '2:600' && secondi.riga('clara') === '2:600' && secondi.riga('dino') === '4:0', 'due secondi, 500 a testa (più il loro punto) e nessun terzo');
     const secchi = await fine(NICKS, { ada: 1, bruno: 1 });
     check(['clara', 'dino', 'elsa'].every((n) => secchi.riga(n) === '3:0'), 'chi chiude a zero non prende punti serata, anche se risulta terzo');
+    const beffa = await fine(NICKS, { ada: 2, bruno: 2, clara: 2, dino: 2, elsa: 1 });
+    check(beffa.riga('elsa') === '5:100', 'l\'impostore che ha fatto un punto solo non resta a zero, anche se è ultimo');
     const vuota = await fine(NICKS, {});
     check(vuota.finale.championNames.length === 0 && vuota.finale.standings.every((s) => s.sessionPointsAwarded === 0 && s.placement === null), 'se nessuno ha fatto punti non vince nessuno, e non si regalano punti serata');
+  }
+
+  // ---- 11. Rapida: scrivono tutti insieme ----------------------------------------
+  {
+    const room = makeRoom(NICKS, { impostorPace: 'rapida', impostorGiri: 2, impostorSeconds: 60 });
+    check(room.impostorPace === 'rapida' && room.impostorSeconds === 60 && new GameRoom('T', null, { impostorSeconds: 7 }).impostorSeconds === 100, 'il tempo si sceglie tra 45, 60 e 100, di base 100');
+    room.impostorTimings = { ...room.impostorTimings, word: 3000 };
+    const io = fakeIo('TEST');
+    const t0 = Date.now();
+    const manche = room.runImpostorManche(io, 1, 1);
+    const board = () => io.room.filter((e) => e.name === 'impostor:board').pop()?.payload;
+    const until = async (fn) => { for (let i = 0; i < 1500 && !fn(); i++) await sleep(2); return fn(); };
+    await until(() => room.impostorRound && room.impostorRound.drafts);
+    const r = room.impostorRound;
+    const innocenti = IDS.filter((id) => id !== r.impostorId);
+    const scrivi = (id, parola) => { let res; room.submitImpostorWord(id, parola, (x) => { res = x; }); return res; };
+    check(board().writing && board().timeLimitMs === 3000 && board().waitingIds.length === 5, 'si parte tutti insieme');
+    check(/segreta/.test(scrivi(innocenti[0], r.word).error), 'chi sa la parola segreta non la può scrivere');
+    check(scrivi(innocenti[0], 'nascosta').ok && scrivi(innocenti[1], 'nascosta').ok, 'due che scrivono la stessa: valgono entrambe, non potevano saperlo');
+    check(scrivi(r.impostorId, r.word).ok, 'all\'impostore che la scrive il gioco non dice niente: provando e riprovando la scoprirebbe');
+    scrivi(r.impostorId, 'finta');
+    const stato = io.room.filter((e) => e.name === 'impostor:quickStatus').pop().payload;
+    check(stato.readyIds.length === 3 && stato.waitingIds.length === 2, 'si vede chi è pronto e chi si aspetta');
+    check(!JSON.stringify(io.room).includes('nascosta') && !JSON.stringify(io.room).includes('finta'), 'ma nessuna parola, finché non sono pronti tutti');
+    room.editImpostorWord(innocenti[0], () => {});
+    scrivi(innocenti[2], 'terza'); scrivi(innocenti[3], 'quarta');
+    await sleep(30);
+    check(r.drafts && r.submissions.length === 0, 'chi riprende la sua parola non è più pronto, e lo si aspetta');
+    check(room.impostorRoleFor(innocenti[0]).draft.word === 'nascosta' && !JSON.stringify(room.impostorBoard()).includes('nascosta'), 'ricaricando la pagina ritrova la sua, e solo la sua');
+    scrivi(innocenti[0], 'cambiata');
+    check(await until(() => r.submissions.length === 5), 'pronti tutti, si scoprono insieme');
+    const parole = r.submissions.map((s) => s.word).sort().join();
+    check(parole === 'cambiata,finta,nascosta,quarta,terza', `con la parola corretta all'ultimo (${parole})`);
+    check(Date.now() - t0 < 1500, 'senza aspettare la fine del tempo');
+    await until(() => r.drafts && r.giro === 1);
+    check(/già detta/.test(scrivi(innocenti[1], 'terza').error), 'al giro dopo quelle già viste non valgono più');
+    for (const id of IDS.slice(0, 3)) scrivi(id, 'due' + IDS.indexOf(id));
+    room.editImpostorWord(IDS[0], () => {});
+    room.leaveMatch(IDS[3]);
+    check(io.room.filter((e) => e.name === 'impostor:quickStatus').pop().payload.waitingIds.length === 2, 'chi esce non si aspetta più');
+    await until(() => r.submissions.length >= 9);
+    const secondo = r.submissions.filter((s) => s.giro === 1);
+    check(secondo.find((s) => s.playerId === IDS[0]).word === 'due0', 'scaduto il tempo, a chi stava correggendo resta quella che aveva scritto');
+    check(secondo.find((s) => s.playerId === IDS[4]).word === '—' && !secondo.some((s) => s.playerId === IDS[3]), 'chi non ha scritto passa, chi è uscito non compare');
+    await until(() => r.phase === 'vote');
+    for (const id of IDS) room.submitImpostorVote(id, r.impostorId, () => {});
+    await until(() => r.phase === 'guess');
+    room.submitImpostorGuess(r.impostorId, r.word, () => {});
+    await manche;
+    const esito = io.room.find((e) => e.name === 'impostor:mancheResult').payload;
+    check(esito.outcome === 'impostorGuessed' && esito.points.length === 1 && esito.points[0].id === r.impostorId, 'e l\'impostore beccato che indovina prende il punto, da solo');
+  }
+  {
+    const { TIMINGS } = require('../server/lib/ImpostorPhase');
+    check(TIMINGS.guess === 100000 && TIMINGS.word === 45000, 'per l\'ultimo tentativo 100 secondi, a turno 45');
+  }
+
+  {
+    const room = makeRoom(NICKS, { impostorManches: 1 });
+    room.impostorTimings = { ...room.impostorTimings, reveal: 60, result: 5000 };
+    const io = fakeIo('TEST');
+    const giocata = room.runImpostorMode.bind(room);
+    room.runImpostorManche = async (o) => { room.impostorRound = null; room.openReady(o); IDS.forEach((id) => room.markReady(id)); await sleep(60); };
+    const t0 = Date.now();
+    await giocata(io);
+    check(Date.now() - t0 < 1500, 'chi preme "Pronto" appena esce l\'esito non viene perso: niente 45 secondi di attesa');
+  }
+
+  // ---- 12. I punti di ogni manche tornano sempre -------------------------------------
+  // Manche a caso, con gente che esce, rientra e vota chi vuole: il punto deve andare a chi dice
+  // l'esito, e la classifica deve muoversi esattamente di quello.
+  {
+    let storte = 0; const visti = {};
+    for (let k = 0; k < 60; k++) {
+      const room = makeRoom([...NICKS, 'gino', 'ivo'], { impostorGiri: 1, impostorPace: k % 2 ? 'rapida' : 'turni' });
+      room.impostorTimings = { ...room.impostorTimings, word: 60, vote: 60, rps: 40, guess: 60 };
+      const io = fakeIo('TEST');
+      const ids = room.playerList.map((p) => p.id);
+      let fatta = false;
+      const manche = room.runImpostorManche(io, 1, 1).then(() => { fatta = true; });
+      const prima = new Map(room.playerList.map((p) => [p.id, p.score]));
+      while (!fatta) {
+        const r = room.impostorRound;
+        if (r) for (const id of ids) {
+          if (Math.random() < 0.02) room.leaveMatch(id);
+          if (Math.random() < 0.1) room.returnToMatch(id);
+          if (Math.random() < 0.4) room.submitImpostorWord(id, 'p' + Math.floor(Math.random() * 1e6), () => {});
+          if (Math.random() < 0.4) room.submitImpostorVote(id, Math.random() < (k % 3 ? 0.6 : 0.1) ? r.impostorId : ids[Math.floor(Math.random() * 7)], () => {});
+          if (r.phase === 'guess' && id === r.impostorId && Math.random() < 0.5) room.submitImpostorGuess(id, Math.random() < 0.7 ? r.word : 'boh', () => {});
+        }
+        await sleep(2);
+      }
+      await manche;
+      const e = io.room.find((x) => x.name === 'impostor:mancheResult').payload;
+      const battute = io.room.filter((x) => x.name === 'host:say').length;
+      visti[e.outcome] = (visti[e.outcome] || 0) + 1;
+      const attesi = e.outcome === 'impostorCaught' ? e.points.every((p) => p.id !== e.impostorId) : e.points.length === 1 && e.points[0].id === e.impostorId;
+      const mossi = room.playerList.filter((p) => p.score !== prima.get(p.id)).map((p) => p.id).sort().join();
+      if (!attesi || !battute || mossi !== e.points.map((p) => p.id).sort().join() || (e.outcome === 'impostorGuessed') !== Boolean(e.guessCorrect)) storte++;
+      room.dropMatch();
+    }
+    check(storte === 0 && Object.keys(visti).length === 3, `60 manche a caso, con uscite e rientri: ${storte} coi punti sbagliati (${Object.entries(visti).map(([k, v]) => `${k.replace('impostor', '')} ${v}`).join(', ')})`);
   }
 
   console.log(failed ? `\n${failed} test falliti` : '\nTutti i test verdi');

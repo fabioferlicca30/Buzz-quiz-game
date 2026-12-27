@@ -12,14 +12,17 @@ const imp = require('./ImpostorGame');
 // Tempi di gioco. Una stanza può sovrascriverli con `room.impostorTimings`: serve ai test, che
 // altrimenti dovrebbero aspettare davvero tre quarti d'ora per giocare una manche.
 const TIMINGS = {
-  word: 45000, // per consegnare la propria parola quando tocca a te
+  word: 45000, // per consegnare la propria parola quando tocca a te (nella rapida si sceglie)
   comeback: 60000, // per rientrare, se la prossima manche non può partire senza di te
   vote: 60000,
   rps: 12000,
-  guess: 30000,
+  guess: 100000, // l'ultima carta dell'impostore beccato
   reveal: 2600, // pausa sulle rivelazioni, perché si legga quel che è successo
   intro: 2200,
+  result: 45000, // l'esito resta lì finché non sono pronti tutti, anche all'ultima manche
 };
+
+const SESSION_PER_POINT = 100;
 
 function T(room, key) {
   const override = room.impostorTimings && room.impostorTimings[key];
@@ -68,6 +71,7 @@ const ImpostorPhase = {
       isImpostor,
       word: isImpostor ? null : r.word,
       clue: isImpostor ? r.clue : null,
+      draft: (r.drafts && r.drafts.get(socketId)) || null, // la parola già scritta, nella rapida
     };
   },
 
@@ -89,6 +93,9 @@ const ImpostorPhase = {
       totalGiri: this.impostorGiri,
       order: r.order.map((id) => ({ id, nickname: this.nicknameOf(id) })),
       currentPlayerId: r.currentPlayerId,
+      quick: this.impostorPace === 'rapida',
+      writing: Boolean(r.drafts), // stanno scrivendo tutti insieme
+      ...this.impostorQuickStatus(),
       players: r.players.map((id) => ({
         id,
         nickname: this.nicknameOf(id),
@@ -111,6 +118,7 @@ const ImpostorPhase = {
   submitImpostorWord(socketId, word, cb) {
     const r = this.impostorRound;
     if (!r || r.phase !== 'words') return cb && cb({ error: 'Non è il momento delle parole' });
+    if (this.impostorPace === 'rapida') return this.submitQuickWord(socketId, word, cb);
     if (r.currentPlayerId !== socketId) return cb && cb({ error: 'Non è il tuo turno' });
 
     const check = imp.validateSubmission(word, {
@@ -122,6 +130,46 @@ const ImpostorPhase = {
     r.submissions.push({ playerId: socketId, giro: r.giro, word: check.word });
     cb && cb({ ok: true, word: check.word });
     if (this._impostorWatcher) this._impostorWatcher();
+  },
+
+  // Rapida: la parola resta nascosta, e si può cambiare, finché non sono pronti tutti. Due che
+  // scrivono la stessa non potevano saperlo: valgono entrambe. All'impostore che scrive proprio la
+  // parola segreta non si dice niente: potendo correggere, proverebbe finché il gioco la rifiuta.
+  submitQuickWord(id, word, cb) {
+    const r = this.impostorRound;
+    if (!r.drafts) return cb && cb({ error: 'Le parole sono già state scoperte' });
+    if (!r.players.includes(id)) return cb && cb({ error: 'Non stai giocando questa manche' });
+    const check = imp.validateSubmission(word, {
+      secretWord: id === r.impostorId ? null : r.word,
+      usedWords: r.submissions.map((s) => s.word),
+    });
+    if (check.error) return cb && cb({ error: check.error });
+    r.drafts.set(id, { word: check.word, ready: true });
+    cb && cb({ ok: true, word: check.word });
+    if (this._impostorWatcher) this._impostorWatcher();
+    return null;
+  },
+
+  // Ci ripensa: non è più pronto, ma se scade il tempo vale quella che aveva scritto.
+  editImpostorWord(id, cb) {
+    const r = this.impostorRound;
+    const draft = r && r.drafts && r.drafts.get(id);
+    if (!draft) return cb && cb({ error: 'Le parole sono già state scoperte' });
+    draft.ready = false;
+    cb && cb({ ok: true, word: draft.word });
+    if (this._impostorWatcher) this._impostorWatcher();
+    return null;
+  },
+
+  // Chi è pronto e chi si aspetta. Mai le parole.
+  impostorQuickStatus() {
+    const r = this.impostorRound;
+    if (!r || !r.drafts) return { readyIds: [], waitingIds: [] };
+    const ready = (id) => Boolean(r.drafts.get(id)?.ready);
+    return {
+      readyIds: r.players.filter(ready),
+      waitingIds: r.players.filter((id) => !ready(id) && this.isPlaying(this.players.get(id))),
+    };
   },
 
   submitImpostorVote(socketId, targetId, cb) {
@@ -186,6 +234,7 @@ const ImpostorPhase = {
       order: players,
       currentPlayerId: null,
       submissions: [],
+      drafts: null, // rapida: id -> { word, ready } mentre scrivono
       votes: new Map(),
       tiedPlayers: [],
       throws: new Map(),
@@ -231,6 +280,11 @@ const ImpostorPhase = {
       r.giro = giro;
       r.order = imp.turnOrder(r.players, giro);
 
+      if (this.impostorPace === 'rapida') {
+        await this.runImpostorQuickRound(io);
+        continue;
+      }
+
       const missed = [];
       for (const playerId of r.order) {
         if (!(await this.runImpostorTurn(io, playerId))) missed.push(playerId);
@@ -242,6 +296,39 @@ const ImpostorPhase = {
 
     r.currentPlayerId = null;
     this.broadcastImpostorBoard(io);
+  },
+
+  // Rapida: un giro in cui scrivono tutti insieme. Si chiude appena sono pronti tutti.
+  async runImpostorQuickRound(io) {
+    const r = this.impostorRound;
+    r.drafts = new Map();
+    const override = this.impostorTimings && this.impostorTimings.word;
+    const time = Number.isFinite(override) ? override : this.impostorSeconds * 1000;
+    this.broadcastImpostorBoard(io, { timeLimitMs: time, startTs: Date.now() });
+    let shown = JSON.stringify(this.impostorQuickStatus());
+    await waitForInputs(this, '_impostorWatcher', () => {
+      const status = this.impostorQuickStatus();
+      const now = JSON.stringify(status);
+      if (now !== shown) io.to(this.code).emit('impostor:quickStatus', status);
+      shown = now;
+      return !status.waitingIds.length;
+    }, time);
+
+    const { drafts } = r;
+    r.drafts = null;
+    const silent = [];
+    for (const playerId of r.order) {
+      const draft = drafts.get(playerId);
+      if (draft) r.submissions.push({ playerId, giro: r.giro, word: draft.word });
+      else if (this.isPlaying(this.players.get(playerId))) {
+        r.submissions.push({ playerId, giro: r.giro, word: '—' });
+        silent.push(playerId);
+      }
+    }
+    this.broadcastImpostorBoard(io); // eccole, tutte insieme
+    const victim = this.nextVictim(silent);
+    if (victim) this.hostSays(io, 'impostorSilent', { name: victim.nickname });
+    await this.clock.wait(T(this, 'reveal'));
   },
 
   // Il turno di uno. Restituisce false se non l'ha avuto, perché non c'era o perché è uscito.
@@ -406,10 +493,12 @@ const ImpostorPhase = {
       guess: r.guess || null,
       guessCorrect,
       points: [...points.entries()].map(([id, n]) => ({ id, nickname: this.nicknameOf(id), points: n })),
+      last: r.manche >= r.totalManches,
       scoreboard: this.scoreboard(),
     };
     io.to(this.code).emit('impostor:mancheResult', resultPayload);
     this.rememberStep('impostor:mancheResult', resultPayload);
+    this.openReady(io);
     this.progressChanged();
     this.markSeen(io, [r.wordKey]); // prima di qui sarebbe stato un aiuto all'impostore
 
@@ -460,12 +549,9 @@ const ImpostorPhase = {
       this.setStage({ kind: 'impostor', manche, total });
       await this.runImpostorManche(io, manche, total);
 
-      if (manche < total) {
-        this.resetReadyTracking();
-        io.to(this.code).emit('game:readyStatus', this.readyStatusPayload());
-        await this.clock.wait(600);
-        await this.waitForReady(io, 45000);
-      }
+      // Anche dopo l'ultima: se si passasse subito alla classifica, il presentatore starebbe ancora
+      // dicendo chi ha preso il punto di QUESTA manche davanti ai punti di tutta la partita.
+      await this.waitForReady(io, T(this, 'result'));
     }
 
     // Anche chi in questo momento segue da fuori: i punti fatti restano suoi.
@@ -476,7 +562,8 @@ const ImpostorPhase = {
     // A pari punti si è pari: stessa posizione e stessi punti serata. Chi chiude a zero non ne
     // prende: con due primi e gli altri a secco sarebbero tutti "terzi a pari merito".
     const score = (id) => this.players.get(id).score;
-    await this.finish(io, order, { tieKey: score, earned: (id) => score(id) > 0, nobodyWins: !order.length || score(order[0]) === 0 });
+    // Ogni punto fatto vale 100 punti serata, oltre a quelli del piazzamento.
+    await this.finish(io, order, { tieKey: score, earned: (id) => score(id) > 0, nobodyWins: !order.length || score(order[0]) === 0, bonus: (id) => score(id) * SESSION_PER_POINT });
   },
 };
 

@@ -209,6 +209,8 @@ const TabooPhase = {
     const right = t.done.filter((d) => d.result === 'giusta').length;
     const buzzed = t.done.filter((d) => d.result === 'tabu').length;
     t.last = { team, nickname: explainer.nickname, words: t.done, gained: right - buzzed };
+    // Prima si dice ai telefoni che il turno è finito: finché è in corso tengono muto il presentatore.
+    this.broadcastTaboo(io);
     // Un commento a ogni turno: chi ha appena spiegato non la passa liscia.
     let line = 'tabooGreat';
     if (buzzed >= 2) line = 'tabooPenalty';
@@ -234,7 +236,6 @@ const TabooPhase = {
       await this.runTabooTurn(io, n % 2 ? OTHER[first] : first, n + 1, perTeam * 2);
     }
     if (this.taboo.last) {
-      this.broadcastTaboo(io);
       await this.clock.wait(T(this, 'recap'));
     }
     await this.finishTaboo(io);

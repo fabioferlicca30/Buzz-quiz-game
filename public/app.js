@@ -7,12 +7,14 @@
   let currentRoomCode = null;
   let isHost = false; // posso avviare la partita adesso (lo dice il server, vedi applyRoom)
   let myToken = null; // dimostra che questo posto è mio quando la connessione cambia
-  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'unfiltered', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3, tabooSeconds: 60, tabooTurns: 0 };
+  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'unfiltered', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3, impostorPace: 'turni', impostorSeconds: 100, tabooSeconds: 60, tabooTurns: 0 };
   let newQuestionState = { difficulty: 'facile', correct: 0 };
   let playersById = new Map(); // id -> nickname (aggiornata da lobby/scoreboard)
   let currentEligibleIds = null;
   let currentPhase = 'phase1';
   let answered = false;
+  // I punti possono avere i decimali: in Rush si scala di 3 diviso il numero dei giocatori.
+  const pts = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
   let timerInterval = null;
   let hostBubbleTimeout = null;
   let talkingTimeout = null;
@@ -592,13 +594,24 @@
       refreshLevel();
       // Il tempo per rispondere riguarda le domande a quattro risposte, quindi Rush e Classica: la
       // sfida finale ha i suoi tempi.
-      const { mode } = createSettings;
-      const shown = { impostor: mode === 'impostor', taboo: mode === 'taboo', quiz: !wordGame(mode), torneo: mode === 'rush' || mode === 'classic' };
-      document.querySelectorAll('.detail[data-for]').forEach((el) => el.classList.toggle('hidden', !shown[el.dataset.for]));
+      showCreateDetails();
     }
     setError('create-error', '');
     refreshCreateBar();
     window.scrollTo(0, 0);
+  }
+
+  // Di ogni scelta si vede solo quello che riguarda il gioco scelto.
+  function showCreateDetails() {
+    const { mode, impostorPace } = createSettings;
+    const shown = {
+      impostor: mode === 'impostor',
+      rapida: mode === 'impostor' && impostorPace === 'rapida',
+      taboo: mode === 'taboo',
+      quiz: !wordGame(mode),
+      torneo: mode === 'rush' || mode === 'classic',
+    };
+    document.querySelectorAll('.detail[data-for]').forEach((el) => el.classList.toggle('hidden', !shown[el.dataset.for]));
   }
 
   function describeTopics(categories, max = 2) {
@@ -673,6 +686,8 @@
   wireSegmented('opt-taboo-seconds', (v) => (createSettings.tabooSeconds = parseInt(v, 10)));
   wireSegmented('opt-taboo-turns', (v) => (createSettings.tabooTurns = parseInt(v, 10)));
   wireSegmented('opt-giri', (v) => (createSettings.impostorGiri = parseInt(v, 10)));
+  wireSegmented('opt-pace', (v) => { createSettings.impostorPace = v; showCreateDetails(); });
+  wireSegmented('opt-imp-seconds', (v) => (createSettings.impostorSeconds = parseInt(v, 10)));
   wireSegmented('nq-difficulty', (v) => (newQuestionState.difficulty = v));
   wireSegmented('nq-correct', (v) => (newQuestionState.correct = parseInt(v, 10)));
 
@@ -687,7 +702,7 @@
   function openChangeGame() {
     if (!room) return;
     changingFrom = document.body.dataset.screen;
-    ['mode', 'difficulty', 'hostMode', 'winningScore', 'answerSeconds', 'impostorManches', 'impostorGiri', 'tabooSeconds', 'tabooTurns'].forEach((k) => { createSettings[k] = room[k]; });
+    ['mode', 'difficulty', 'hostMode', 'winningScore', 'answerSeconds', 'impostorManches', 'impostorGiri', 'impostorPace', 'impostorSeconds', 'tabooSeconds', 'tabooTurns'].forEach((k) => { createSettings[k] = room[k]; });
     createSettings.categories = [...room.categories];
     const light = (id, value) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => b.classList.toggle('active', b.dataset.value === String(value)));
     light('opt-difficulty', createSettings.difficulty);
@@ -696,6 +711,8 @@
     light('opt-seconds', createSettings.answerSeconds);
     light('opt-manches', createSettings.impostorManches);
     light('opt-giri', createSettings.impostorGiri);
+    light('opt-pace', createSettings.impostorPace);
+    light('opt-imp-seconds', createSettings.impostorSeconds);
     light('opt-taboo-seconds', createSettings.tabooSeconds);
     light('opt-taboo-turns', createSettings.tabooTurns);
     document.querySelectorAll('#opt-mode .key').forEach((k) => k.classList.remove('selected'));
@@ -1047,7 +1064,8 @@
     if (summary.mode === 'impostor') {
       const giri = summary.impostorGiri === 1 ? 'Un giro' : `${summary.impostorGiri || 3} giri`;
       const manche = summary.impostorManches > 0 ? `${summary.impostorManches} manche` : 'una manche a testa';
-      frase = `${giri} di parole prima di ogni voto, ${manche}. Si parte in almeno 5 giocatori. ${host}.${ingresso}`;
+      const rapida = summary.impostorPace === 'rapida' ? ` Rapida: scrivete tutti insieme, ${summary.impostorSeconds} secondi a giro.` : '';
+      frase = `${giri} di parole prima di ogni voto, ${manche}.${rapida} Si parte in almeno 5 giocatori. ${host}.${ingresso}`;
     } else if (summary.mode === 'taboo') {
       const turni = summary.tabooTurns > 0 ? `${summary.tabooTurns} turni per squadra` : 'un turno a testa';
       frase = `A voce, in due squadre: ${turni}, ${summary.tabooSeconds} secondi l'uno. Si parte in almeno 4 giocatori. ${host}.${ingresso}`;
@@ -1176,7 +1194,44 @@
     impostorHidePanels();
     leaveTaboo();
     document.querySelector('.answers-grid').style.display = '';
+    hidePass();
   }
+
+  // ---- "Non la so" ----------------------------------------------------------
+  // Chi non vuole rispondere lo dice, e nessuno aspetta la fine del tempo per lui.
+  const PASSED_HERE = 'Hai passato: questo problema lo lasci agli altri.';
+  function offerPass(note = '', done = false) {
+    const btn = document.getElementById('btn-pass');
+    btn.classList.remove('hidden');
+    btn.disabled = done;
+    btn.textContent = done ? 'Hai passato' : 'Non la so';
+    passNote(note);
+  }
+  function passNote(text) {
+    const el = document.getElementById('pass-note');
+    el.textContent = text;
+    el.classList.toggle('hidden', !text);
+  }
+  function hidePass() {
+    document.getElementById('btn-pass').classList.add('hidden');
+    passNote('');
+  }
+  document.getElementById('btn-pass').addEventListener('click', () => {
+    if (answered) return;
+    socket.emit('game:pass');
+    offerPass('', true);
+    if (inBrainfight) {
+      document.getElementById('btn-buzz').disabled = true;
+      document.getElementById('buzz-status').textContent = PASSED_HERE;
+      return;
+    }
+    answered = true;
+    document.querySelectorAll('.answer-btn').forEach((b) => { b.disabled = true; b.classList.remove('waiting'); });
+  });
+  // Nella sfida finale il tempo è lungo: si vede quanti hanno già rinunciato.
+  socket.on('brainfight:passStatus', (data) => {
+    if (inBrainfight && data.passed < data.total) passNote(`${data.passed === 1 ? 'Ha passato uno' : `Hanno passato in ${data.passed}`} su ${data.total}`);
+  });
 
   function hideResultPause() {
     document.getElementById('host-bubble').classList.remove('spotlight');
@@ -1249,6 +1304,10 @@
       btn.classList.toggle('waiting', iAmEligible);
     });
 
+    // Nell'eliminazione passare vuol dire uscire, a meno che non la sappia nessuno.
+    if (iAmEligible) offerPass(q.phase === 'elimination' ? 'Qui vale come una risposta sbagliata' : '');
+    else hidePass();
+
     // Rientro dopo una disconnessione: se avevamo già risposto la scelta va rimessa in evidenza,
     // e se nel frattempo la domanda si è chiusa non si riparte con un timer che non esiste più.
     if (q.resumed && q.yourAnswerIndex !== null && q.yourAnswerIndex !== undefined) {
@@ -1258,9 +1317,16 @@
         btn.classList.remove('waiting');
         btn.disabled = true;
       });
+      hidePass();
+    }
+    if (q.resumed && q.yourPass) {
+      answered = true;
+      buttons.forEach((btn) => { btn.classList.remove('waiting'); btn.disabled = true; });
+      offerPass('', true);
     }
     if (q.frozen) {
       answered = true;
+      hidePass();
       stopTimer();
       buttons.forEach((btn) => { btn.disabled = true; btn.classList.remove('waiting'); });
       return;
@@ -1287,6 +1353,7 @@
       answered = true;
       const idx = parseInt(btn.dataset.idx, 10);
       socket.emit('game:answer', { answerIndex: idx });
+      hidePass();
       document.querySelectorAll('.answer-btn').forEach((b) => { b.disabled = true; b.classList.remove('waiting'); });
       btn.classList.add('selected');
     });
@@ -1405,6 +1472,7 @@
     document.getElementById('spectator-banner').classList.add('hidden');
     document.getElementById('buzz-wrap').classList.add('hidden');
     document.querySelector('.answers-grid').style.display = 'none';
+    hidePass();
     document.getElementById('mini-scoreboard').classList.add('hidden');
     document.getElementById('elimination-chips').classList.add('hidden');
     document.getElementById('grid-wrap').classList.remove('hidden');
@@ -1626,11 +1694,18 @@
     const buzzWrap = document.getElementById('buzz-wrap');
     buzzWrap.classList.remove('hidden');
     document.querySelector('.answers-grid').style.display = 'none';
+    hidePass();
     const btnBuzz = document.getElementById('btn-buzz');
     btnBuzz.disabled = !iCanBuzz;
     document.getElementById('buzz-status').textContent = iCanBuzz
       ? 'Premi per prenotarti a rispondere'
       : 'Non puoi prenotarti su questo problema: hai già sbagliato qui.';
+    const passed = Boolean(data.yourPass) || (data.passedIds || []).includes(myId);
+    if (passed) {
+      btnBuzz.disabled = true;
+      document.getElementById('buzz-status').textContent = PASSED_HERE;
+    }
+    if (iCanBuzz || passed) offerPass('', passed); else hidePass();
 
     // La calcolatrice compare solo nei problemi che richiedono calcoli.
     const calcWrap = document.getElementById('calc-wrap');
@@ -1643,6 +1718,7 @@
 
   socket.on('brainfight:buzzed', (data) => {
     stopTimer();
+    hidePass();
     document.getElementById('buzz-wrap').classList.add('hidden');
     const grid = document.querySelector('.answers-grid');
     grid.style.display = '';
@@ -1671,6 +1747,24 @@
     // Countdown breve: dopo il buzz si hanno solo pochi secondi per rispondere.
     const left = data.resumed ? data.timeLimitMs : data.answerTimeMs;
     if (left) startTimer(left);
+  });
+
+  // Nessuno l'ha presa: si vede solo la risposta giusta.
+  socket.on('brainfight:skipped', (data) => {
+    stopTimer();
+    hidePass();
+    document.getElementById('buzz-wrap').classList.add('hidden');
+    document.querySelector('.answers-grid').style.display = '';
+    document.getElementById('game-progress').textContent = 'La risposta era';
+    document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+      btn.style.display = i ? 'none' : '';
+      btn.disabled = true;
+      btn.classList.remove('wrong-pick', 'selected', 'fume', 'waiting');
+      btn.classList.toggle('correct', !i);
+      if (!i) btn.querySelector('.answer-label-text').textContent = data.correctText;
+    });
+    renderBrainfightScores(data.scores);
+    showReadyPanel();
   });
 
   socket.on('brainfight:result', (data) => {
@@ -1724,11 +1818,11 @@
       let deltaHtml = '';
       if (deltas && Object.prototype.hasOwnProperty.call(deltas, p.id)) {
         const d = deltas[p.id];
-        const txt = d > 0 ? `+${d}` : String(d);
-        deltaHtml = `<span class="pts-delta${d === 0 ? ' zero' : ''}">${txt}</span>`;
+        const txt = d > 0 ? `+${pts(d)}` : pts(d);
+        deltaHtml = `<span class="pts-delta${d === 0 ? ' zero' : d < 0 ? ' down' : ''}">${txt}</span>`;
       }
       const stato = p.eliminated ? '<span class="sb-tag">fuori</span>' : (p.leftMatch ? '<span class="sb-tag">uscito</span>' : '');
-      row.innerHTML = `<span class="sb-rank">${i + 1}</span><span class="sb-name">${arrow}${escapeHtml(p.nickname)}${stato}</span><span class="sb-pts">${p.score}${deltaHtml}</span>`;
+      row.innerHTML = `<span class="sb-rank">${i + 1}</span><span class="sb-name">${arrow}${escapeHtml(p.nickname)}${stato}</span><span class="sb-pts">${pts(p.score)}${deltaHtml}</span>`;
       el.appendChild(row);
     });
 
@@ -1753,6 +1847,7 @@
 
   socket.on('game:questionResult', (data) => {
     stopTimer();
+    hidePass();
     const buttons = document.querySelectorAll('.answer-btn');
     buttons.forEach((btn) => btn.classList.remove('waiting'));
     buttons.forEach((btn, i) => {
@@ -1878,7 +1973,7 @@
       const mine = p.id === myId;
       li.className = (mine ? 'me' : '') + (p.canPlay && p.status !== 'andato via' ? '' : ' out');
       const status = mine ? 'tu' : p.status;
-      li.innerHTML = `<span class="pl-name">${escapeHtml(p.nickname)} <span class="pl-status">${status}</span></span><span class="sb-pts">${p.points}</span>`;
+      li.innerHTML = `<span class="pl-name">${escapeHtml(p.nickname)} <span class="pl-status">${status}</span></span><span class="sb-pts">${pts(p.points)}</span>`;
       list.appendChild(li);
     });
 
@@ -1938,7 +2033,7 @@
       const li = document.createElement('li');
       const qualified = data.qualifiers.includes(p.id);
       li.className = qualified ? 'qualified' : 'out';
-      li.innerHTML = `<span>${escapeHtml(p.nickname)}</span><span>${p.score} pt · ${qualified ? 'passa' : 'fuori'}</span>`;
+      li.innerHTML = `<span>${escapeHtml(p.nickname)}</span><span class="p1-pts"><b>${pts(p.score)} pt, ${qualified ? 'passa' : 'fuori'}</b>${p.bonus ? `<small>+${p.bonus} serata</small>` : ''}</span>`;
       list.appendChild(li);
     });
   });
@@ -2035,7 +2130,7 @@
       const li = document.createElement('li');
       if (p.placement === 1) li.className = 'top';
       const bonus = p.sessionPointsAwarded ? `<span class="sb-bonus">+${p.sessionPointsAwarded} serata</span>` : '';
-      li.innerHTML = `<span class="sb-rank">${p.placement || '–'}</span><span class="sb-name">${escapeHtml(p.nickname)}${p.team ? `<span class="sb-team">${p.team}</span>` : ''}${bonus}</span><span class="sb-pts">${p.score}</span>`;
+      li.innerHTML = `<span class="sb-rank">${p.placement || '–'}</span><span class="sb-name">${escapeHtml(p.nickname)}${p.team ? `<span class="sb-team">${p.team}</span>` : ''}${bonus}</span><span class="sb-pts">${pts(p.score)}</span>`;
       list.appendChild(li);
     });
 
@@ -2239,6 +2334,7 @@
     showScreen('screen-game');
     hideResultPause();
     document.querySelector('.answers-grid').style.display = 'none';
+    hidePass();
     ['buzz-wrap', 'grid-wrap', 'impostor-wrap', 'spectator-banner', 'elimination-chips', 'brainfight-scores', 'mini-scoreboard'].forEach((id) => tbShow(id, false));
     tbShow('taboo-wrap', true);
     tb('game-phase-label').textContent = 'Tabù';
@@ -2345,6 +2441,8 @@
   let impostorRole = null;
   let impostorVoted = null;
   let impostorThrown = null;
+  let impostorQuick = false; // scrivono tutti insieme
+  let impostorNames = new Map(); // id -> nome di chi gioca la manche
 
   const impEl = (id) => document.getElementById(id);
   const impShow = (id, on) => impEl(id).classList.toggle('hidden', !on);
@@ -2356,6 +2454,7 @@
     leaveTaboo();
     impShow('impostor-wrap', true);
     document.querySelector('.answers-grid').style.display = 'none';
+    hidePass();
     impEl('buzz-wrap').classList.add('hidden');
     impEl('grid-wrap').classList.add('hidden');
     impEl('spectator-banner').classList.add('hidden');
@@ -2366,6 +2465,7 @@
   }
 
   function impostorHidePanels() {
+    impEl('impostor-wrap').classList.remove('scrivono');
     ['impostor-turn', 'impostor-vote-wrap', 'impostor-rps-wrap', 'impostor-guess-wrap', 'impostor-result']
       .forEach((id) => impShow(id, false));
   }
@@ -2373,15 +2473,15 @@
   socket.on('impostor:role', (role) => {
     impostorRole = role;
     impostorEnterScreen();
+    // Stesso colore e stessa forma per tutti: un riquadro rosso o verde si riconosceva dal riflesso
+    // sugli occhiali. Cambia solo il testo.
     const card = impEl('impostor-role');
-    card.classList.remove('innocente', 'impostore');
+    card.dataset.role = role.isImpostor ? 'impostore' : 'innocente'; // per le prove
     if (role.isImpostor) {
-      card.classList.add('impostore');
-      card.innerHTML = `<div class="role-label">Sei l'impostore 🕵️</div>
+      card.innerHTML = `<div class="role-label">Sei l'impostore</div>
         <div class="role-word">${escapeHtml(role.clue)}</div>
         <div class="role-note">Questo è solo un indizio. Non sai la parola: fai finta di saperla.</div>`;
     } else {
-      card.classList.add('innocente');
       card.innerHTML = `<div class="role-label">La parola è</div>
         <div class="role-word">${escapeHtml(role.word)}</div>
         <div class="role-note">Dimostra di conoscerla senza regalarla all'impostore.</div>`;
@@ -2409,6 +2509,7 @@
     data.players.forEach((p) => {
       const col = document.createElement('div');
       col.className = 'impostor-col' + (p.id === data.currentPlayerId ? ' turno' : '');
+      col.dataset.id = p.id;
       const parole = p.words.map((w) => `<div class="col-word">${escapeHtml(w.word)}</div>`).join('');
       const vuote = Array.from({ length: Math.max(0, data.totalGiri - p.words.length) })
         .map(() => '<div class="col-word vuota">·</div>').join('');
@@ -2416,15 +2517,35 @@
       board.appendChild(col);
     });
 
+    // Rapida: scrivono tutti insieme, e chi è pronto aspetta gli altri.
+    impostorQuick = Boolean(data.quick);
+    if (impostorQuick) {
+      impostorNames = new Map(data.players.map((p) => [p.id, p.nickname]));
+      const gioco = data.writing && impostorNames.has(myId);
+      impShow('impostor-turn', gioco);
+      if (gioco) {
+        impEl('impostor-word-send').textContent = 'Pronto';
+        impEl('impostor-word-error').textContent = '';
+        const mia = data.resumed && impostorRole && impostorRole.draft;
+        impEl('impostor-word-input').value = mia ? mia.word : '';
+        impostorWordSent(Boolean(mia && mia.ready));
+      }
+      impEl('impostor-wrap').classList.toggle('scrivono', Boolean(data.writing)); // la casella sale sopra il tabellone
+      impEl('question-text').textContent = data.writing ? 'Scrivete tutti insieme' : 'Ecco le parole';
+      impostorQuickStatus(data);
+      if (data.writing) startTimer(data.timeLimitMs); else stopTimer();
+      if (data.scoreboard) renderMiniScoreboard(data.scoreboard);
+      return;
+    }
+
     const mioTurno = data.currentPlayerId === myId;
     impShow('impostor-turn', mioTurno);
     if (mioTurno) {
       impEl('question-text').textContent = 'Tocca a te!';
-      impEl('impostor-turn-label').textContent = 'Una parola sola';
+      impEl('impostor-word-send').textContent = 'Consegna';
       impEl('impostor-word-error').textContent = '';
       impEl('impostor-word-input').value = '';
-      impEl('impostor-word-send').disabled = false;
-      impEl('impostor-word-input').focus();
+      impostorWordSent(false);
     }
     if (data.currentPlayerId && !mioTurno) {
       const chi = data.players.find((p) => p.id === data.currentPlayerId);
@@ -2432,6 +2553,33 @@
     }
     if (data.timeLimitMs) startTimer(data.timeLimitMs);
     if (data.scoreboard) renderMiniScoreboard(data.scoreboard);
+  });
+
+  // La casella della parola: da scrivere, oppure già consegnata (e nella rapida si può riprendere).
+  function impostorWordSent(sent) {
+    const input = impEl('impostor-word-input');
+    input.disabled = sent;
+    impShow('impostor-word-send', !sent);
+    impEl('impostor-word-send').disabled = false;
+    impShow('impostor-word-edit', sent);
+    impEl('impostor-turn-label').textContent = sent ? 'Sei pronto' : 'Una parola sola';
+    if (!sent) input.focus();
+  }
+
+  function impostorQuickStatus({ readyIds = [], waitingIds = [] }) {
+    document.querySelectorAll('#impostor-board .impostor-col').forEach((col) => col.classList.toggle('pronto', readyIds.includes(col.dataset.id)));
+    const missing = waitingIds.filter((id) => id !== myId).map((id) => impostorNames.get(id)).filter(Boolean);
+    const status = impEl('impostor-word-status');
+    status.textContent = missing.length > 3 ? `Pronti ${readyIds.length} su ${readyIds.length + waitingIds.length}` : missing.length ? `Si aspetta ${missing.join(', ')}` : '';
+    status.classList.toggle('hidden', !status.textContent);
+  }
+  socket.on('impostor:quickStatus', impostorQuickStatus);
+
+  impEl('impostor-word-edit').addEventListener('click', () => {
+    socket.emit('impostor:editWord', {}, (res) => {
+      if (res && res.error) return toast(res.error);
+      impostorWordSent(false);
+    });
   });
 
   function inviaParolaImpostore() {
@@ -2445,6 +2593,7 @@
         impEl('impostor-word-send').disabled = false;
         return;
       }
+      if (impostorQuick) return impostorWordSent(true);
       impShow('impostor-turn', false);
     });
   }
@@ -2593,16 +2742,20 @@
       impostorEscaped: `L'impostore era ${escapeHtml(data.impostorName)}, e vi è sfuggito`,
       impostorGuessed: `${escapeHtml(data.impostorName)} è stato beccato ma ha indovinato la parola`,
     };
-    const punti = data.points.length
-      ? data.points.map((p) => `${escapeHtml(p.nickname)} +${p.points}`).join(' · ')
-      : 'Nessun punto assegnato';
+    const nomi = data.points.map((p) => p.nickname);
+    const elenco = nomi.length > 1 ? `${nomi.slice(0, -1).join(', ')} e ${nomi[nomi.length - 1]}` : nomi[0];
+    const punti = !nomi.length ? 'Nessuno prende il punto'
+      : data.outcome === 'impostorCaught' ? `Un punto a ${elenco}` : `Un punto a ${elenco}, zero agli altri`;
     impEl('impostor-result').innerHTML = `<div class="esito">${esiti[data.outcome] || ''}</div>
       <div class="parola">La parola era <b>${escapeHtml(data.word)}</b> — indizio: ${escapeHtml(data.clue)}</div>
       ${data.guess ? `<div class="parola">Tentativo: "${escapeHtml(data.guess)}" — ${data.guessCorrect ? 'giusto' : 'sbagliato'}</div>` : ''}
-      <div class="parola" style="margin-top:8px">${punti}</div>`;
+      <div class="punti">${escapeHtml(punti)}</div>`;
 
     impEl('question-text').textContent = '';
-    if (data.scoreboard) renderMiniScoreboard(data.scoreboard);
+    // Accanto al totale, quello che ognuno ha preso in questa manche.
+    const presi = Object.fromEntries((data.scoreboard || []).map((p) => [p.id, 0]));
+    data.points.forEach((p) => { presi[p.id] = p.points; });
+    if (data.scoreboard) renderMiniScoreboard(data.scoreboard, presi);
     showReadyPanel();
   });
 
