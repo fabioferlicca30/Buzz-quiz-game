@@ -10,8 +10,8 @@ Incolla questo file (o il suo contenuto) all'inizio di una chat nuova, insieme a
 Gioco quiz party multiplayer da salotto, in italiano. Risposte a scelta multipla su quattro
 tasti colorati, presentatore-pupazzo che commenta, fase a eliminazione, e una sfida finale
 ("brainfighting") con problemi a buzzer e griglie 2×2 tipo Immaculate Grid. In più, una
-modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori), **Tabù** (minimo 4) e
-**Telepatia** (da 2).
+modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori), **Tabù** (minimo 4),
+**Telepatia** e **Duello** (da 2).
 
 **Stack:** Node.js + Express + Socket.io (backend), HTML/CSS/JS puro (frontend). Nessun framework.
 
@@ -31,7 +31,7 @@ modalità a sé: **Impostore**, gioco di parole e bluff (minimo 5 giocatori), **
 | Piloti F1 | 164, con anni e compagni di squadra calcolati |
 | Cinema / Serie TV / Geografia | 36 / 36 / 32 soggetti |
 
-**Test**: `npm test`, undici suite in `test/`, 500 controlli tutti verdi. Girano sulla logica
+**Test**: `npm test`, dodici suite in `test/`, 558 controlli tutti verdi. Girano sulla logica
 di gioco con un `io` simulato: non avviano il server. Il giro completo con socket veri va
 provato a mano, soprattutto riconnessione e modalità Impostore.
 
@@ -90,6 +90,24 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
 - **Scelta dell'impostore**: deve restare un sorteggio pesato. Pescare "tra chi lo è stato
   meno volte" rende l'ultima manche deducibile da tutti.
 
+## Duello (30 dicembre 2026, versione 1.14.0)
+
+`DuelPhase.js`, prove `test_duello.js` e `e2e_duello.js`. Deciso da Fabio:
+- il premio "scegli tra tre domande" vale **per tutti e due**: chi vince le legge prima e sceglie;
+- il premio **si vede prima** del minigioco, che parte **solo quando tutti hanno premuto "Capito"**;
+- i minigiochi sono quattro: riflessi, cronometro cieco, sequenza, colore bugiardo;
+- i tempi di reazione **si misurano su ogni telefono**, mai sul server.
+
+Da sapere:
+- Qui ognuno riceve il SUO stato (`duelStateFor`), non un evento di stanza: le tre domande le legge solo
+  chi le ha vinte, e la risposta coperta da un sabotaggio non parte proprio.
+- I minigiochi girano in `app.js` (`playReflex`, `playClock`, `playSequence`, `playColor`) e mandano solo il
+  risultato; chi ha vinto lo decide `GAMES[...].judge` sul server. Tutto ciò che è programmato passa da
+  `later`/`every`/`frame`, che `stopDuelTimers` cancella a ogni cambio di stato.
+- Nel Duello il presentatore resta piccolo anche nelle pause: in grande copriva le barre della vita.
+- `DUEL_EVERY=1` (variabile d'ambiente) mette un minigioco dopo ogni domanda, solo per la prova nel browser.
+- Valori da ritoccare se i duelli durano troppo o troppo poco: `HIT`, `SLOW`, `LATE_ROUND`, `GAME_EVERY`.
+
 ## Telepatia e regolamenti (30 dicembre 2026, versione 1.13.0)
 
 - **Telepatia** (`TelepatiaPhase.js`, prova `test_telepatia.js` e `e2e_telepatia.js`): due parole, ognuno
@@ -101,8 +119,6 @@ il conteggio e cercare 5-8 nomi celebri del club per confermare che siano davver
   partenza e vengono rifiutate.
 - **Sport**: 123 domande sui regolamenti (q2757–q2879), controllate sulle regole in vigore a fine 2026.
   Alcune regole del calcio cambiano ogni estate: riguardarle a ogni nuova stagione.
-- **Da decidere con Fabio, non ancora fatto**: minigiochi a premio nel Duello (riflessi, scelta tra tre
-  domande). Ha chiesto di essere consultato prima di cominciare.
 
 ## Punti serata, "Non la so", Impostore rapida (27 dicembre 2026, versioni 1.12.0 e 1.12.1)
 
@@ -355,7 +371,7 @@ server/lib/MatchPause.js        pausa, ripresa e cambio di gioco (innestato su G
 server/data/impostorwords.json  400 coppie parola-indizio
 server/lib/TabooPhase.js        modalità Tabù (innestata su GameRoom)
 server/data/taboowords.json     637 carte del Tabù
-test/                           le undici suite di `npm test`, più le prove nel browser (`e2e_*`)
+test/                           le dodici suite di `npm test`, più le prove nel browser (`e2e_*`)
 server/data/questions.json      2631 domande
 server/data/griddata.json       soggetti e attributi delle griglie
 server/data/f1stints.js         piloti F1 con scuderie e anni (da qui si calcolano i compagni)

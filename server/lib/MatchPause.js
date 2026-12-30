@@ -190,7 +190,7 @@ const MatchPause = {
     this.paused = null;
     this.goOnWithout.clear();
     this.comingBack.clear();
-    ['_answerWatcher', '_readyWatcher', '_buzzWatcher', '_buzzCheck', '_bfAnswerWatcher', '_gridWatcher', '_impostorWatcher', '_tabooWatcher', '_telepatiaWatcher']
+    ['_answerWatcher', '_readyWatcher', '_buzzWatcher', '_buzzCheck', '_bfAnswerWatcher', '_gridWatcher', '_impostorWatcher', '_tabooWatcher', '_telepatiaWatcher', '_duelWatcher']
       .forEach((name) => { this[name] = null; });
     this.acceptingAnswers = false;
     this.acceptingBuzz = false;
@@ -204,6 +204,7 @@ const MatchPause = {
     this.impostorRound = null;
     this.taboo = null;
     this.telepatia = null;
+    this.duel = null;
     this.stage = null;
     this.clearResume();
   },

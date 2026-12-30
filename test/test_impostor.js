@@ -154,7 +154,8 @@ const check = (cond, msg) => {
   }
   check(sempreChiuso, 'su 2000 spareggi simulati esce sempre un accusato, e uno solo');
   check(peggiore <= imp.RPS_MAX_ROUNDS + 1, `il caso peggiore incontrato è di ${peggiore} giri, entro il tetto`);
-  check(sorteggiati < 40, `il sorteggio d'emergenza è scattato ${sorteggiati} volte su 2000: resta un caso di bordo`);
+  // In media sono 31 con scarto 5,5: con 40 come soglia la prova falliva da sola una volta su venti.
+  check(sorteggiati < 60, `il sorteggio d'emergenza è scattato ${sorteggiati} volte su 2000: resta un caso di bordo`);
   check(imp.nextTieBreakStep(['a', 'b'], imp.RPS_MAX_ROUNDS, () => 0).byLot === true, 'raggiunto il tetto si sorteggia, invece di restare appesi');
 }
 

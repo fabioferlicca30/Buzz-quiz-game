@@ -7,7 +7,7 @@
   let currentRoomCode = null;
   let isHost = false; // posso avviare la partita adesso (lo dice il server, vedi applyRoom)
   let myToken = null; // dimostra che questo posto è mio quando la connessione cambia
-  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'unfiltered', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3, impostorPace: 'turni', impostorSeconds: 100, tabooSeconds: 60, tabooTurns: 0, telepatiaSeconds: 30, telepatiaManches: 5 };
+  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'unfiltered', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3, impostorPace: 'turni', impostorSeconds: 100, tabooSeconds: 60, tabooTurns: 0, telepatiaSeconds: 30, telepatiaManches: 5, duelLife: 100 };
   let newQuestionState = { difficulty: 'facile', correct: 0 };
   let playersById = new Map(); // id -> nickname (aggiornata da lobby/scoreboard)
   let currentEligibleIds = null;
@@ -63,6 +63,7 @@
     impostor: { short: 'Impostore', long: 'Impostore' },
     taboo: { short: 'Tabù', long: 'Tabù' },
     telepatia: { short: 'Telepatia', long: 'Telepatia' },
+    duel: { short: 'Duello', long: 'Duello' },
   };
   const modeLabel = (mode, kind = 'long') => (MODE_LABELS[mode] || MODE_LABELS.classic)[kind];
 
@@ -111,7 +112,8 @@
   }
 
   function showReadyPanel() {
-    document.getElementById('host-bubble').classList.add('spotlight');
+    // Nel Duello il presentatore resta piccolo: in grande coprirebbe le barre della vita.
+    document.getElementById('host-bubble').classList.toggle('spotlight', !duel);
     document.getElementById('screen-game').classList.add('with-ready-panel');
     document.getElementById('ready-panel').classList.remove('hidden');
     iAmReady = false;
@@ -593,8 +595,7 @@
       document.getElementById('detail-room').classList.toggle('hidden', Boolean(changingFrom)); // la stanza resta la stessa
       document.getElementById('btn-create-confirm').textContent = changingFrom ? 'Giochiamo a questo' : 'Crea la partita';
       refreshLevel();
-      // Il tempo per rispondere riguarda le domande a quattro risposte, quindi Rush e Classica: la
-      // sfida finale ha i suoi tempi.
+      // Il tempo per rispondere riguarda le domande a quattro risposte: la sfida finale ha i suoi tempi.
       showCreateDetails();
     }
     setError('create-error', '');
@@ -610,8 +611,10 @@
       rapida: mode === 'impostor' && impostorPace === 'rapida',
       taboo: mode === 'taboo',
       telepatia: mode === 'telepatia',
-      quiz: !wordGame(mode),
-      torneo: mode === 'rush' || mode === 'classic',
+      duel: mode === 'duel',
+      domande: !wordGame(mode), // livello
+      finale: ['rush', 'classic', 'brainfight'].includes(mode), // punti della sfida finale
+      torneo: ['rush', 'classic', 'duel'].includes(mode), // secondi per rispondere
     };
     document.querySelectorAll('.detail[data-for]').forEach((el) => el.classList.toggle('hidden', !shown[el.dataset.for]));
   }
@@ -652,6 +655,7 @@
   const LEVEL_NAMES = { facile: 'Facile', medio: 'Medio', difficile: 'Difficile', superdifficile: 'Super difficile', impossibile: 'Impossibile' };
   function levelHint(level, mode) {
     const bf = mode === 'brainfight';
+    if (mode === 'duel') return level === 'misto' ? "Di tutto un po'." : `${LEVEL_NAMES[level]}, dall'inizio alla fine.`;
     if (level === 'misto') return bf ? 'Si parte facile e si sale a ogni sfida.' : "Di tutto un po'. Nell'eliminazione si parte facile e si sale.";
     if (level === 'impossibile') return 'Impossibile, dall\'inizio alla fine.';
     return `${LEVEL_NAMES[level]}, e ${bf ? 'si sale a ogni sfida' : "nell'eliminazione si sale ancora"}.`;
@@ -689,6 +693,7 @@
   wireSegmented('opt-taboo-turns', (v) => (createSettings.tabooTurns = parseInt(v, 10)));
   wireSegmented('opt-tele-seconds', (v) => (createSettings.telepatiaSeconds = parseInt(v, 10)));
   wireSegmented('opt-tele-manches', (v) => (createSettings.telepatiaManches = parseInt(v, 10)));
+  wireSegmented('opt-duel-life', (v) => (createSettings.duelLife = parseInt(v, 10)));
   wireSegmented('opt-giri', (v) => (createSettings.impostorGiri = parseInt(v, 10)));
   wireSegmented('opt-pace', (v) => { createSettings.impostorPace = v; showCreateDetails(); });
   wireSegmented('opt-imp-seconds', (v) => (createSettings.impostorSeconds = parseInt(v, 10)));
@@ -706,7 +711,7 @@
   function openChangeGame() {
     if (!room) return;
     changingFrom = document.body.dataset.screen;
-    ['mode', 'difficulty', 'hostMode', 'winningScore', 'answerSeconds', 'impostorManches', 'impostorGiri', 'impostorPace', 'impostorSeconds', 'tabooSeconds', 'tabooTurns', 'telepatiaSeconds', 'telepatiaManches'].forEach((k) => { createSettings[k] = room[k]; });
+    ['mode', 'difficulty', 'hostMode', 'winningScore', 'answerSeconds', 'impostorManches', 'impostorGiri', 'impostorPace', 'impostorSeconds', 'tabooSeconds', 'tabooTurns', 'telepatiaSeconds', 'telepatiaManches', 'duelLife'].forEach((k) => { createSettings[k] = room[k]; });
     createSettings.categories = [...room.categories];
     const light = (id, value) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => b.classList.toggle('active', b.dataset.value === String(value)));
     light('opt-difficulty', createSettings.difficulty);
@@ -721,6 +726,7 @@
     light('opt-taboo-turns', createSettings.tabooTurns);
     light('opt-tele-seconds', createSettings.telepatiaSeconds);
     light('opt-tele-manches', createSettings.telepatiaManches);
+    light('opt-duel-life', createSettings.duelLife);
     document.querySelectorAll('#opt-mode .key').forEach((k) => k.classList.remove('selected'));
     showScreen('screen-create');
     goToCreateStep('mode');
@@ -1083,7 +1089,9 @@
       const livello = LEVELS[summary.difficulty] || summary.difficulty;
       const punti = `${summary.winningScore || 3} ${summary.winningScore === 1 ? 'punto' : 'punti'}`;
       const tempo = summary.mode === 'brainfight' ? '' : `${summary.answerSeconds || 10} secondi a domanda, `;
-      frase = `${describeTopics(summary.categories, 3)}, livello ${livello}, ${tempo}sfida finale a ${punti}. ${host}.${ingresso}`;
+      const guarda = summary.players.filter((p) => p.connected).length > 2 ? ' Si sfidano in due e gli altri guardano: chi vince resta.' : '';
+      if (summary.mode === 'duel') frase = `Uno contro uno, ${summary.duelLife} di vita a testa. ${describeTopics(summary.categories, 3)}, livello ${livello}, ${summary.answerSeconds || 10} secondi a domanda.${guarda} ${host}.${ingresso}`;
+      else frase = `${describeTopics(summary.categories, 3)}, livello ${livello}, ${tempo}sfida finale a ${punti}. ${host}.${ingresso}`;
     }
     document.getElementById('lobby-settings').innerHTML = `${modePlate(summary.mode)}<p>${escapeHtml(frase)}</p>`;
 
@@ -1202,6 +1210,7 @@
       .forEach((id) => { document.getElementById(id).textContent = ''; });
     impostorHidePanels();
     leaveTaboo();
+    leaveDuel();
     document.querySelector('.answers-grid').style.display = '';
     hidePass();
   }
@@ -1227,6 +1236,7 @@
   }
   document.getElementById('btn-pass').addEventListener('click', () => {
     if (answered) return;
+    if (duel) return duelAnswer(null);
     socket.emit('game:pass');
     offerPass('', true);
     if (inBrainfight) {
@@ -1347,6 +1357,7 @@
   document.querySelectorAll('.answer-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (answered) return;
+      if (duel) return duelAnswer(parseInt(btn.dataset.idx, 10));
       if (inBrainfight) {
         if (!bfCanAnswer) return;
         answered = true;
@@ -2129,6 +2140,7 @@
     document.querySelector('.answers-grid').style.display = '';
     showScreen('screen-final');
     leaveTaboo();
+    leaveDuel();
     document.getElementById('final-winner').textContent = data.title || winnersTitle(data.championNames);
     document.getElementById('final-note').textContent = data.note || '';
 
@@ -2282,6 +2294,497 @@
   });
 
   loadCategories();
+
+  // ======================= DUELLO ==========================================
+  // Uno stato solo (duel:state), diverso per ognuno. Le barre della vita restano le stesse per tutto
+  // il duello, così si vedono scendere; il resto si ridisegna a ogni passaggio.
+  //
+  // I minigiochi girano qui, sul telefono: è lui a misurare i tempi, dal momento in cui la cosa
+  // compare sul SUO schermo. Al server va solo il risultato.
+  let duel = null; // ultimo stato arrivato
+  let duelOrder = [0, 1, 2, 3]; // quale risposta sta su quale tasto (cambia col sabotaggio)
+  let duelShownAt = null; // quando la domanda è comparsa, sull'orologio di questo telefono
+  let duelSabotage = null; // quello acceso mentre si sceglie l'argomento
+  let duelTimers = [];
+  const dl = (id) => document.getElementById(`duel-${id}`);
+
+  const SABOTAGE_INFO = {
+    tempo: { name: 'Metà tempo', how: (chi) => `${chi} avrà metà del tempo.`, me: 'Sabotaggio: hai metà del tempo', them: (chi) => `${chi} ha metà del tempo` },
+    mescola: { name: 'Risposte ballerine', how: (chi) => `A ${chi} le risposte cambieranno posto di continuo.`, me: 'Sabotaggio: le risposte non stanno ferme', them: (chi) => `A ${chi} le risposte non stanno ferme` },
+    nascondi: { name: 'Risposta coperta', how: (chi) => `A ${chi} mancherà una risposta, giusta o sbagliata.`, me: 'Sabotaggio: una risposta è coperta', them: (chi) => `A ${chi} manca una risposta` },
+  };
+  const PRIZE_INFO = {
+    scelta: { name: 'Scegli tra tre domande', how: 'La prossima la scegli tu: ne leggi tre, e quella che prendi vale per tutti e due.', them: 'La prossima la sceglie leggendone tre, e vale per tutti e due.' },
+    doppio: { name: 'Colpo doppio', how: 'Il tuo prossimo colpo toglie il doppio.', them: 'Il suo prossimo colpo toglie il doppio.' },
+    scudo: { name: 'Scudo', how: 'Para il prossimo colpo che prendi.', them: 'Para il prossimo colpo che prende.' },
+    vita: { name: 'Più vita', how: 'Recuperi 25 di vita.', them: 'Recupera 25 di vita.' },
+    sabotaggio: { name: 'Un sabotaggio in più', how: 'Lo usi quando scegli tu l\'argomento.', them: 'Lo usa quando sceglie l\'argomento.' },
+  };
+  const GAME_INFO = {
+    riflessi: { name: 'Riflessi', how: 'Appena il pulsante diventa verde, premilo. Se lo premi prima hai perso.' },
+    cronometro: { name: 'Cronometro cieco', how: 'Ferma il tempo a 7 secondi esatti. Dopo 2 secondi i numeri spariscono, e conti tu.' },
+    sequenza: { name: 'Sequenza', how: 'Guarda i tasti che si accendono e ripetili nello stesso ordine. Se ci riuscite tutti e due, si allunga.' },
+    colore: { name: 'Colore bugiardo', how: 'Leggi il nome di un colore, scritto però con un altro colore. Premi quello che vedi, non quello che leggi. Ogni errore costa un secondo.' },
+  };
+  const COLORS = [{ cls: 'yellow', name: 'Giallo' }, { cls: 'blue', name: 'Blu' }, { cls: 'orange', name: 'Arancione' }, { cls: 'green', name: 'Verde' }];
+  const seconds = (ms) => (Math.round(ms / 10) / 100).toFixed(2).replace('.', ',');
+
+  // Tutto ciò che è programmato su questo telefono: al passaggio dopo non deve restare niente.
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); duelTimers.push(() => clearTimeout(t)); };
+  const every = (fn, ms) => { const t = setInterval(fn, ms); duelTimers.push(() => clearInterval(t)); return () => clearInterval(t); };
+  const frame = (fn) => { const t = requestAnimationFrame(fn); duelTimers.push(() => cancelAnimationFrame(t)); };
+  // L'istante vero del tocco, non quello in cui il codice se ne accorge.
+  const touchTime = (e) => (e && e.timeStamp && Math.abs(e.timeStamp - performance.now()) < 1000 ? e.timeStamp : performance.now());
+  // Si reagisce al dito che scende, non a quando si alza. Da tastiera vale anche Invio o la barra.
+  function onPress(el, fn) {
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(e); });
+    el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); fn(e); } });
+  }
+
+  function stopDuelTimers() {
+    duelTimers.forEach((stop) => stop());
+    duelTimers = [];
+  }
+  function leaveDuel() {
+    stopDuelTimers();
+    duel = null;
+    document.getElementById('screen-game').classList.remove('duel', 'untimed');
+    ['bars', 'note', 'stage'].forEach((id) => { dl(id).classList.add('hidden'); dl(id).innerHTML = ''; });
+    document.querySelectorAll('.answer-btn .pick-tag').forEach((t) => t.remove());
+    document.getElementById('question-text').classList.remove('duel-clock', 'duel-ink', 'short');
+    document.getElementById('question-text').style.color = '';
+  }
+
+  // Le due barre: io a sinistra. Chi guarda le vede nell'ordine in cui arrivano.
+  function renderDuelBars({ sides, maxLife, round, outcome, phase, resumed }) {
+    const box = dl('bars');
+    const ordered = [...sides].sort((a, b) => Number(b.id === myId) - Number(a.id === myId));
+    const key = ordered.map((s) => s.id).join();
+    if (box.dataset.key !== key || !box.children.length) {
+      box.dataset.key = key;
+      const side = (s) => `<div class="duel-side${s.id === myId ? ' me' : ''}" data-side="${s.id}"><div class="ds-top"><span class="ds-name">${escapeHtml(s.nickname)}</span><span class="ds-life"></span></div><div class="ds-bar"><u></u><i></i></div><div class="ds-icons"></div><span class="ds-hit" aria-hidden="true"></span></div>`;
+      box.innerHTML = `${side(ordered[0])}<div class="duel-round"><b></b><span>domanda</span></div>${side(ordered[1])}`;
+    }
+    box.querySelector('.duel-round b').textContent = round;
+    for (const s of ordered) {
+      const el = box.querySelector(`[data-side="${s.id}"]`);
+      const pct = Math.max(0, Math.min(100, (s.life / maxLife) * 100));
+      el.querySelector('.ds-life').textContent = s.life;
+      el.querySelector('i').style.width = el.querySelector('u').style.width = `${pct}%`;
+      el.classList.toggle('mid', pct <= 60 && pct > 30);
+      el.classList.toggle('low', pct <= 30);
+      const mark = (name, label, cls = '') => `<span class="${cls}" title="${label}">${icon(name)}</span>`;
+      el.querySelector('.ds-icons').innerHTML = (s.shield ? mark('premio-scudo', 'Scudo', 'won') : '') + (s.double ? mark('premio-doppio', 'Colpo doppio', 'won') : '') + s.sabotages.map((x) => mark(`sab-${x}`, SABOTAGE_INFO[x].name)).join('');
+      const hit = phase === 'hit' && outcome.hit && outcome.hit.on === s.id ? outcome.hit : null;
+      el.classList.remove('hurt', 'saved', 'done');
+      if (hit && !resumed) {
+        void el.offsetWidth; // fa ripartire l'animazione
+        el.classList.add(hit.blocked ? 'saved' : 'hurt');
+        el.querySelector('.ds-hit').textContent = hit.blocked ? 'Parato' : outcome.ko ? 'K.O.' : `−${hit.amount}`;
+        if (s.id === myId && !hit.blocked && navigator.vibrate) navigator.vibrate(120);
+      }
+    }
+  }
+
+  const duelName = (id) => (duel.sides.find((s) => s.id === id) || {}).nickname || '';
+  const duelRival = () => duel.sides.find((s) => s.id !== myId).nickname;
+  const inDuel = () => duel.sides.some((s) => s.id === myId);
+  function duelNote(html, cls = '') {
+    dl('note').innerHTML = html;
+    dl('note').className = `duel-note ${cls}${html ? '' : ' hidden'}`;
+  }
+  const prizePlate = (prize, title = PRIZE_INFO[prize].name, how = PRIZE_INFO[prize].how) => `<div class="duel-prize">${icon(`premio-${prize}`)}<p><b>${title}</b><span>${how}</span></p></div>`;
+
+  socket.on('duel:state', (data) => {
+    const first = !duel;
+    const samePhase = duel && duel.phase === data.phase && duel.round === data.round;
+    stopDuelTimers();
+    duel = data;
+    showScreen('screen-game');
+    hideResultPause();
+    if (first) {
+      leaveTaboo();
+      ['buzz-wrap', 'grid-wrap', 'impostor-wrap', 'telepatia-wrap', 'elimination-chips', 'brainfight-scores', 'mini-scoreboard']
+        .forEach((id) => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('screen-game').classList.add('duel');
+      document.getElementById('game-phase-label').textContent = 'Duello';
+    }
+    ['bars', 'stage'].forEach((id) => dl(id).classList.remove('hidden'));
+    document.getElementById('spectator-banner').classList.add('hidden');
+    document.getElementById('game-category').textContent = data.question ? `${data.question.category} · ${data.question.difficulty}` : '';
+    const title = document.getElementById('question-text');
+    title.classList.remove('duel-clock', 'duel-ink');
+    title.classList.toggle('short', data.phase !== 'question' && data.phase !== 'hit' && data.phase !== 'play');
+    title.style.color = '';
+    renderDuelBars(data);
+    const asking = data.phase === 'question' || data.phase === 'hit';
+    document.querySelector('.answers-grid').style.display = asking ? '' : 'none';
+    if (!asking) { hidePass(); document.querySelectorAll('.answer-btn .pick-tag').forEach((t) => t.remove()); }
+    dl('stage').innerHTML = '';
+    duelNote(inDuel() ? '' : 'Stavolta guardi: chi vince resta, e lo sfida un altro.');
+    if (data.timeLimitMs) startTimer(data.timeLimitMs); else stopTimer();
+    document.getElementById('screen-game').classList.toggle('untimed', !data.timeLimitMs);
+    ({ pick: showDuelPick, question: showDuelQuestion, hit: showDuelHit, brief: showDuelBrief, play: showDuelPlay, again: showDuelAgain, prize: showDuelPrize })[data.phase](data, title);
+    if (!samePhase && !data.resumed) window.scrollTo(0, 0);
+  });
+
+  // ---- L'argomento, o le tre domande in premio -----------------------------------
+  function showDuelPick(data, title) {
+    const mine = data.pickerId === myId;
+    const who = duelName(data.pickerId);
+    const stage = dl('stage');
+    duelSabotage = null;
+    if (!mine) {
+      title.textContent = data.pickKind === 'questions' ? `${who} sta leggendo tre domande` : `${who} sceglie l'argomento`;
+      duelNote(data.pickKind === 'questions' ? 'Ne prenderà una, e risponderete tutti e due.' : inDuel() ? 'Spera che non sia il tuo peggiore.' : 'Stavolta guardi: chi vince resta, e lo sfida un altro.');
+    } else {
+      title.textContent = data.pickKind === 'questions' ? 'Scegli quella che sai' : 'Scegli l\'argomento';
+      if (data.pickKind === 'topics') duelNote(`Rispondete tutti e due: prendi quello che ${escapeHtml(duelRival())} non sa.`);
+    }
+    if (mine) {
+      const have = data.sides.find((s) => s.id === myId).sabotages;
+      const kinds = Object.keys(SABOTAGE_INFO).filter((k) => have.includes(k));
+      if (kinds.length) {
+        const wrap = document.createElement('div');
+        wrap.className = `duel-sabotage${data.options ? ' slim' : ''}`; // con tre domande da leggere lo spazio serve a loro
+        const idle = data.options ? '' : 'Facoltativo. Ognuno si usa una volta sola.';
+        wrap.innerHTML = `<h3>Vuoi sabotare ${escapeHtml(duelRival())}?</h3><div class="ds-row">${kinds.map((k) => { const n = have.filter((x) => x === k).length; return `<button class="seg-btn" data-sab="${k}" aria-pressed="false">${icon(`sab-${k}`)}<span>${SABOTAGE_INFO[k].name}${n > 1 ? ` (${n})` : ''}</span></button>`; }).join('')}</div><p class="ds-how">${idle}</p>`;
+        wrap.querySelectorAll('[data-sab]').forEach((btn) => btn.addEventListener('click', () => {
+          duelSabotage = duelSabotage === btn.dataset.sab ? null : btn.dataset.sab;
+          wrap.querySelectorAll('[data-sab]').forEach((b) => { const on = b.dataset.sab === duelSabotage; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+          wrap.querySelector('.ds-how').textContent = duelSabotage ? `${SABOTAGE_INFO[duelSabotage].how(duelRival())} Adesso scegli ${data.options ? 'la domanda' : 'l\'argomento'}.` : idle;
+        }));
+        stage.appendChild(wrap);
+      }
+    }
+    const list = data.options || data.topics || [];
+    const board = document.createElement('div');
+    board.className = data.options ? 'duel-options' : 'duel-topics';
+    list.forEach((item, i) => {
+      const btn = document.createElement('button');
+      btn.className = `duel-key key-${COLORS[i].cls}`;
+      btn.disabled = !mine;
+      btn.innerHTML = data.options ? `<b>${escapeHtml(item.text)}</b><span>${escapeHtml(item.category)}, ${escapeHtml(item.difficulty)}</span>` : `${topicIcon(item)}<b>${escapeHtml(item)}</b>`;
+      btn.addEventListener('click', () => {
+        board.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+        btn.classList.add('selected');
+        socket.emit('duel:pick', { choice: i, sabotage: duelSabotage }, (res) => {
+          if (res && res.error) { toast(res.error); board.querySelectorAll('button').forEach((b) => { b.disabled = false; }); btn.classList.remove('selected'); }
+        });
+      });
+      board.appendChild(btn);
+    });
+    stage.appendChild(board);
+  }
+
+  // ---- La domanda, uguale per tutti e due ----------------------------------------------
+  function paintDuelAnswers(answers) {
+    document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+      const text = answers[duelOrder[i]];
+      btn.querySelector('.answer-label-text').textContent = text === null ? 'Coperta' : text;
+      btn.classList.toggle('covered', text === null);
+    });
+  }
+
+  function showDuelQuestion(data, title) {
+    const buttons = document.querySelectorAll('.answer-btn');
+    const onMe = data.sabotage && data.sabotage.on === myId;
+    const done = data.yourAnswer !== null || data.yourPass;
+    const playing = inDuel() && !done && !data.frozen;
+    title.textContent = data.question.text;
+    answered = !playing;
+    duelOrder = [0, 1, 2, 3];
+    document.querySelectorAll('.answer-btn .pick-tag').forEach((t) => t.remove());
+    buttons.forEach((btn, i) => {
+      btn.style.display = '';
+      btn.classList.remove('correct', 'wrong-pick', 'fume');
+      btn.classList.toggle('selected', data.yourAnswer === i);
+      btn.classList.toggle('waiting', playing);
+      btn.disabled = !playing;
+    });
+    paintDuelAnswers(data.question.answers);
+    if (playing) offerPass(); else if (data.yourPass) offerPass('', true); else hidePass();
+    if (data.sabotage) {
+      const info = SABOTAGE_INFO[data.sabotage.type];
+      duelNote(`${icon(`sab-${data.sabotage.type}`)}${onMe ? info.me : escapeHtml(info.them(duelName(data.sabotage.on)))}`, onMe ? 'bad' : '');
+    }
+    if (onMe && data.sabotage.type === 'tempo') {
+      const left = data.timeLimitMs - data.fullMs / 2;
+      if (left > 0) {
+        startTimer(left);
+        later(() => { if (!answered) { closeDuelAnswers(); duelNote('Tempo finito: il resto se lo tiene l\'altro.', 'bad'); } }, left);
+      } else closeDuelAnswers();
+    }
+    if (onMe && data.sabotage.type === 'mescola' && playing) {
+      const stop = every(() => {
+        if (answered) return stop();
+        const before = duelOrder.join();
+        do { duelOrder.sort(() => Math.random() - 0.5); } while (duelOrder.join() === before);
+        paintDuelAnswers(data.question.answers);
+        buttons.forEach((b) => { b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump'); });
+        return null;
+      }, 1700);
+    }
+    // Il cronometro parte quando la domanda si vede davvero. Rientrando a metà, conta il server.
+    duelShownAt = null;
+    if (!data.resumed) frame(() => frame(() => { duelShownAt = performance.now(); }));
+    duelWaiting(data.answeredIds);
+  }
+
+  function closeDuelAnswers() {
+    answered = true;
+    document.querySelectorAll('.answer-btn').forEach((b) => { b.disabled = true; b.classList.remove('waiting', 'jump'); });
+    hidePass();
+  }
+
+  function duelAnswer(position) {
+    const ms = duelShownAt === null ? null : performance.now() - duelShownAt;
+    const answerIndex = position === null ? null : duelOrder[position];
+    closeDuelAnswers();
+    if (position === null) offerPass('', true);
+    else document.querySelectorAll('.answer-btn')[position].classList.add('selected');
+    socket.emit('duel:answer', { answerIndex, ms }, (res) => { if (res && res.error) toast(res.error); });
+  }
+
+  // Chi ha già risposto, capito o finito.
+  function duelWaiting(ids = []) {
+    if (!duel) return;
+    const rival = duel.sides.find((s) => s.id !== myId);
+    const me = ids.includes(myId);
+    const them = ids.includes(rival.id);
+    dl('bars').querySelectorAll('.duel-side').forEach((el) => el.classList.toggle('done', ids.includes(el.dataset.side)));
+    if (duel.phase === 'question') {
+      passNote(!inDuel() ? '' : them && !me ? `${rival.nickname} ha già risposto` : me && !them ? `Si aspetta ${rival.nickname}` : '');
+    } else if (duel.phase === 'brief') {
+      const status = dl('stage').querySelector('.duel-status');
+      if (status) status.textContent = !inDuel() ? 'Si comincia quando hanno capito tutti e due.' : them && !me ? `${rival.nickname} ha capito, manchi tu.` : me && !them ? `Si aspetta ${rival.nickname}.` : 'Si comincia quando avete capito tutti e due.';
+    } else if (duel.phase === 'play' && me && !them) {
+      duelNote(`Si aspetta ${escapeHtml(rival.nickname)}`);
+    }
+  }
+  socket.on('duel:status', ({ ids }) => duelWaiting(ids));
+
+  // ---- Il colpo ----------------------------------------------------------------------------
+  function showDuelHit(data, title) {
+    const { outcome } = data;
+    title.textContent = data.question.text;
+    closeDuelAnswers();
+    duelOrder = [0, 1, 2, 3];
+    paintDuelAnswers(data.question.answers);
+    document.querySelectorAll('.answer-btn .pick-tag').forEach((t) => t.remove());
+    document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+      btn.style.display = '';
+      const mine = outcome.results.find((r) => r.id === myId);
+      btn.classList.remove('selected');
+      btn.classList.toggle('correct', i === outcome.correctIndex);
+      btn.classList.toggle('wrong-pick', Boolean(mine) && mine.answerIndex === i && i !== outcome.correctIndex);
+      const names = outcome.results.filter((r) => r.answerIndex === i).sort((x, y) => Number(y.id === myId) - Number(x.id === myId)).map((r) => (r.id === myId ? 'Tu' : duelName(r.id)));
+      if (names.length) btn.insertAdjacentHTML('beforeend', `<span class="pick-tag">${escapeHtml(names.join(' e '))}</span>`);
+    });
+    const { hit } = outcome;
+    if (!outcome.ko) showReadyPanel();
+    if (!hit) { duelNote(outcome.results.some((r) => r.correct) ? 'Pari al centesimo: nessun colpo.' : 'Non la sapeva nessuno: niente colpi.'); return; }
+    const me = hit.on === myId;
+    const who = escapeHtml(duelName(hit.on));
+    const [a, b] = outcome.results.map((r) => r.ms);
+    let text;
+    if (hit.blocked) text = me ? 'Il tuo scudo para il colpo.' : `Lo scudo di ${who} para il colpo.`;
+    else {
+      const loses = `${me ? 'perdi' : 'perde'} <b>${hit.amount}</b> di vita`;
+      if (hit.why === 'slow') text = `La sapevate tutti e due. ${me ? 'Ci hai messo' : `${who} ci ha messo`} ${seconds(Math.max(10, Math.abs(a - b)))} secondi in più e ${loses}.`;
+      else text = `${me ? 'Perdi' : `${who} perde`} <b>${hit.amount}</b> di vita.`;
+      if (hit.doubled) text = `Colpo doppio! ${text}`;
+      if (outcome.ko) text = me ? 'Sei al tappeto.' : `${who} è al tappeto.`;
+    }
+    duelNote(text, me && !hit.blocked ? 'bad' : 'good');
+  }
+
+  // ---- Il minigioco: prima si spiega, e si parte quando hanno capito tutti -------------------------
+  function showDuelBrief(data, title) {
+    const { name, prize, understoodIds } = data.game;
+    title.textContent = GAME_INFO[name].name;
+    const stage = dl('stage');
+    stage.innerHTML = `<div class="duel-brief"><div class="db-how">${icon(`gioco-${name}`)}<p>${GAME_INFO[name].how}</p></div><h3>Chi vince prende</h3>${prizePlate(prize)}${inDuel() ? '<button class="btn btn-primary" id="duel-ok">Capito</button>' : ''}<p class="duel-status"></p></div>`;
+    const btn = document.getElementById('duel-ok');
+    if (btn) {
+      const sent = () => { btn.disabled = true; btn.textContent = 'Capito!'; };
+      if (understoodIds.includes(myId)) sent();
+      btn.addEventListener('click', () => { sent(); socket.emit('duel:understood'); });
+    }
+    duelWaiting(understoodIds);
+  }
+
+  function showDuelPlay(data, title) {
+    const { name, setup, doneIds } = data.game;
+    if (!inDuel()) {
+      title.textContent = GAME_INFO[name].name;
+      duelNote(`${escapeHtml(data.sides[0].nickname)} e ${escapeHtml(data.sides[1].nickname)} stanno giocando.`);
+      return;
+    }
+    if (doneIds.includes(myId)) { title.textContent = 'Fatto'; duelWaiting(doneIds); return; }
+    let sent = false;
+    const finish = (result) => {
+      if (sent) return;
+      sent = true;
+      socket.emit('duel:result', { take: data.game.take, ...result });
+    };
+    const go = { riflessi: playReflex, cronometro: playClock, sequenza: playSequence, colore: playColor }[name];
+    if (name === 'riflessi') return go(setup, title, finish); // l'attesa del verde fa già da via
+    const step = data.game.countdownMs / 3;
+    dl('stage').innerHTML = '';
+    [3, 2, 1].forEach((n, i) => (i ? later(() => { title.textContent = n; }, step * i) : (title.textContent = n)));
+    later(() => go(setup, title, finish), step * 3);
+  }
+
+  const bigButton = (label) => {
+    dl('stage').innerHTML = `<button class="buzz-button duel-buzz"><span class="buzz-label">${label}</span></button>`;
+    return dl('stage').querySelector('button');
+  };
+
+  function playReflex({ delayMs }, title, finish) {
+    title.textContent = 'Aspetta il verde';
+    const btn = bigButton('Aspetta');
+    const label = btn.querySelector('.buzz-label');
+    let greenAt = null;
+    later(() => frame(() => {
+      btn.classList.add('go');
+      label.textContent = 'Ora!';
+      title.textContent = 'Ora!';
+      frame(() => { greenAt = performance.now(); }); // il verde è appena comparso sullo schermo
+      later(() => { btn.disabled = true; title.textContent = 'Troppo tardi'; finish({ ms: null }); }, 4000);
+    }), delayMs);
+    onPress(btn, (e) => {
+      if (btn.disabled) return;
+      const at = touchTime(e);
+      stopDuelTimers();
+      btn.disabled = true;
+      if (greenAt === null || at < greenAt) {
+        title.textContent = 'Troppo presto';
+        finish({ early: true });
+      } else {
+        const ms = Math.round(at - greenAt);
+        title.textContent = `${ms} millesimi`;
+        finish({ ms });
+      }
+    });
+  }
+
+  function playClock({ targetMs, hideMs }, title, finish) {
+    const btn = bigButton('Ferma');
+    const start = performance.now();
+    title.classList.add('duel-clock');
+    const tick = () => {
+      const t = performance.now() - start;
+      title.textContent = t < hideMs ? seconds(t) : '?,??';
+      if (t < hideMs) frame(tick);
+    };
+    tick();
+    duelNote(`Fermalo a ${seconds(targetMs)}`);
+    later(() => { btn.disabled = true; title.textContent = 'Tempo scaduto'; finish({ ms: null }); }, targetMs + 9000);
+    onPress(btn, (e) => {
+      if (btn.disabled) return;
+      const ms = touchTime(e) - start;
+      stopDuelTimers();
+      btn.disabled = true;
+      title.textContent = seconds(ms);
+      finish({ ms });
+    });
+  }
+
+  // I quattro tasti del controller, senza scritte: servono a due minigiochi.
+  function colorPads(onTap) {
+    dl('stage').innerHTML = `<div class="duel-pads">${COLORS.map((c, i) => `<button class="duel-pad key-${c.cls}" data-pad="${i}" aria-label="${c.name}"></button>`).join('')}</div><div class="duel-dots"></div>`;
+    const pads = [...dl('stage').querySelectorAll('.duel-pad')];
+    pads.forEach((pad, i) => onPress(pad, (e) => onTap(i, pad, e)));
+    return { pads, dots: dl('stage').querySelector('.duel-dots') };
+  }
+  const drawDots = (el, n, marks) => { el.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${marks[i] || ''}"></i>`).join(''); };
+
+  function playSequence({ seq, stepMs }, title, finish) {
+    const taps = [];
+    let start = null; // finché è null si sta ancora guardando
+    const { pads, dots } = colorPads((i, pad, e) => {
+      if (start === null) return;
+      pad.classList.remove('lit'); void pad.offsetWidth; pad.classList.add('lit');
+      setTimeout(() => pad.classList.remove('lit'), 170);
+      taps.push(i);
+      const ok = i === seq[taps.length - 1];
+      drawDots(dots, seq.length, taps.map((x, k) => (x === seq[k] ? 'ok' : 'no')));
+      if (ok && taps.length < seq.length) return;
+      const ms = touchTime(e) - start;
+      start = null;
+      stopDuelTimers();
+      title.textContent = ok ? 'Giusta!' : 'Sbagliata';
+      dl('stage').querySelector('.duel-pads').classList.add('off');
+      finish({ taps, ms });
+    });
+    title.textContent = 'Guarda';
+    drawDots(dots, seq.length, []);
+    dl('stage').querySelector('.duel-pads').classList.add('watch');
+    seq.forEach((c, i) => {
+      later(() => pads[c].classList.add('lit'), 250 + i * stepMs);
+      later(() => pads[c].classList.remove('lit'), 250 + i * stepMs + stepMs * 0.62);
+    });
+    later(() => {
+      title.textContent = 'Ripeti';
+      dl('stage').querySelector('.duel-pads').classList.remove('watch');
+      start = performance.now();
+      later(() => { start = null; title.textContent = 'Tempo scaduto'; finish({ taps, ms: null }); }, seq.length * 1500 + 3000);
+    }, 250 + seq.length * stepMs);
+  }
+
+  function playColor({ cards }, title, finish) {
+    const taps = [];
+    const marks = [];
+    const start = performance.now();
+    const show = () => {
+      const card = cards[taps.length];
+      title.classList.add('duel-ink');
+      title.textContent = COLORS[card.word].name;
+      title.style.color = `var(--k-${COLORS[card.ink].cls})`;
+    };
+    const { dots } = colorPads((i, pad, e) => {
+      if (taps.length >= cards.length) return;
+      marks.push(i === cards[taps.length].ink ? 'ok' : 'no');
+      taps.push(i);
+      drawDots(dots, cards.length, marks);
+      if (taps.length < cards.length) return show();
+      const ms = touchTime(e) - start;
+      stopDuelTimers();
+      title.classList.remove('duel-ink');
+      title.style.color = '';
+      title.textContent = `${seconds(ms)} secondi`;
+      dl('stage').querySelector('.duel-pads').classList.add('off');
+      return finish({ taps, ms });
+    });
+    drawDots(dots, cards.length, []);
+    duelNote('Il colore che vedi, non quello che leggi');
+    show();
+    later(() => finish({ taps, ms: null }), 40000);
+  }
+
+  // ---- Com'è andata ------------------------------------------------------------------------------
+  function duelScoreText(name, r) {
+    if (name === 'riflessi') return r.early ? 'partenza falsa' : r.ms === null ? 'non ha premuto' : `${r.ms} millesimi`;
+    if (name === 'cronometro') return r.ms === null ? 'non ha premuto' : `${seconds(r.ms)} secondi`;
+    if (name === 'sequenza') return `${r.right} su ${r.of}`;
+    if (r.ms === null) return 'non ha finito';
+    return `${seconds(r.ms + r.errors * 1000)} secondi${r.errors ? `, ${r.errors === 1 ? 'un errore' : `${r.errors} errori`}` : ''}`;
+  }
+  const duelResults = ({ name, shown, winnerId }) => `<ul class="duel-results">${[...shown].sort((a, b) => Number(b.id === winnerId) - Number(a.id === winnerId)).map((r) => `<li class="${r.id === winnerId ? 'won' : ''}"><b>${escapeHtml(duelName(r.id))}</b><span>${duelScoreText(name, r)}</span></li>`).join('')}</ul>`;
+
+  function showDuelAgain(data, title) {
+    title.textContent = data.game.why === 'longer' ? 'Giusta per entrambi: si allunga' : 'Pari: si rifà';
+    if (data.game.why !== 'longer') dl('stage').innerHTML = duelResults(data.game);
+  }
+
+  function showDuelPrize(data, title) {
+    const { game } = data;
+    title.textContent = game.winnerId ? (game.winnerId === myId ? 'Hai vinto il premio' : `Vince ${duelName(game.winnerId)}`) : 'Niente premio';
+    dl('stage').innerHTML = `${duelResults(game)}${game.winnerId ? prizePlate(game.prize, `${PRIZE_INFO[game.prize].name}, per ${escapeHtml(game.winnerId === myId ? 'te' : duelName(game.winnerId))}`, PRIZE_INFO[game.prize][game.winnerId === myId ? 'how' : 'them']) : ''}`;
+    if (game.winnerId === myId && !data.resumed) spawnConfetti(30);
+    showReadyPanel();
+  }
 
   // ======================= MODALITÀ TELEPATIA =============================
   // Tutto quello che si vede arriva in un evento solo (telepatia:state): le parole da unire, i

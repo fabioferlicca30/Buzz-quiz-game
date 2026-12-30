@@ -1270,6 +1270,209 @@
     "Uno pensa, l'altro pure, e insieme fate zero. Matematica di merda.",
     "Lasciatevi. Non so se state insieme, ma lasciatevi lo stesso."
    ]
+  },
+  "duelStart": {
+   "family": [
+    "Uno contro uno. Alla fine ne resta in piedi uno solo.",
+    "Benvenuti al duello. Stringetevi la mano, finché siete ancora amici.",
+    "Due sfidanti, due barre della vita, nessuna pietà.",
+    "Signore e signori, il duello. Vietato piangere sul telefono."
+   ],
+   "unfiltered": [
+    "Uno contro uno. Niente squadra a cui dare la colpa, stavolta.",
+    "Duello. Vince il meno peggio, come al solito.",
+    "Due cretini, una vita a testa. Vediamo chi la butta via prima.",
+    "Guardatevi negli occhi. Tra dieci minuti uno dei due vi starà sul cazzo.",
+    "Qui non si pareggia e non si piagnucola. Menatevi.",
+    "Benvenuti al duello. Le amicizie si lasciano all'ingresso, col cappotto.",
+    "Oggi scopriamo chi è il più scarso. Con le prove, finalmente.",
+    "Botte da orbi, ma con la cultura generale. Quindi botte pianissimo."
+   ]
+  },
+  "duelSabotage": {
+   "family": [
+    "{name}, qualcuno ti ha fatto un regalino.",
+    "{name}, questa la giochi in salita.",
+    "{name}, sabotaggio in arrivo. Non prendertela con me.",
+    "{name}, ti vogliono proprio bene, dall'altra parte.",
+    "{name}, niente scuse. Anzi no, stavolta una ce l'hai."
+   ],
+   "unfiltered": [
+    "{name}, te l'hanno messo in quel posto.",
+    "{name}, sabotaggio. Ringrazia chi hai davanti, quella carogna.",
+    "{name}, ti stanno fregando. E io mi godo la scena.",
+    "{name}, già eri scars(o|a), adesso ti complicano pure la vita.",
+    "{name}, questa puzza di fregatura. Ed è una fregatura.",
+    "{name}, giocano sporco con te. Io farei lo stesso.",
+    "{name}, sorpresa del cazzo in arrivo.",
+    "{name}, cinture allacciate. Ti hanno manomesso i freni.",
+    "{name}, ti vogliono vedere piangere. Accontentali.",
+    "{name}, colpo basso. Bellissimo."
+   ]
+  },
+  "duelSlow": {
+   "family": [
+    "{name}, giusta. Ma l'altro era già arrivato.",
+    "{name}, la sapevi. Il dito, però, non lo sapeva.",
+    "{name}, un attimo prima e cambiava tutto.",
+    "{name}, risposta esatta, con calma. Troppa calma.",
+    "{name}, quando sei arrivat(o|a) stavano già spegnendo le luci.",
+    "{name}, giusto ma tardi. Come gli auguri di compleanno."
+   ],
+   "unfiltered": [
+    "{name}, la sapevi. Ma hai i riflessi di un frigorifero.",
+    "{name}, giusta. Peccato che l'altro si fosse già fatto il caffè.",
+    "{name}, svegliati, cazzo! La sapevi pure.",
+    "{name}, risposta esatta, velocità da ufficio postale.",
+    "{name}, dito moscio. Non aggiungo altro.",
+    "{name}, sei arrivat(o|a) second(o|a) su due. Cioè ultim(o|a).",
+    "{name}, ci hai messo talmente tanto che ti è cresciuta la barba. Anche se non ce l'hai.",
+    "{name}, bravissim(o|a). Però il treno è partito, ciao ciao.",
+    "{name}, saperla e perdere lo stesso. Ci vuole talento, porca miseria.",
+    "{name}, il cervello c'era. Il pollice era in ferie.",
+    "{name}, ti ha fregat(o|a) sul tempo. Come una lumaca in autostrada.",
+    "{name}, corri, la prossima volta. O almeno fai finta."
+   ]
+  },
+  "duelShield": {
+   "family": [
+    "{name}, lo scudo ti ha salvat(o|a). Lo scudo, non tu.",
+    "{name}, parato! Ma adesso sei scopert(o|a).",
+    "{name}, colpo assorbito. Ringrazia il minigioco."
+   ],
+   "unfiltered": [
+    "{name}, ti ha salvato il culo lo scudo. Non farci l'abitudine.",
+    "{name}, parato. Senza scudo adesso saresti una macchia sul tappeto.",
+    "{name}, hai sbagliato e non paghi. Che schifo di mondo.",
+    "{name}, lo scudo è andato. Adesso si vede quanto vali, cioè poco.",
+    "{name}, che culo. Letteralmente l'unica cosa che hai."
+   ]
+  },
+  "duelLow": {
+   "family": [
+    "{name}, sei quasi al tappeto. Respira.",
+    "{name}, la tua barra è diventata rossa. Non è un complimento.",
+    "{name}, ancora un colpo o due e si va a casa.",
+    "{name}, adesso sarebbe il momento di indovinarne una."
+   ],
+   "unfiltered": [
+    "{name}, ti resta un filo di vita. E lo stai usando malissimo.",
+    "{name}, sei all'ultima goccia. Io inizierei a inventare una scusa.",
+    "{name}, barra rossa. Rossa come la tua faccia tra due minuti.",
+    "{name}, stai in piedi per miracolo, porca puttana.",
+    "{name}, un altro colpo e ti raccolgo con la scopa.",
+    "{name}, ti vedo male. Malissimo. Che bello.",
+    "{name}, qui si mette di merda.",
+    "{name}, vuoi dire due parole agli amici, prima di perdere?"
+   ]
+  },
+  "duelKo": {
+   "family": [
+    "{name}, al tappeto! Il duello finisce qui.",
+    "{name}, knock out. Rialzati con calma.",
+    "{name}, fine della corsa. È stato un piacere.",
+    "{name}, barra vuota. Applausi lo stesso, dai."
+   ],
+   "unfiltered": [
+    "{name}, al tappeto! Non ti alzare, che stai bene lì.",
+    "{name}, ko. Ti hanno preso a schiaffi con la cultura generale.",
+    "{name}, finit(o|a). Asfaltat(o|a). Vai a farti una camomilla.",
+    "{name}, sei a terra. Qualcuno porti una paletta.",
+    "{name}, che batosta del cazzo. L'ho goduta tutta.",
+    "{name}, barra a zero, come le risposte giuste. Quasi.",
+    "{name}, game over. E la rivincita la devi chiedere per favore.",
+    "{name}, demolit(o|a). Domani raccontala diversa, tanto qui sappiamo tutto.",
+    "{name}, ti hanno spento come una candelina.",
+    "{name}, giù! E senza nemmeno la scusa della connessione."
+   ]
+  },
+  "duelGame": {
+   "family": [
+    "Fermi tutti: minigioco!",
+    "Basta domande per un attimo. Vediamo come siete messi a riflessi.",
+    "Pausa cultura. Adesso si gioca per il premio.",
+    "Leggete bene le istruzioni. Poi non dite che non lo sapevate.",
+    "C'è un premio in palio. Occhi aperti.",
+    "Minigioco! Qui non serve sapere niente, siete avvantaggiati."
+   ],
+   "unfiltered": [
+    "Fermi tutti, minigioco! Leggete le istruzioni, per una volta nella vita.",
+    "Basta domande, che a sentirvi mi viene il latte alle ginocchia. Si gioca.",
+    "Minigioco. Qui il cervello non serve, quindi siete a cavallo.",
+    "C'è un premio in palio. Scannatevi.",
+    "Pausa cultura. Tanto non ne stava uscendo niente di buono.",
+    "Adesso si gioca col dito. Quello lo sapete usare, spero.",
+    "Leggete, capite, e poi premete capito. In quest'ordine, imbecilli.",
+    "Premio in palio, dignità pure. La seconda l'avete già persa.",
+    "Minigioco! Chi perde offre da bere. L'ho deciso adesso.",
+    "Sveglia, brutti pigroni! Questa si vince coi riflessi."
+   ]
+  },
+  "duelEarly": {
+   "family": [
+    "{name}, partenza falsa! Bisognava aspettare.",
+    "{name}, la fretta è cattiva consigliera.",
+    "{name}, verde. Era il verde che dovevi aspettare.",
+    "{name}, sei partit(o|a) ieri."
+   ],
+   "unfiltered": [
+    "{name}, era rosso! Rosso! Ma come cazzo guidi?",
+    "{name}, sei venut(o|a) troppo presto. Capita, dicono.",
+    "{name}, dovevi aspettare il verde. Lo sanno anche i piccioni.",
+    "{name}, partenza falsa. Dito nervoso, cervello assente.",
+    "{name}, calma! Hai premuto a cazzo di cane.",
+    "{name}, bastava stare ferm(o|a). Ferm(o|a)! Il gioco più facile del mondo."
+   ]
+  },
+  "duelGameWon": {
+   "family": [
+    "{name}, premio tuo. Usalo bene.",
+    "{name}, ottimo lavoro. Adesso sì che si fa interessante.",
+    "{name}, te lo sei meritato.",
+    "{name} vince il minigioco e si porta via il premio."
+   ],
+   "unfiltered": [
+    "{name}, premio tuo. Adesso usalo per fare del male.",
+    "{name}, brav(o|a). Finalmente servi a qualcosa.",
+    "{name}, vinto! Allora le mani ce le hai attaccate bene.",
+    "{name}, preso il premio. E adesso fagli il culo.",
+    "{name} vince il minigioco. Bel colpo, stronz(o|a).",
+    "{name}, complimenti. Il talento per le cazzate non ti manca.",
+    "{name}, bottino tuo. L'altro rosica, lo sento da qui.",
+    "{name}, ti sei svegliat(o|a). Era ora, porca miseria."
+   ]
+  },
+  "duelGameLost": {
+   "family": [
+    "{name}, niente premio. Alla prossima.",
+    "{name}, ci sei andat(o|a) vicino. Più o meno.",
+    "{name}, i minigiochi non perdonano.",
+    "{name}, consolati: ce ne sarà un altro."
+   ],
+   "unfiltered": [
+    "{name}, battut(o|a) pure al giochino. Che vita di merda.",
+    "{name}, hai perso contro un pulsante, in pratica.",
+    "{name}, niente premio. Ti do una pacca sulla spalla, forte.",
+    "{name}, i riflessi di un sasso. E il sasso si allena.",
+    "{name}, scars(o|a) con le domande, scars(o|a) coi giochini. Almeno sei coerente.",
+    "{name}, ma lo stavi giocando o lo stavi guardando?",
+    "{name}, il premio va di là. A te resta la figura di merda.",
+    "{name}, se vuoi la prossima volta gioco io al posto tuo.",
+    "{name}, che pena. Però mi hai fatto ridere, dai.",
+    "{name}, hai perso. Dai la colpa al telefono, fanno tutti così."
+   ]
+  },
+  "duelGameNobody": {
+   "family": [
+    "Nessun vincitore, nessun premio. Me lo tengo io.",
+    "Niente di fatto. Il premio torna nel cassetto."
+   ],
+   "unfiltered": [
+    "Non ha vinto nessuno. Siete riusciti a perdere in due, cazzo.",
+    "Niente premio. Me lo tengo io, che me lo merito più di voi.",
+    "Zero vincitori. Complimenti a entrambi, brutti scansafatiche.",
+    "Nessuno dei due. Il premio lo do al cane."
+   ]
   }
  },
  "categories": {

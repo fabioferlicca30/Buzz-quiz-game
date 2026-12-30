@@ -69,6 +69,17 @@ const MOODS = {
   telepatiaWaiting: 'neutral',
   telepatiaGood: 'celebrate',
   telepatiaBad: 'laugh',
+  duelStart: 'evil',
+  duelSabotage: 'laugh',
+  duelSlow: 'evil',
+  duelShield: 'shock',
+  duelLow: 'evil',
+  duelKo: 'celebrate',
+  duelGame: 'hype',
+  duelEarly: 'laugh',
+  duelGameWon: 'happy',
+  duelGameLost: 'laugh',
+  duelGameNobody: 'laugh',
   impostorStart: 'evil',
   impostorVote: 'evil',
   impostorTieByLot: 'laugh',
@@ -87,7 +98,7 @@ const PARTY_LINES = new Set(['gridWinner', 'impostorCaught', 'telepatiaInstant']
 
 // Battute di passaggio, dette mentre la domanda è già sullo schermo: a voce, se il presentatore
 // sta ancora finendo quella di prima, si saltano invece di parlare sopra alla domanda.
-const FILLERS = new Set(['questionIntro', 'eliminationRoundIntro']);
+const FILLERS = new Set(['questionIntro', 'eliminationRoundIntro', 'duelSabotage']);
 
 const randomOf = (list) => list[Math.floor(Math.random() * list.length)];
 

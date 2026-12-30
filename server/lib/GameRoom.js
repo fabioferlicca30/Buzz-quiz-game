@@ -5,6 +5,7 @@ const gridGame = require('./GridGame');
 const { ImpostorPhase } = require('./ImpostorPhase');
 const { TabooPhase, TEAMS } = require('./TabooPhase');
 const { TelepatiaPhase } = require('./TelepatiaPhase');
+const { DuelPhase } = require('./DuelPhase');
 const { MatchPause, RECONNECT_GRACE_MS } = require('./MatchPause');
 const { MatchClock } = require('./MatchClock');
 const { ROUNDS_PER_MATCH: DEFAULT_GIRI } = require('./ImpostorGame');
@@ -96,6 +97,10 @@ class GameRoom {
     this._tabooWatcher = null;
     this.telepatia = null; // partita di Telepatia in corso (vedi TelepatiaPhase)
     this._telepatiaWatcher = null;
+    this.duel = null; // duello in corso (vedi DuelPhase)
+    this._duelWatcher = null;
+    this.duelKing = null; // chi ha vinto l'ultimo duello, e quanti ne ha fatti ciascuno
+    this.duelTimes = new Map();
     // Chi può avviare la partita in questo momento. Di norma è chi ha creato la stanza; se manca
     // lo sostituisce il primo presente, ma al ritorno il ruolo torna suo (vedi refreshHost).
     this.hostId = hostId;
@@ -114,7 +119,7 @@ class GameRoom {
     this.onChange = null;
     this.onProgress = null;
     this.stage = null;
-    this.state = 'lobby'; // lobby | phase1 | elimination | impostor | taboo | telepatia | finished
+    this.state = 'lobby'; // lobby | phase1 | elimination | impostor | taboo | telepatia | duel | finished
     // Tutte le attese della partita passano da qui, così la si può fermare (vedi MatchPause).
     this.clock = new MatchClock();
     this.script = new HostScript(); // cosa ha già detto il presentatore in questa stanza
@@ -184,7 +189,7 @@ class GameRoom {
 
   // A cosa si gioca e come: scelto da chi crea la stanza, e di nuovo ogni volta che si cambia gioco.
   applySettings(settings) {
-    this.mode = ['classic', 'brainfight', 'impostor', 'taboo', 'telepatia'].includes(settings.mode) ? settings.mode : 'rush';
+    this.mode = ['classic', 'brainfight', 'impostor', 'taboo', 'telepatia', 'duel'].includes(settings.mode) ? settings.mode : 'rush';
     // Livello e discipline arrivano dal telefono di chi crea la stanza e finiscono sugli schermi
     // degli altri (sala d'attesa, elenco pubblico): si accettano solo valori che esistono davvero.
     this.difficulty = DIFFICULTIES.includes(settings.difficulty) ? settings.difficulty : 'misto';
@@ -207,6 +212,7 @@ class GameRoom {
     this.impostorSeconds = IMPOSTOR_SECONDS.includes(Number(settings.impostorSeconds)) ? Number(settings.impostorSeconds) : 100;
     this.applyTabooSettings(settings);
     this.applyTelepatiaSettings(settings);
+    this.applyDuelSettings(settings);
   }
 
   // Un giocatore entra e porta con sé ciò che ha già visto nella serata, magari in un'altra
@@ -407,6 +413,7 @@ class GameRoom {
       tabooTurns: this.tabooTurns,
       telepatiaSeconds: this.telepatiaSeconds,
       telepatiaManches: this.telepatiaManches,
+      duelLife: this.duelLife,
       state: this.state,
       paused: this.paused ? this.paused.kind : null,
       matchNumber: this.matchNumber,
@@ -670,6 +677,7 @@ class GameRoom {
     if (this._impostorWatcher) this._impostorWatcher();
     if (this._tabooWatcher) this._tabooWatcher();
     if (this._telepatiaWatcher) this._telepatiaWatcher();
+    if (this._duelWatcher) this._duelWatcher();
     if (this._gridWatcher) this._gridWatcher();
     if (this._buzzCheck) this._buzzCheck();
   }
@@ -778,6 +786,9 @@ class GameRoom {
       phase = 'Telepatia';
       const t = this.telepatia;
       if (t && t.manche) where = `Manche ${t.manche} di ${t.total}, ${t.phase === 'result' ? 'appena finita' : `tentativo ${t.tryNo}`}`;
+    } else if (this.mode === 'duel') {
+      phase = 'Duello';
+      if (this.duel && st.round) where = `Domanda ${st.round}, ${this.duel.ids.map((id) => `${this.nicknameOf(id)} ha ${this.duel.sides.get(id).life} di vita`).join(', ')}`;
     } else if (st.kind === 'phase1') {
       phase = 'Torneo';
       where = `Domanda ${st.index + 1} di ${st.total}`;
@@ -795,6 +806,7 @@ class GameRoom {
     const inFinal = st.kind === 'final' && this.bfScores;
     const points = (p) => {
       if (this.taboo) return this.taboo.scores[p.team];
+      if (this.duel) return this.duel.sides.get(p.id)?.life || 0;
       return inFinal ? this.bfScores.get(p.id) || 0 : p.score;
     };
     const STATUS = (p) => {
@@ -850,6 +862,7 @@ class GameRoom {
       if (saved.name === 'brainfight:waitBuzz') payload.yourPass = this.bfPassed.has(id);
       if (saved.name === 'impostor:board' && this.impostorRound) payload = { ...payload, ...this.impostorBoard() }; // chi è pronto adesso
       if (saved.name === 'telepatia:state' && this.telepatia) payload = { ...payload, ...this.telepatiaState() }; // chi è pronto adesso
+      if (saved.name === 'duel:state' && this.duel) payload = { ...payload, ...this.duelStateFor(id) }; // a ognuno il suo
       if (saved.name === 'taboo:state') payload = { ...payload, ...this.tabooState() }; // punti e passo di adesso
       if (saved.name === 'grid:start') {
         const prog = this.gridProgress.get(id);
@@ -1069,6 +1082,11 @@ class GameRoom {
       return;
     }
 
+    if (this.mode === 'duel') {
+      await this.runDuelMode(io);
+      return;
+    }
+
     // Modalità "solo brainfighting": si salta fase 1 e fase a eliminazione, si va dritti ai
     // problemi col pulsante buzz tra tutti i giocatori collegati.
     if (this.mode === 'brainfight') {
@@ -1157,6 +1175,35 @@ class GameRoom {
     return result;
   }
 
+  // Le statistiche della serata, per il riepilogo finale.
+  recordAnswer(player, entry, correct, points) {
+    if (!player) return;
+    const st = this.sessionStats.get(player.nickname) || {
+      nickname: player.nickname,
+      answered: 0,
+      correct: 0,
+      wrong: 0,
+      timedOut: 0,
+      totalMs: 0,
+      fastestMs: null,
+      pointsGained: 0,
+      pointsLost: 0,
+    };
+    if (entry && entry.passed) {
+      // ha passato: non è né una risposta né una distrazione
+    } else if (entry && entry.answerIndex !== null) {
+      st.answered++;
+      st.totalMs += entry.elapsedMs;
+      if (st.fastestMs === null || entry.elapsedMs < st.fastestMs) st.fastestMs = entry.elapsedMs;
+      if (correct) st.correct++; else st.wrong++;
+    } else {
+      st.timedOut++;
+    }
+    if (points > 0) st.pointsGained = round2(st.pointsGained + points);
+    if (points < 0) st.pointsLost += -points;
+    this.sessionStats.set(player.nickname, st);
+  }
+
   resolveQuestion(scoringMode, question, activeIds) {
     const eligibleIds = activeIds ? [...activeIds] : this.playerList.filter((p) => this.isPlaying(p)).map((p) => p.id);
 
@@ -1220,31 +1267,7 @@ class GameRoom {
         elapsedMs: entry ? entry.elapsedMs : null,
       });
 
-      // Accumula le statistiche di sessione per il riepilogo di fine serata.
-      const st = this.sessionStats.get(player.nickname) || {
-        nickname: player.nickname,
-        answered: 0,
-        correct: 0,
-        wrong: 0,
-        timedOut: 0,
-        totalMs: 0,
-        fastestMs: null,
-        pointsGained: 0,
-        pointsLost: 0,
-      };
-      if (entry && entry.passed) {
-        // ha passato: non è né una risposta né una distrazione
-      } else if (entry) {
-        st.answered++;
-        st.totalMs += entry.elapsedMs;
-        if (st.fastestMs === null || entry.elapsedMs < st.fastestMs) st.fastestMs = entry.elapsedMs;
-        if (correct) st.correct++; else st.wrong++;
-      } else {
-        st.timedOut++;
-      }
-      if (points > 0) st.pointsGained = round2(st.pointsGained + points);
-      if (points < 0) st.pointsLost += -points;
-      this.sessionStats.set(player.nickname, st);
+      this.recordAnswer(player, entry, correct, points);
     }
 
     const say = (key, vars = {}) => this.hostLine(key, vars, question.category);
@@ -2123,8 +2146,8 @@ class GameRoom {
   }
 }
 
-// Impostore, Tabù e Telepatia vivono ognuna nel suo file (…Phase.js), la pausa e il cambio di gioco in MatchPause.js,
+// Impostore, Tabù, Telepatia e Duello vivono ognuna nel suo file (…Phase.js), la pausa e il cambio di gioco in MatchPause.js,
 // ma sono metodi di stanza a tutti gli effetti: qui vengono innestati sul prototipo.
-Object.assign(GameRoom.prototype, ImpostorPhase, TabooPhase, TelepatiaPhase, MatchPause);
+Object.assign(GameRoom.prototype, ImpostorPhase, TabooPhase, TelepatiaPhase, DuelPhase, MatchPause);
 
 module.exports = { GameRoom, roundDifficulty, nameKey };

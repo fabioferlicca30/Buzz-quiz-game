@@ -425,6 +425,27 @@ io.on('connection', (socket) => {
     if (room) room.editTelepatiaWord(player.id, cb);
   });
 
+  // ---- Duello ---------------------------------------------------------------
+  socket.on('duel:pick', (data, cb) => {
+    const { room, player } = playingSeat(cb);
+    if (room) room.duelPick(player.id, data || {}, cb);
+  });
+
+  socket.on('duel:answer', (data, cb) => {
+    const { room, player } = playingSeat(cb);
+    if (room) room.duelAnswer(player.id, data || {}, cb);
+  });
+
+  socket.on('duel:understood', () => {
+    const { room, player } = playingSeat();
+    if (room) room.duelUnderstood(player.id);
+  });
+
+  socket.on('duel:result', (data) => {
+    const { room, player } = playingSeat();
+    if (room) room.duelResult(player.id, data || {});
+  });
+
   // ---- Modalità impostore ------------------------------------------------
   // Le risposte tornano solo a chi le manda: la parola segreta e i tiri della morra non devono
   // mai finire in un evento di stanza.

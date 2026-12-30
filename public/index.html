@@ -98,9 +98,10 @@
     <div class="mode-keys" id="opt-mode">
       <button class="key key-yellow" data-value="rush"><svg class="ic" aria-hidden="true"><use href="icons.svg#rush"></use></svg><span class="key-text"><b>Rush</b><span>Più sei veloce, più punti prendi</span></span></button>
       <button class="key key-blue" data-value="classic"><svg class="ic" aria-hidden="true"><use href="icons.svg#classic"></use></svg><span class="key-text"><b>Classica</b><span>Punti fissi a ogni risposta giusta</span></span></button>
-      <button class="key key-orange" data-value="brainfight"><svg class="ic" aria-hidden="true"><use href="icons.svg#brainfight"></use></svg><span class="key-text"><b>Brainfighting</b><span>Dritti alla sfida finale: buzzer, calcoli e griglie</span></span></button>
-      <button class="key key-green" data-value="impostor"><svg class="ic" aria-hidden="true"><use href="icons.svg#impostor"></use></svg><span class="key-text"><b>Impostore</b><span>Uno di voi bluffa. Si gioca almeno in cinque</span></span></button>
-      <button class="key key-red" data-value="taboo"><svg class="ic" aria-hidden="true"><use href="icons.svg#taboo"></use></svg><span class="key-text"><b>Tabù</b><span>A voce e a squadre. Si gioca almeno in quattro</span></span></button>
+      <button class="key key-orange" data-value="brainfight"><svg class="ic" aria-hidden="true"><use href="icons.svg#brainfight"></use></svg><span class="key-text"><b>Brainfighting</b><span>Buzzer, calcoli e griglie</span></span></button>
+      <button class="key key-white" data-value="duel"><svg class="ic" aria-hidden="true"><use href="icons.svg#duel"></use></svg><span class="key-text"><b>Duello</b><span>Uno contro uno, fino al K.O.</span></span></button>
+      <button class="key key-green" data-value="impostor"><svg class="ic" aria-hidden="true"><use href="icons.svg#impostor"></use></svg><span class="key-text"><b>Impostore</b><span>Uno di voi bluffa. Almeno in cinque</span></span></button>
+      <button class="key key-red" data-value="taboo"><svg class="ic" aria-hidden="true"><use href="icons.svg#taboo"></use></svg><span class="key-text"><b>Tabù</b><span>A voce e a squadre. Almeno in quattro</span></span></button>
       <button class="key key-violet" data-value="telepatia"><svg class="ic" aria-hidden="true"><use href="icons.svg#telepatia"></use></svg><span class="key-text"><b>Telepatia</b><span>Scrivete la stessa parola. Bello anche in due</span></span></button>
     </div>
   </div>
@@ -122,7 +123,7 @@
   <div class="create-step hidden" data-step="details">
     <div class="monitor"><h2 class="question-text">Come la volete?</h2></div>
     <div class="details">
-      <div class="detail" data-for="quiz">
+      <div class="detail" data-for="domande">
         <h3 id="lbl-level">Livello</h3>
         <div class="level-picker" id="opt-difficulty" role="group" aria-labelledby="lbl-level">
           <button class="seg-btn level-mix active" data-value="misto">Misto</button>
@@ -163,6 +164,15 @@
           <button class="seg-btn" data-value="5">5</button>
           <button class="seg-btn" data-value="8">8</button>
         </div>
+      </div>
+      <div class="detail hidden" data-for="duel">
+        <h3 id="lbl-duel-life">Vita</h3>
+        <div class="pick-row" id="opt-duel-life" role="group" aria-labelledby="lbl-duel-life">
+          <button class="seg-btn" data-value="60">60</button>
+          <button class="seg-btn active" data-value="100">100</button>
+          <button class="seg-btn" data-value="150">150</button>
+        </div>
+        <p class="detail-hint">Rispondete tutti e due: chi non la sa perde 25, e se la sapete entrambi il più lento perde 10. Ogni tre domande un minigioco, con un premio.</p>
       </div>
       <div class="detail hidden" data-for="telepatia">
         <h3 id="lbl-tele-seconds">Secondi per ogni tentativo</h3>
@@ -219,7 +229,7 @@
         <p class="detail-hint">L'impostore si sorteggia ogni volta: nemmeno all'ultima manche si può indovinare a chi tocca.</p>
       </div>
 
-      <div class="detail" data-for="quiz">
+      <div class="detail" data-for="finale">
         <h3 id="lbl-points">Punti per vincere la sfida finale</h3>
         <div class="pick-row" id="opt-winningscore" role="group" aria-labelledby="lbl-points">
           <button class="seg-btn" data-value="1">1</button>
@@ -366,6 +376,9 @@
     </div>
   </div>
 
+  <!-- DUELLO: le due barre della vita, sopra a tutto -->
+  <div id="duel-bars" class="duel-bars hidden"></div>
+
   <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
 
   <div id="spectator-banner" class="spectator-banner hidden">Sei fuori in questo turno: goditi lo spettacolo</div>
@@ -405,6 +418,8 @@
     </div>
   </div>
 
+  <p id="duel-note" class="duel-note hidden" aria-live="polite"></p>
+
   <div class="answers-grid">
     <button class="answer-btn answer-yellow" data-idx="0"><span class="answer-gloss"></span><span class="answer-label-text"></span></button>
     <button class="answer-btn answer-blue" data-idx="1"><span class="answer-gloss"></span><span class="answer-label-text"></span></button>
@@ -416,6 +431,9 @@
   <p class="muted small pass-note hidden" id="pass-note"></p>
 
   <div id="brainfight-scores" class="brainfight-scores hidden"></div>
+
+  <!-- DUELLO: scelta dell'argomento, sabotaggi, minigiochi e premi -->
+  <div id="duel-stage" class="duel-stage hidden"></div>
 
   <!-- SFIDA A GRIGLIA 2x2 (calcio, F1, cinema/serie TV, geografia) -->
   <div id="grid-wrap" class="grid-wrap hidden">
