@@ -7,7 +7,7 @@
   let currentRoomCode = null;
   let isHost = false; // posso avviare la partita adesso (lo dice il server, vedi applyRoom)
   let myToken = null; // dimostra che questo posto è mio quando la connessione cambia
-  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'unfiltered', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3, impostorPace: 'turni', impostorSeconds: 100, tabooSeconds: 60, tabooTurns: 0 };
+  let createSettings = { visibility: 'private', mode: 'rush', difficulty: 'misto', hostMode: 'unfiltered', categories: [], winningScore: 3, answerSeconds: 10, impostorManches: 0, impostorGiri: 3, impostorPace: 'turni', impostorSeconds: 100, tabooSeconds: 60, tabooTurns: 0, telepatiaSeconds: 30, telepatiaManches: 5 };
   let newQuestionState = { difficulty: 'facile', correct: 0 };
   let playersById = new Map(); // id -> nickname (aggiornata da lobby/scoreboard)
   let currentEligibleIds = null;
@@ -62,6 +62,7 @@
     brainfight: { short: 'Brainfighting', long: 'Brainfighting' },
     impostor: { short: 'Impostore', long: 'Impostore' },
     taboo: { short: 'Tabù', long: 'Tabù' },
+    telepatia: { short: 'Telepatia', long: 'Telepatia' },
   };
   const modeLabel = (mode, kind = 'long') => (MODE_LABELS[mode] || MODE_LABELS.classic)[kind];
 
@@ -570,8 +571,8 @@
   // ---- Crea partita: i passi --------------------------------------------
   let createStep = 'mode';
 
-  // Impostore e Tabù si giocano con le parole, non con le domande: niente discipline da scegliere.
-  const wordGame = (mode) => mode === 'impostor' || mode === 'taboo';
+  // Questi si giocano con le parole, non con le domande: niente discipline da scegliere.
+  const wordGame = (mode) => ['impostor', 'taboo', 'telepatia'].includes(mode);
   const createSteps = () => (wordGame(createSettings.mode) ? ['mode', 'details'] : ['mode', 'topics', 'details']);
 
   function goToCreateStep(step) {
@@ -608,6 +609,7 @@
       impostor: mode === 'impostor',
       rapida: mode === 'impostor' && impostorPace === 'rapida',
       taboo: mode === 'taboo',
+      telepatia: mode === 'telepatia',
       quiz: !wordGame(mode),
       torneo: mode === 'rush' || mode === 'classic',
     };
@@ -685,6 +687,8 @@
   wireSegmented('opt-manches', (v) => (createSettings.impostorManches = parseInt(v, 10)));
   wireSegmented('opt-taboo-seconds', (v) => (createSettings.tabooSeconds = parseInt(v, 10)));
   wireSegmented('opt-taboo-turns', (v) => (createSettings.tabooTurns = parseInt(v, 10)));
+  wireSegmented('opt-tele-seconds', (v) => (createSettings.telepatiaSeconds = parseInt(v, 10)));
+  wireSegmented('opt-tele-manches', (v) => (createSettings.telepatiaManches = parseInt(v, 10)));
   wireSegmented('opt-giri', (v) => (createSettings.impostorGiri = parseInt(v, 10)));
   wireSegmented('opt-pace', (v) => { createSettings.impostorPace = v; showCreateDetails(); });
   wireSegmented('opt-imp-seconds', (v) => (createSettings.impostorSeconds = parseInt(v, 10)));
@@ -702,7 +706,7 @@
   function openChangeGame() {
     if (!room) return;
     changingFrom = document.body.dataset.screen;
-    ['mode', 'difficulty', 'hostMode', 'winningScore', 'answerSeconds', 'impostorManches', 'impostorGiri', 'impostorPace', 'impostorSeconds', 'tabooSeconds', 'tabooTurns'].forEach((k) => { createSettings[k] = room[k]; });
+    ['mode', 'difficulty', 'hostMode', 'winningScore', 'answerSeconds', 'impostorManches', 'impostorGiri', 'impostorPace', 'impostorSeconds', 'tabooSeconds', 'tabooTurns', 'telepatiaSeconds', 'telepatiaManches'].forEach((k) => { createSettings[k] = room[k]; });
     createSettings.categories = [...room.categories];
     const light = (id, value) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => b.classList.toggle('active', b.dataset.value === String(value)));
     light('opt-difficulty', createSettings.difficulty);
@@ -715,6 +719,8 @@
     light('opt-imp-seconds', createSettings.impostorSeconds);
     light('opt-taboo-seconds', createSettings.tabooSeconds);
     light('opt-taboo-turns', createSettings.tabooTurns);
+    light('opt-tele-seconds', createSettings.telepatiaSeconds);
+    light('opt-tele-manches', createSettings.telepatiaManches);
     document.querySelectorAll('#opt-mode .key').forEach((k) => k.classList.remove('selected'));
     showScreen('screen-create');
     goToCreateStep('mode');
@@ -1069,6 +1075,9 @@
     } else if (summary.mode === 'taboo') {
       const turni = summary.tabooTurns > 0 ? `${summary.tabooTurns} turni per squadra` : 'un turno a testa';
       frase = `A voce, in due squadre: ${turni}, ${summary.tabooSeconds} secondi l'uno. Si parte in almeno 4 giocatori. ${host}.${ingresso}`;
+    } else if (summary.mode === 'telepatia') {
+      const chi = summary.players.filter((p) => p.connected).length > 3 ? ' Si gioca a coppie, che cambiano a ogni manche.' : '';
+      frase = `Due parole a caso, e dovete scrivere tutti la stessa che le unisce. ${summary.telepatiaManches} manche, ${summary.telepatiaSeconds} secondi a tentativo.${chi} ${host}.${ingresso}`;
     } else {
       const LEVELS = { superdifficile: 'super difficile' };
       const livello = LEVELS[summary.difficulty] || summary.difficulty;
@@ -1187,7 +1196,7 @@
     eliminationRoster = new Map();
     hush();
     clearTimeout(hostBubbleTimeout);
-    ['host-bubble', 'buzz-wrap', 'brainfight-scores', 'grid-wrap', 'impostor-wrap', 'elimination-chips', 'spectator-banner', 'exit-menu']
+    ['host-bubble', 'buzz-wrap', 'brainfight-scores', 'grid-wrap', 'impostor-wrap', 'telepatia-wrap', 'elimination-chips', 'spectator-banner', 'exit-menu']
       .forEach((id) => document.getElementById(id).classList.add('hidden'));
     ['mini-scoreboard', 'impostor-board', 'impostor-role', 'question-text', 'game-progress', 'game-category', 'game-phase-label']
       .forEach((id) => { document.getElementById(id).textContent = ''; });
@@ -2116,6 +2125,7 @@
     document.getElementById('brainfight-scores').classList.add('hidden');
     document.getElementById('grid-wrap').classList.add('hidden');
     document.getElementById('impostor-wrap').classList.add('hidden');
+    document.getElementById('telepatia-wrap').classList.add('hidden');
     document.querySelector('.answers-grid').style.display = '';
     showScreen('screen-final');
     leaveTaboo();
@@ -2272,6 +2282,151 @@
   });
 
   loadCategories();
+
+  // ======================= MODALITÀ TELEPATIA =============================
+  // Tutto quello che si vede arriva in un evento solo (telepatia:state): le parole da unire, i
+  // tentativi fatti, a che punto sono le altre coppie. La propria parola, finché non si scopre, la
+  // sa solo questo telefono.
+  const tele = (id) => document.getElementById(`tele-${id}`);
+  let teleNames = new Map(); // id -> nome di chi gioca la manche
+
+  function teleSent(sent) {
+    tele('input').disabled = sent;
+    tele('send').classList.toggle('hidden', sent);
+    tele('send').disabled = false;
+    tele('edit').classList.toggle('hidden', !sent);
+    tele('label').textContent = sent ? 'Sei pronto' : 'Una parola sola';
+    if (!sent) tele('input').focus({ preventScroll: true });
+  }
+
+  function teleStatus({ readyIds = [], waitingIds = [] }) {
+    const missing = waitingIds.filter((id) => id !== myId).map((id) => teleNames.get(id)).filter(Boolean);
+    const el = tele('status');
+    el.textContent = missing.length > 3 ? `Pronti ${readyIds.length} su ${readyIds.length + waitingIds.length}` : missing.length ? `Si aspetta ${listNames(missing)}` : '';
+    el.classList.toggle('hidden', !el.textContent);
+  }
+  socket.on('telepatia:status', teleStatus);
+
+  // Una parola sul suo cartello; sotto, chi l'ha scritta.
+  const teleCard = (word, who, cls = '') => `<div class="tele-card ${cls}"><span class="tele-word${word && word.length > 11 ? ' lunga' : ''}">${word ? escapeHtml(word) : '…'}</span>${who ? `<span class="tele-who">${escapeHtml(who)}</span>` : ''}</div>`;
+  const teleTries = (n) => (n === 1 ? 'al primo tentativo' : `in ${n} tentativi`);
+  const teleTeam = (g) => listNames(g.members.map((m) => (m.id === myId ? 'tu' : m.nickname)));
+
+  socket.on('telepatia:state', (data) => {
+    showScreen('screen-game');
+    hideResultPause();
+    leaveTaboo();
+    document.querySelector('.answers-grid').style.display = 'none';
+    hidePass();
+    ['buzz-wrap', 'grid-wrap', 'impostor-wrap', 'spectator-banner', 'elimination-chips', 'brainfight-scores']
+      .forEach((id) => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('telepatia-wrap').classList.remove('hidden');
+    document.getElementById('mini-scoreboard').classList.remove('hidden');
+    document.getElementById('game-phase-label').textContent = 'Telepatia';
+    document.getElementById('game-category').textContent = '';
+
+    const { phase, groups } = data;
+    teleNames = new Map(groups.flatMap((g) => g.members).map((m) => [m.id, m.nickname]));
+    const mine = groups.find((g) => g.members.some((m) => m.id === myId));
+    const group = mine || groups[0]; // chi guarda da fuori segue la prima coppia
+    if (!group) return;
+    const last = group.tries[group.tries.length - 1];
+    const solvedNow = group.solvedAt && group.solvedAt === data.tryNo;
+    const writing = phase === 'write' && mine && !mine.solvedAt && mine.members.filter((m) => m.playing).length > 1;
+    document.getElementById('game-progress').textContent = `Manche ${data.manche}/${data.total}${phase === 'result' ? '' : ` · tentativo ${data.tryNo}/${data.maxTries}`}`;
+
+    // ---- Il titolo, nello schermo grande
+    const title = document.getElementById('question-text');
+    const plus = group.words.length > 2 ? 'Che parola unisce queste tre?' : 'Che parola le unisce?';
+    if (phase === 'write') title.textContent = group.solvedAt ? 'Voi ci siete già arrivati' : plus;
+    else if (phase === 'reveal') title.textContent = solvedNow ? 'Telepatia!' : group.solvedAt ? 'Voi ci siete già arrivati' : data.tryNo === data.maxTries ? 'Tentativi finiti' : 'Niente da fare';
+    else title.textContent = group.solvedAt ? `Trovata ${teleTries(group.solvedAt)}` : 'Non vi siete trovati';
+
+    // ---- Le parole grandi: da unire, appena scoperte, oppure quella trovata
+    const duo = tele('duo');
+    if (group.solvedAt && !(phase === 'reveal' && solvedNow)) {
+      duo.innerHTML = teleCard(group.word, listNames(group.winners.map((id) => teleNames.get(id))), 'found');
+    } else if (phase === 'write') {
+      duo.innerHTML = group.words.map((w) => teleCard(w, '')).join('<span class="tele-plus">+</span>');
+    } else if (last) {
+      duo.innerHTML = last.map((e) => teleCard(e.word, teleNames.get(e.id), group.winners.includes(e.id) ? 'found' : 'missed')).join('');
+    }
+    duo.className = `tele-duo n${duo.querySelectorAll('.tele-card').length}${data.resumed || phase === 'result' ? '' : ` ${phase}`}`;
+
+    // ---- La riga sotto: quanto vale, o cosa si aspetta
+    const partner = mine && mine.members.filter((m) => m.id !== myId);
+    let hint = '';
+    if (phase === 'write' && !group.solvedAt) {
+      if (mine && !writing) hint = `${listNames(partner.map((m) => m.nickname))} non c'è: si aspetta che torni.`;
+      else hint = `${mine && groups.length > 1 ? `Sei in coppia con ${listNames(partner.map((m) => m.nickname))}. ` : ''}Trovarla adesso vale ${data.worth === 1 ? 'un punto' : `${data.worth} punti`}.`;
+    } else if (phase === 'result' && group.solvedAt) hint = `${group.points === 1 ? 'Un punto' : `${group.points} punti`} a ${listNames(group.winners.map((id) => teleNames.get(id)))}`;
+    else if (group.solvedAt && phase === 'write') hint = 'Gli altri ci stanno ancora provando.';
+    tele('hint').textContent = hint;
+
+    // ---- La casella
+    tele('turn').classList.toggle('hidden', !writing);
+    if (writing) {
+      tele('error').textContent = '';
+      tele('input').value = '';
+      teleSent(false);
+    }
+    teleStatus(data);
+
+    // ---- Come ci si è arrivati: dall'ultimo tentativo al primo
+    const storia = phase === 'write' || !last ? group.tries : group.tries.slice(0, phase === 'reveal' ? -1 : undefined);
+    const righe = storia.map((t, i) => `<li><span class="n">${i + 1}</span>${t.map((e) => `<b${group.winners.includes(e.id) && i + 1 === group.solvedAt ? ' class="found"' : ''}>${e.word ? escapeHtml(e.word) : '—'}</b>`).join('')}</li>`);
+    if (storia.length) righe.unshift(`<li class="start"><span class="n"></span>${data.start.map((w) => `<b>${escapeHtml(w)}</b>`).join('')}</li>`);
+    tele('history').innerHTML = righe.reverse().join('');
+
+    // ---- Le altre coppie
+    const others = groups.filter((g) => g !== group);
+    tele('others').innerHTML = others.length ? `<h3>Gli altri</h3>${others.map((g) => {
+      const ultime = g.tries[g.tries.length - 1];
+      const parole = g.solvedAt ? `<b class="found">${escapeHtml(g.word)}</b>, ${teleTries(g.solvedAt)}` : ultime ? ultime.map((e) => `<b>${e.word ? escapeHtml(e.word) : '—'}</b>`).join(' ') : 'Partono dalle stesse due parole';
+      return `<div class="tele-other${g.solvedAt ? ' ok' : ''}"><span>${escapeHtml(teleTeam(g))}</span><p>${parole}</p></div>`;
+    }).join('')}` : '';
+
+    if (data.timeLimitMs) startTimer(data.timeLimitMs); else stopTimer();
+    if (phase === 'result') {
+      const presi = Object.fromEntries((data.scoreboard || []).map((p) => [p.id, 0]));
+      groups.forEach((g) => g.winners.forEach((id) => { presi[id] = g.points; }));
+      renderMiniScoreboard(data.scoreboard, data.resumed ? undefined : presi);
+      showReadyPanel();
+    } else {
+      renderMiniScoreboard(data.scoreboard);
+      if (phase === 'write' && !data.resumed) window.scrollTo(0, 0);
+    }
+    if (solvedNow && phase === 'reveal' && !data.resumed && mine && mine.winners.includes(myId)) spawnConfetti(40);
+  });
+
+  // Ricaricando la pagina a metà tentativo: la parola che avevo già scritto.
+  socket.on('telepatia:draft', (draft) => {
+    tele('input').value = draft.word;
+    teleSent(draft.ready);
+  });
+
+  function teleSend() {
+    const word = tele('input').value.trim();
+    if (!word) return;
+    tele('send').disabled = true;
+    tele('error').textContent = '';
+    socket.emit('telepatia:word', { word }, (res) => {
+      if (res && res.error) {
+        tele('error').textContent = res.error;
+        tele('send').disabled = false;
+        return;
+      }
+      teleSent(true);
+    });
+  }
+  tele('send').addEventListener('click', teleSend);
+  tele('input').addEventListener('keydown', (e) => { if (e.key === 'Enter') teleSend(); });
+  tele('edit').addEventListener('click', () => {
+    socket.emit('telepatia:edit', {}, (res) => {
+      if (res && res.error) return toast(res.error);
+      teleSent(false);
+    });
+  });
 
   // ======================= MODALITÀ TABÙ ==================================
   // Tre schermi diversi per lo stesso momento: chi spiega ha la carta e i tasti, gli avversari la

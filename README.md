@@ -2,7 +2,7 @@
 
 Quiz party multiplayer da salotto: risposte a scelta multipla abbinate a 4 tasti colorati (giallo, blu, arancione, verde), un presentatore-pupazzo animato con battute (anche cattive) e una fase a eliminazione che dura finché non resta un solo imbattuto. Il punteggio si accumula anche tra più partite giocate di fila nella stessa sessione.
 
-Cinque modalità: **Rush** e **Classica** (quiz a risposte con fase a eliminazione e sfida finale), **Solo Brainfighting** (dritti alla sfida finale), **Impostore** (gioco di parole e bluff) e **Tabù** (a voce, in due squadre). Le ultime due sono spiegate più sotto.
+Sei modalità: **Rush** e **Classica** (quiz a risposte con fase a eliminazione e sfida finale), **Solo Brainfighting** (dritti alla sfida finale), **Impostore** (gioco di parole e bluff), **Tabù** (a voce, in due squadre) e **Telepatia** (scrivere la stessa parola, anche in due). Le ultime tre sono spiegate più sotto.
 
 Stack: **Node.js + Express + Socket.io** sul backend, **HTML/CSS/JS puro** sul frontend (nessun build step, nessun framework). Le domande vivono in un file JSON, niente database esterno da configurare.
 
@@ -33,7 +33,7 @@ Ho dovuto decidere alcuni dettagli che non avevi specificato — sono facilmente
 - **Punti delle domande**: le costanti `RUSH_TOP`, `CLASSIC_POINTS`, `WRONG_POINTS` e `sessionPerPoint` in cima a `server/lib/GameRoom.js`.
 - **Nessuna risposta, o "Non la so"**: vale 0 punti, non -1 (la penalità si applica solo a una risposta sbagliata data attivamente). Durante la fase a eliminazione, invece, conta come "sbagliare" (coerente con lo spirito "chi non risponde giusto è fuori").
 - **Piazzamento oltre il vincitore**: chi viene eliminato più tardi nella fase a eliminazione piazza meglio di chi è uscito prima; a parità di round di eliminazione, si usa come spareggio il punteggio di Fase 1. Chi non si è nemmeno qualificato per la fase a eliminazione piazza sotto tutti i qualificati, ordinato per punteggio di Fase 1.
-- **Niente si ripete nella stessa serata**: domande, problemi del Brainfighting, caselle delle griglie parole dell'Impostore e carte del Tabù hanno una memoria unica (`server/lib/SessionMemory.js`). Vale tra torneo ed eliminazione, tra una partita e l'altra e anche **creando una stanza nuova** o dopo un riavvio del server, perché la memoria la portano i telefoni: ognuno annota i codici di ciò che ha visto e li consegna entrando in stanza (valgono quelli di tutti, non solo di chi la crea). Una serata dura 12 ore. Se il livello richiesto finisce si passa al più vicino; solo quando è finito **tutto** il mazzo delle discipline scelte si ricomincia, da ciò che è uscito da più tempo. A parità, si preferisce ciò che non è mai uscito nemmeno le altre sere.
+- **Niente si ripete nella stessa serata**: domande, problemi del Brainfighting, caselle delle griglie parole dell'Impostore carte del Tabù e parole della Telepatia hanno una memoria unica (`server/lib/SessionMemory.js`). Vale tra torneo ed eliminazione, tra una partita e l'altra e anche **creando una stanza nuova** o dopo un riavvio del server, perché la memoria la portano i telefoni: ognuno annota i codici di ciò che ha visto e li consegna entrando in stanza (valgono quelli di tutti, non solo di chi la crea). Una serata dura 12 ore. Se il livello richiesto finisce si passa al più vicino; solo quando è finito **tutto** il mazzo delle discipline scelte si ricomincia, da ciò che è uscito da più tempo. A parità, si preferisce ciò che non è mai uscito nemmeno le altre sere.
 - **Classifica di sessione per nickname**: il punteggio cumulativo di sessione è associato al nickname scelto dal giocatore (non al socket/dispositivo), così regge anche se qualcuno rientra da un altro telefono. In una stanza non ci possono essere due nomi uguali.
 - **Codice partita**: 5 caratteri alfanumerici (senza caratteri ambigui tipo 0/O o 1/I).
 - **Categorie di nicchia sempre escluse da "Tutte"**: l'esclusione vale anche nei casi limite in cui il mazzo di domande stesse per esaurirsi durante una partita lunghissima (es. una fase a eliminazione infinita) — il gioco allarga la ricerca ignorando la difficoltà, mai la categoria. Chi vuole giocare solo a Formula 1 o solo a Calcio deve selezionarli esplicitamente dai tasti categoria, e può combinarne quante ne vuole insieme (es. "Formula 1" + "Automobili e Motori").
@@ -87,7 +87,7 @@ Alternative equivalenti: **Railway.app**, **Fly.io**, oppure un piccolo VPS. Evi
 
 ## Come arrivare a 2000+ domande
 
-Il gioco parte con **2631 domande** nel mazzo principale, divise in 18 categorie e **5 livelli di difficoltà** (facile, medio, difficile, super difficile, impossibile). 14 categorie sono incluse nella modalità "Tutte" (Storia, Geografia, Scienza e Natura, Sport, Cinema e TV, Serie TV, Musica, Cucina, Letteratura, Arte, Tecnologia, Fisica, Matematica, Cultura generale). Altre 4 sono **categorie di nicchia** — Automobili e Motori, Formula 1, Ingegneria del Veicolo, Calcio — pensate per gruppi di appassionati: **non compaiono mai nella modalità "Tutte"**, vanno selezionate esplicitamente (anche più di una insieme) dai tasti categoria quando si crea la partita. Il progetto può comunque continuare a crescere ulteriormente in due modi:
+Il gioco parte con **2754 domande** nel mazzo principale, divise in 18 categorie e **5 livelli di difficoltà** (facile, medio, difficile, super difficile, impossibile). 14 categorie sono incluse nella modalità "Tutte" (Storia, Geografia, Scienza e Natura, Sport, Cinema e TV, Serie TV, Musica, Cucina, Letteratura, Arte, Tecnologia, Fisica, Matematica, Cultura generale). Altre 4 sono **categorie di nicchia** — Automobili e Motori, Formula 1, Ingegneria del Veicolo, Calcio — pensate per gruppi di appassionati: **non compaiono mai nella modalità "Tutte"**, vanno selezionate esplicitamente (anche più di una insieme) dai tasti categoria quando si crea la partita. Il progetto può comunque continuare a crescere ulteriormente in due modi:
 
 1. **Dall'interno del gioco**: c'è una schermata "Aggiungi una domanda" per inserirne di nuove una alla volta (utile per far contribuire tutto il gruppo di amici).
 2. **In blocco via CSV**: usa lo script di importazione.
@@ -117,8 +117,8 @@ Il presentatore è un personaggio originale disegnato in SVG (non un'immagine, q
 **Mai due volte la stessa battuta nella stessa partita.** Ogni stanza ha il suo copione in mano (`HostScript` in `server/lib/Host.js`) e segna quello che ha già detto. Finite le battute nuove per un certo momento, il presentatore tace. Da una partita all'altra preferisce quelle che in quella stanza non si sono ancora sentite.
 
 **Due presentatori**, a scelta di chi crea la partita:
-- **Sboccato** (quello di base): parolacce e insulti per tutti, circa 535 battute. Prima colpisce chi ha sbagliato, poi dice il resto. Se la prende con la prestazione, mai con quello che uno è: niente insulti a categorie di persone e niente bestemmie (c'è una prova che lo controlla).
-- **Educato**: circa 200 battute, pungenti ma senza turpiloquio.
+- **Sboccato** (quello di base): parolacce e insulti per tutti, circa 640 battute. Prima colpisce chi ha sbagliato, poi dice il resto. Se la prende con la prestazione, mai con quello che uno è: niente insulti a categorie di persone e niente bestemmie (c'è una prova che lo controlla).
+- **Educato**: circa 250 battute, pungenti ma senza turpiloquio.
 
 La sala d'attesa dice a tutti quale dei due c'è.
 
@@ -156,7 +156,7 @@ Nella sala di chi è fuori non arrivano mai domande, risposte o parole segrete: 
 
 Mentre si esce uno alla volta, quando dentro resta **un solo giocatore in gara** la partita si ferma lo stesso: può aspettare, uscire anche lui, oppure continuare senza gli altri. Senza questa fermata l'ultimo a uscire verrebbe proclamato vincitore. Chi durante l'eliminazione esce per primo e per questo risulta eliminato, se entro due minuti escono anche gli altri torna in gara alla ripresa.
 
-Si può cambiare gioco anche dalla classifica finale e dalla sala d'attesa, dove chi arriva a serata iniziata può entrare col codice. Una modalità si può avviare solo se siete abbastanza (cinque per l'Impostore, quattro per il Tabù).
+Si può cambiare gioco anche dalla classifica finale e dalla sala d'attesa, dove chi arriva a serata iniziata può entrare col codice. Una modalità si può avviare solo se siete abbastanza (cinque per l'Impostore, quattro per il Tabù, due per la Telepatia).
 
 ## Chi può avviare la partita
 
@@ -178,15 +178,17 @@ quiz-party/
 │   │   ├── ImpostorGame.js  # Regole pure della modalità impostore (voto, morra, punteggio)
 │   │   ├── ImpostorPhase.js # Svolgimento della modalità impostore dentro la stanza
 │   │   ├── TabooPhase.js    # Modalità Tabù: squadre, turni, carta, punti
+│   │   ├── TelepatiaPhase.js # Modalità Telepatia: coppie, tentativi, parole uguali, punti
 │   │   ├── MatchClock.js    # L'orologio della partita: tutte le attese passano di qui, così si può fermare
 │   │   ├── MatchPause.js    # Pausa, ripresa e cambio di gioco
 │   │   ├── Host.js          # Il presentatore: sceglie la battuta e non la ripete nella stessa partita
 │   │   └── HostVoice.js     # Quali registrazioni mettere in fila per dirla
-│   ├── data/questions.json  # Le 2631 domande del mazzo principale (+ quelle aggiunte)
+│   ├── data/questions.json  # Le 2754 domande del mazzo principale (+ quelle aggiunte)
 │   ├── data/brainfighting.json  # Gli 885 problemi della fase brainfighting
 │   ├── data/griddata.json   # Archivio soggetti/attributi per le sfide a griglia
 │   ├── data/impostorwords.json  # 400 coppie parola-indizio per la modalità impostore
 │   ├── data/taboowords.json     # 637 carte del Tabù: parola e cinque parole vietate
+│   ├── data/telepatiawords.json # 477 parole di partenza della Telepatia (16 temi)
 │   ├── data/presentatore.json   # Il copione: battute educate e sboccate, momento per momento
 │   ├── data/voci.json       # Elenco delle registrazioni (lo scrive strumenti/voci.py)
 │   ├── data/rosters/        # Rose complete dei 24 club usati nella griglia del calcio
@@ -208,7 +210,7 @@ quiz-party/
 npm test
 ```
 
-Dieci suite, 454 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
+Undici suite, 500 controlli, nessuna dipendenza da installare oltre a quelle del progetto. Girano sulla logica di gioco senza avviare il server (`io` viene simulato):
 
 - `test_reconnect_ready.js` — chi deve premere "Pronto", e cosa ritrova chi rientra dopo una disconnessione;
 - `test_brainfight_rules.js` — traguardo configurabile, resa sulla griglia, pareggi, soluzioni mostrate;
@@ -219,9 +221,10 @@ Dieci suite, 454 controlli, nessuna dipendenza da installare oltre a quelle del 
 - `test_rientro.js` — tempo per rispondere, rientro col nome a partita in corso, partita che si ferma se cadono tutti;
 - `test_taboo.js` — mazzo del Tabù, segretezza della carta, mosse, squadre, punti;
 - `test_presentatore.js` — partite intere in ogni gioco senza una battuta ripetuta, ogni battuta con la sua registrazione, maschile e femminile, prese in giro divise tra tutti;
-- `test_quiz_punti.js` — punti di Rush e Classica, punti serata della Fase 1, "Non la so", "Pronto" premuto subito.
+- `test_quiz_punti.js` — punti di Rush e Classica, punti serata della Fase 1, "Non la so", "Pronto" premuto subito;
+- `test_telepatia.js` — quando due parole sono la stessa, coppie che girano, segretezza, tentativi, punti, chi esce e chi rientra.
 
-In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_rapida.js` gioca l'Impostore in versione rapida e una Rush intera con "Non la so". `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_rientro.js` rientra da telefoni senza memoria, col solo nome: stanza aperta, stanza col codice, telefono spento di colpo, tutti scollegati. `test/e2e_taboo.js` gioca una partita intera a Tabù in cinque. `test/e2e_voce.js` suona le registrazioni vere e controlla chi parla, quando, che non si parli sopra e che taccia al momento giusto. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
+In più c'è un test **end-to-end** che non fa parte di `npm test`, perché richiede Playwright e Google Chrome: `test/e2e_riconnessione.js` avvia il server vero, apre giocatori in browser veri e ricarica le pagine a metà partita (durante la pausa, durante una domanda, chiudendo e riaprendo la scheda, con due giocatori nello stesso browser). Si lancia con `npm install --no-save playwright` e poi `node test/e2e_riconnessione.js`. `test/e2e_menu.js` percorre home e creazione della partita su un telefono piccolo. `test/e2e_giri.js` gioca una partita all'Impostore dalle scelte fino al pareggio. `test/e2e_rapida.js` gioca l'Impostore in versione rapida e una Rush intera con "Non la so". `test/e2e_pausa.js` esce, riprende e cambia gioco tre volte nella stessa stanza, con giocatori che arrivano a metà. `test/e2e_rientro.js` rientra da telefoni senza memoria, col solo nome: stanza aperta, stanza col codice, telefono spento di colpo, tutti scollegati. `test/e2e_taboo.js` gioca una partita intera a Tabù in cinque. `test/e2e_telepatia.js` gioca a Telepatia in due e poi in quattro, a coppie. `test/e2e_voce.js` suona le registrazioni vere e controlla chi parla, quando, che non si parli sopra e che taccia al momento giusto. `test/e2e_schede.js` prova cinque giocatori in cinque schede dello stesso browser, addormentate come su un tablet. `test/e2e_ripetizioni.js` gioca due stanze di seguito, con un riavvio del server in mezzo, e verifica che le domande già viste non tornino. Allo stesso modo `test/e2e_griglia.js` gioca una griglia nel browser e verifica che un nome già usato si possa spostare liberando la sua casella.
 
 ## Fase "brainfighting"
 
@@ -295,6 +298,20 @@ Si gioca **a voce, in due squadre** (Arancioni e Blu), almeno in quattro.
 Chi crea la stanza sceglie i **secondi per turno** (45, 60 o 90) e i **turni per squadra** (uno a testa, 3, 5 o 8). La squadra che vince prende 1000 punti serata a testa, l'altra 500; in pareggio 1000 a tutti; chi chiude a zero o sotto non ne prende. Se una squadra resta con un solo giocatore e in tutto si è ancora in quattro, qualcuno passa di là da solo.
 
 La carta non arriva mai ai telefoni di chi deve indovinarla, nemmeno nascosta. Le carte sono in `server/data/taboowords.json` (**637**) e non si ripetono nella stessa serata. Finché si gioca lo schermo resta acceso, sui telefoni che lo permettono.
+
+## Modalità "Telepatia"
+
+Pensata per **due giocatori**; da quattro in su si gioca a coppie, in gara tra loro.
+
+1. Escono **due parole** a caso, per esempio Mare e Pizza. Ognuno scrive di nascosto **la parola che secondo lui le unisce**.
+2. Si scoprono insieme. Se sono la stessa, manche vinta. Altrimenti **diventano loro le due parole da unire** e si riprova, fino a otto volte.
+3. Prima ci si trova, più vale: **8 punti** al primo tentativo, 7 al secondo, giù fino a 1. Ogni punto vale **20 punti serata**, oltre ai soliti 1000/500/250 (chi non fa punti non prende niente).
+
+Singolare e plurale valgono come la stessa parola (gatto e gatti sì, porta e porto no). Si scrive una parola sola, e non valgono quelle già comparse sullo schermo nella manche né quelle con cui si è già vinta una manche. Chi non scrive in tempo lascia in gioco la sua parola di prima.
+
+**In due** la classifica finale dà un verdetto con la percentuale di intesa. **In tanti** le coppie cambiano a ogni manche, in modo che ognuno giochi con tutti; se si è dispari c'è un terzetto, dove bastano due parole uguali ma i punti vanno solo a chi le ha scritte.
+
+Chi crea la stanza sceglie i **secondi per tentativo** (20, 30 o 45) e le **manche** (3, 5 o 8). Le parole di partenza sono in `server/data/telepatiawords.json` (**477**) e non si ripetono nella stessa serata. Quello che uno scrive non arriva agli altri telefoni finché non si scopre.
 
 ## Riconnessione e statistiche
 

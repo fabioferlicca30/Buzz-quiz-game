@@ -1059,6 +1059,217 @@
     "Nessuno ci prova. Ho visto più coraggio in un'insalata.",
     "Bandiera bianca per tutti. Andiamo avanti, che mi viene da piangere."
    ]
+  },
+  "telepatiaStart": {
+   "family": [
+    "Due parole a caso, e dovete scrivere tutti la stessa che le unisce. Niente gesti, vi vedo.",
+    "Benvenuti alla prova di telepatia. Concentratevi, oppure fate finta come al solito.",
+    "Oggi scopriamo se vi capite davvero o se annuite soltanto.",
+    "Leggetevi nel pensiero. Speriamo ci sia qualcosa da leggere."
+   ],
+   "unfiltered": [
+    "Due parole, e dovete scriverne una uguale. Serve un cervello a testa, quindi partiamo male.",
+    "Telepatia. Con voi due neuroni in croce, sarà un cazzo di spettacolo.",
+    "Leggetevi nel pensiero. Se trovate solo porcate, scrivete quelle.",
+    "Vediamo se vi capite o se giocate insieme per pietà.",
+    "Oggi si legge nella mente. Per alcuni di voi basta un francobollo.",
+    "Niente gesti, niente occhiatine, niente colpi di tosse. Vi conosco, brutti infami.",
+    "Regola semplice: scrivete la stessa parola. Riuscirete a mandare a puttane anche questa.",
+    "Prova di intesa. Portate i fazzoletti, che qui finisce a insulti."
+   ]
+  },
+  "telepatiaMiss": {
+   "family": [
+    "{name}[, «{word}»?] Interessante. Sbagliato, ma interessante.",
+    "{name}[, «{word}»:] spiegaci il ragionamento. Con calma, abbiamo tempo.",
+    "{name}, ci sei andat(o|a) vicino. Vicino a cosa, non lo so.",
+    "{name}, la fantasia non ti manca. La logica, ne parliamo.",
+    "Due parole che non si sono mai incontrate. Come i vostri pensieri.",
+    "Niente. Siete su due pianeti diversi, e c'è traffico.",
+    "Quasi. Anzi no, per niente.",
+    "{name}[, «{word}»?] Voglio credere che ci sia una storia dietro.",
+    "Coraggio, prima o poi anche due orologi rotti segnano la stessa ora.",
+    "{name}, pensa meno a quello che pensi tu e più a quello che pensa l'altro.",
+    "Il segnale telepatico è debole. Provate vicino alla finestra.",
+    "{name}, bella parola. Peccato non fosse quella.",
+    "Non vi state capendo. Lo dico per dovere di cronaca.",
+    "{name}, l'intesa è una cosa meravigliosa. Dicono."
+   ],
+   "unfiltered": [
+    "{name}[, «{word}»?] Ma che cazzo c'entra?",
+    "{name}[, «{word}»?] Ti hanno lasciat(o|a) cadere da piccol(o|a), vero?",
+    "{name}, spiegami il ragionamento. Anzi no, risparmiami.",
+    "{name}, nella tua testa c'è un criceto. Ed è morto.",
+    "{name}[, «{word}»?] Nemmeno sotto acido.",
+    "{name}, una persona normale non l'avrebbe mai scritto. E infatti.",
+    "{name}, il problema sei tu. Volevo dirtelo con calma, ma non mi va.",
+    "{name}, ti ho visto pensare. Faceva rumore, e non è servito a un cazzo.",
+    "{name}[, «{word}»?] Bravissim(o|a), adesso non la trovate più nemmeno domani.",
+    "{name}, scrivi quello che pensa l'altro, non quello che ti passa dal culo.",
+    "{name}, ma le hai lette le parole o hai tirato a caso come sempre?",
+    "{name}, peggio di così c'è solo il silenzio. Provaci, la prossima volta.",
+    "{name}, sei l'anello debole. E pure quello arrugginito.",
+    "{name}, con quella parola hai ucciso ogni speranza. Assassin(o|a).",
+    "{name}[, «{word}»?] La prossima volta fatti aiutare da un adulto.",
+    "{name}, sei un genio incompreso. Soprattutto incompreso.",
+    "{name}, chi ti capisce merita una medaglia e uno psicologo.",
+    "Niente, cazzo, niente. Sembrate due estranei in ascensore.",
+    "Vi capite come una lavatrice e un tostapane.",
+    "Che sintonia di merda. Quasi commovente.",
+    "Uno va al mare, l'altro va a cagare. Complimenti.",
+    "Ho visto divorzi con più intesa.",
+    "Il wi-fi tra i vostri cervelli non prende. Riavviate, coglioni.",
+    "Se questa è telepatia, io sono il Papa.",
+    "No. No, e ancora no, porca puttana.",
+    "State giocando allo stesso gioco, sì? Chiedo.",
+    "Due parole, zero senso, tanta vergogna.",
+    "Mi state facendo rivalutare i muri. Almeno loro stanno zitti.",
+    "Avete la stessa intesa di due piccioni in autostrada.",
+    "Peggiorate a ogni tentativo. Ci vuole talento, eh.",
+    "Un'altra così e chiamo un prete.",
+    "Secondo me lo fate apposta. Ditemi che lo fate apposta.",
+    "Lontanissimi. Uno dei due è un cretino, e a questo punto pure l'altro.",
+    "{name}, ma sei sicur(o|a) di parlare la nostra lingua?",
+    "{name}, hai la profondità di pensiero di una pozzanghera.",
+    "{name}, ti sto odiando con una certa eleganza."
+   ]
+  },
+  "telepatiaInstant": {
+   "family": [
+    "[{names}!] Subito! Adesso però confessate: vi siete messi d'accordo.",
+    "[{names}.] Impressionante. Uno dei due è un'antenna.",
+    "[{names}.] Già trovata? Fate quasi paura.",
+    "[{names}.] Un lampo. Così si fa."
+   ],
+   "unfiltered": [
+    "[{names}.] Subito, cazzo! Avete barato, brutti stronzi, ditelo.",
+    "[{names}.] Un cervello in due, ma stavolta funzionava.",
+    "[{names}.] Porca puttana, che intesa. Prendetevi una stanza.",
+    "[{names}.] Già fatto? E io che avevo pronti gli insulti.",
+    "[{names}.] Telepatia vera. O culo sfacciato, più probabile.",
+    "[{names}.] Vi siete trovati al volo. Che schifo, siete adorabili.",
+    "[{names}.] Bravi, cazzo. Mi costa dirlo, quindi non ci abituate.",
+    "[{names}.] Due menti, un solo pensiero. Speriamo non sia l'ultimo."
+   ]
+  },
+  "telepatiaFound": {
+   "family": [
+    "[{names}.] Trovata! Ci avete messo un po', ma vi siete capiti.",
+    "[{names}.] Eccola! Alla fine le strade si sono incrociate.",
+    "[{names}.] Intesa raggiunta. Segnatevi la data.",
+    "[{names}.] Bravi. Ora stringetevi la mano e non rovinate tutto.",
+    "[{names}.] Vi siete trovati. Che bella storia, quasi mi commuovo.",
+    "[{names}.] Finalmente la stessa parola. Festeggiamo con moderazione."
+   ],
+   "unfiltered": [
+    "[{names}.] Oh, finalmente! Mi stavano crescendo le ragnatele sulle palle.",
+    "[{names}.] Trovata. Anche una scimmia, dopo un po', scrive Dante.",
+    "[{names}.] Ce l'avete fatta, cazzo. Non ci avrei scommesso un euro.",
+    "[{names}.] Vi siete capiti. Per sbaglio, ma vi siete capiti.",
+    "[{names}.] Eccola! E adesso non montatevi la testa, che è già vuota.",
+    "[{names}.] Bravi, somari. Un colpo di culo distribuito bene.",
+    "[{names}.] La stessa parola! Fermate tutto, è successo un miracolo.",
+    "[{names}.] Niente male, per due col cervello in affitto.",
+    "[{names}.] Vi siete incontrati a metà strada, nel quartiere degli scemi.",
+    "[{names}.] Dai che non fate completamente schifo.",
+    "[{names}.] Intesa trovata. Era sotto un mucchio di stronzate.",
+    "[{names}.] Bene. Ora fatelo altre volte, se avete le palle."
+   ]
+  },
+  "telepatiaLate": {
+   "family": [
+    "[{names}.] Trovata, quasi fuori tempo massimo. Che fatica starvi dietro.",
+    "[{names}.] Per un pelo. Ma un pelo è pur sempre qualcosa.",
+    "[{names}.] Ci siete arrivati. Col treno regionale, ma ci siete arrivati.",
+    "[{names}.] Meglio tardi che mai. Non molto meglio, però."
+   ],
+   "unfiltered": [
+    "[{names}.] Era ora, porca puttana. Sono invecchiato.",
+    "[{names}.] Trovata in extremis. Un parto, cazzo, un parto.",
+    "[{names}.] Ci avete messo una vita. Ho visto lumache più sveglie.",
+    "[{names}.] Pochi punti e tanta vergogna. Ma va bene così, sfigati.",
+    "[{names}.] Alla fine vi siete trovati. Per sfinimento, come nei matrimoni.",
+    "[{names}.] Vale quasi niente, ma vedo che siete contenti. Che pena.",
+    "[{names}.] Ce l'avete fatta. Mi avete rotto i coglioni, ma ce l'avete fatta.",
+    "[{names}.] Finalmente. Un altro tentativo e chiamavo i pompieri."
+   ]
+  },
+  "telepatiaFail": {
+   "family": [
+    "Tentativi finiti. Non vi siete trovati, e nemmeno sfiorati.",
+    "Niente da fare. Questa manche la dimentichiamo tutti insieme.",
+    "Otto tentativi, zero intesa. Ma vi volete bene, e questo conta.",
+    "Finita così. Forse la prossima volta parlatevi, prima di pensare."
+   ],
+   "unfiltered": [
+    "Otto tentativi. Otto. E manco uno buono, teste di cazzo.",
+    "Zero punti. Avete l'intesa di due sassi, e i sassi si offendono.",
+    "Fallimento totale. Vi giuro che ho visto di meglio in un acquario.",
+    "Niente. Cancellate i vostri numeri dal telefono e finitela qui.",
+    "Avete fallito in un modo che andrebbe studiato, porca miseria.",
+    "Non vi siete trovati. Usate le mappe, la prossima volta, deficienti.",
+    "Otto occasioni buttate nel cesso. E ho sentito pure lo sciacquone.",
+    "Che disastro. Mi vergogno io per voi, e io sono un pupazzo.",
+    "Finita di merda, com'era cominciata."
+   ]
+  },
+  "telepatiaSilent": {
+   "family": [
+    "{name}, la telepatia funziona anche al contrario, ma qualcosa devi scrivere.",
+    "{name}, il foglio bianco è un'opera d'arte. Ma non vale.",
+    "{name}, eri assort(o|a) nei tuoi pensieri. Potevi condividerne uno.",
+    "{name}, tempo scaduto. Non pretendevamo una poesia."
+   ],
+   "unfiltered": [
+    "{name}, niente? Nemmeno una parola del cazzo?",
+    "{name}, il vuoto. Letteralmente quello che hai in testa.",
+    "{name}, dovevi scrivere una parola, mica una tesi di laurea.",
+    "{name}, dormivi o eri al cesso?",
+    "{name}, hai lasciato l'altro da solo come uno stronzo. Complimenti.",
+    "{name}, era l'unica cosa che dovevi fare. L'unica, porca puttana.",
+    "{name}, mut(o|a) come un pesce. E con la stessa espressione.",
+    "{name}, se il telefono è troppo difficile, ti do carta e penna."
+   ]
+  },
+  "telepatiaWaiting": {
+   "family": [
+    "Da soli non c'è nessuno con cui trovarsi. Chi è fuori rientri, [o qui si chiude!]",
+    "Manca qualcuno, e la telepatia in solitaria si chiama pensare. Rientrate!"
+   ],
+   "unfiltered": [
+    "Chi è fuori rientri, cazzo. La telepatia da soli si chiama farsi le seghe mentali.",
+    "Manca gente. O rientrate, o qui si chiude e vaffanculo.",
+    "Da soli non si gioca. Muovete il culo e tornate dentro."
+   ]
+  },
+  "telepatiaGood": {
+   "family": [
+    "Complimenti, vi capite davvero. Tenetevi stretti.",
+    "Che intesa! Quasi quasi vi credo.",
+    "Bella coppia. Di giocatori, intendo. Del resto non mi impiccio."
+   ],
+   "unfiltered": [
+    "Vi leggete nel pensiero, cazzo. Speriamo che non leggiate proprio tutto.",
+    "Che intesa di merda perfetta. Vi odio, ma con rispetto.",
+    "Bravi, siete la stessa persona. Una delle due è di troppo.",
+    "Siete fatti l'uno per l'altro. Nessun altro vi vorrebbe, del resto.",
+    "Un'intesa da paura, cazzo. Sposatevi, o fate una rapina."
+   ]
+  },
+  "telepatiaBad": {
+   "family": [
+    "Non vi capite, ma almeno vi siete divertiti. Spero.",
+    "Intesa rimandata a settembre. Ripassate l'uno i pensieri dell'altro.",
+    "Forse è meglio se vi scrivete dei messaggi. Lunghi, e molto chiari."
+   ],
+   "unfiltered": [
+    "Non vi capite un cazzo. Chissà di che parlate quando siete soli.",
+    "Due perfetti sconosciuti. Presentatevi, prima di andare a dormire.",
+    "L'intesa di due che montano un armadio senza istruzioni.",
+    "Avete meno in comune di un vegano e una grigliata. Che tristezza.",
+    "Uno pensa, l'altro pure, e insieme fate zero. Matematica di merda.",
+    "Lasciatevi. Non so se state insieme, ma lasciatevi lo stesso."
+   ]
   }
  },
  "categories": {

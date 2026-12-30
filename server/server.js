@@ -415,6 +415,16 @@ io.on('connection', (socket) => {
     if (room) room.tabooMove(io, player.id, move || {}, cb);
   });
 
+  socket.on('telepatia:word', ({ word } = {}, cb) => {
+    const { room, player } = playingSeat(cb);
+    if (room) room.submitTelepatiaWord(player.id, word, cb);
+  });
+
+  socket.on('telepatia:edit', (_payload, cb) => {
+    const { room, player } = playingSeat(cb);
+    if (room) room.editTelepatiaWord(player.id, cb);
+  });
+
   // ---- Modalità impostore ------------------------------------------------
   // Le risposte tornano solo a chi le manda: la parola segreta e i tiri della morra non devono
   // mai finire in un evento di stanza.

@@ -27,7 +27,7 @@ VOICE, SPEED, STEPS = 6, 1.08, 12
 todo = json.loads(subprocess.check_output(['node', os.path.join(ROOT, 'strumenti', 'elenco-voci.js')]))
 
 # Come si pronuncia ciò che scritto si legge in un altro modo.
-SAY = {'Fase 1 ': 'Fase uno ', '0 a 0': 'zero a zero', 'VAR': 'var', 'CERN': 'cern', 'URSS': 'Unione Sovietica', "'82": 'ottantadue', '2022': 'duemilaventidue',
+SAY = {'wi-fi': 'uai fai', 'Fase 1 ': 'Fase uno ', '0 a 0': 'zero a zero', 'VAR': 'var', 'CERN': 'cern', 'URSS': 'Unione Sovietica', "'82": 'ottantadue', '2022': 'duemilaventidue',
        '2005': 'duemilacinque', "'45": 'quarantacinque', '’45': 'quarantacinque', 'CALDO': 'caldo', 'ROCK': 'rock', 'FINIVA': 'finiva', 'Kevin': 'Chèvin'}
 def pronounce(t):
     for a, b in SAY.items():

@@ -59,6 +59,16 @@ const MOODS = {
   tabooGreat: 'celebrate',
   tabooPenalty: 'laugh',
   tabooWinner: 'celebrate',
+  telepatiaStart: 'evil',
+  telepatiaMiss: 'laugh',
+  telepatiaInstant: 'celebrate',
+  telepatiaFound: 'hype',
+  telepatiaLate: 'happy',
+  telepatiaFail: 'laugh',
+  telepatiaSilent: 'evil',
+  telepatiaWaiting: 'neutral',
+  telepatiaGood: 'celebrate',
+  telepatiaBad: 'laugh',
   impostorStart: 'evil',
   impostorVote: 'evil',
   impostorTieByLot: 'laugh',
@@ -73,7 +83,7 @@ const MOODS = {
 // (brainfightWinner, eliminationChampion, finalWinner) non ci sono apposta: la schermata finale
 // arriva subito dopo e la festa la fa lei. Prima partivano tre lanci di fila, e il mucchio del
 // primo era già a terra quando cominciavano a cadere i coriandoli del finale.
-const PARTY_LINES = new Set(['gridWinner', 'impostorCaught']);
+const PARTY_LINES = new Set(['gridWinner', 'impostorCaught', 'telepatiaInstant']);
 
 // Battute di passaggio, dette mentre la domanda è già sullo schermo: a voce, se il presentatore
 // sta ancora finendo quella di prima, si saltano invece di parlare sopra alla domanda.

@@ -9928,14 +9928,14 @@
     "id": "q0784",
     "category": "Sport",
     "difficulty": "difficile",
-    "text": "Quale pallavolista/nazionale ha vinto più titoli mondiali maschili di pallavolo nella storia?",
+    "text": "Quale nazione ha vinto più titoli mondiali maschili di pallavolo nella storia?",
     "answers": [
       "Brasile",
-      "URSS/Russia",
+      "Unione Sovietica",
       "Italia",
       "Polonia"
     ],
-    "correctIndex": 2
+    "correctIndex": 1
   },
   {
     "id": "q0785",
@@ -34335,6 +34335,1605 @@
       "Otto ore non sono un giorno",
       "Il mondo sul filo",
       "Heimat"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2757",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel rugby, in che direzione non si può passare la palla con le mani?",
+    "answers": [
+      "In avanti",
+      "All'indietro",
+      "Di lato",
+      "In diagonale all'indietro"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2758",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel tennis, quanti tentativi ha chi serve per mettere la palla nel rettangolo giusto?",
+    "answers": [
+      "1",
+      "3",
+      "4",
+      "2"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2759",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel tennis, quanto vale il primo punto vinto in un game?",
+    "answers": [
+      "1",
+      "10",
+      "15",
+      "5"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2760",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nella pallavolo, muro escluso, quanti tocchi può fare al massimo una squadra prima di rimandare la palla di là?",
+    "answers": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2761",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel pugilato, fino a quanto conta l'arbitro prima di dichiarare il KO?",
+    "answers": [
+      "5",
+      "8",
+      "12",
+      "10"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2762",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel pugilato, dove è vietato colpire?",
+    "answers": [
+      "Al mento",
+      "Al fegato",
+      "Sotto la cintura",
+      "Alla fronte"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2763",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel baseball, dopo quanti strike il battitore è eliminato?",
+    "answers": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2764",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "In quale ordine si affrontano le prove del triathlon?",
+    "answers": [
+      "Nuoto, bici, corsa",
+      "Corsa, bici, nuoto",
+      "Bici, nuoto, corsa",
+      "Nuoto, corsa, bici"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2765",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel tiro con l'arco, quanti punti vale una freccia nel cerchio centrale?",
+    "answers": [
+      "5",
+      "15",
+      "10",
+      "100"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2766",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nello sci alpino, cosa succede a chi salta una porta e prosegue?",
+    "answers": [
+      "Prende un secondo di penalità",
+      "È fuori dalla gara",
+      "Niente, conta il tempo",
+      "Può rifare la manche"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2767",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel padel, come si colpisce la palla al servizio?",
+    "answers": [
+      "Dal basso, dopo un rimbalzo",
+      "Dall'alto, come nel tennis",
+      "Al volo, sopra la testa",
+      "Con due mani, per forza"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2768",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel basket, cosa non si può fare dopo aver fermato il palleggio?",
+    "answers": [
+      "Passare la palla",
+      "Tirare a canestro",
+      "Girare sul piede perno",
+      "Ricominciare a palleggiare"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2769",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel calcio, dove può usare le mani il portiere a gioco in corso?",
+    "answers": [
+      "In tutta la sua metà campo",
+      "Solo nella sua area di rigore",
+      "Solo nell'area piccola",
+      "Dove vuole"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2770",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nella pallavolo, se la palla cade esattamente sulla linea di fondo?",
+    "answers": [
+      "È dentro",
+      "È fuori",
+      "Si rigioca il punto",
+      "Decide il capitano"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2771",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel ping pong, dove deve rimbalzare per prima la palla al servizio?",
+    "answers": [
+      "Nella metà avversaria",
+      "Per terra",
+      "Sulla rete",
+      "Nella propria metà del tavolo"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2772",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "In una normale gara di golf a colpi, chi vince?",
+    "answers": [
+      "Chi fa più colpi",
+      "Chi finisce per primo",
+      "Chi fa meno colpi",
+      "Chi tira più lontano"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2773",
+    "category": "Sport",
+    "difficulty": "facile",
+    "text": "Nel sumo, come si perde un incontro?",
+    "answers": [
+      "Uscendo dal cerchio o toccando terra",
+      "Cadendo tre volte",
+      "Prendendo tre ammonizioni",
+      "Facendosi sollevare"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2774",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel calcio, dopo quanti secondi con la palla in mano il portiere regala un calcio d'angolo agli avversari?",
+    "answers": [
+      "6",
+      "10",
+      "15",
+      "8"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2775",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel calcio, ricevendo il pallone direttamente da quale di queste situazioni non si è mai in fuorigioco?",
+    "answers": [
+      "Punizione diretta",
+      "Punizione indiretta",
+      "Rimessa laterale",
+      "Rinvio del portiere con le mani"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2776",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel basket, quanti secondi ha una squadra per tirare dopo aver preso palla?",
+    "answers": [
+      "30",
+      "24",
+      "20",
+      "35"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2777",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel basket internazionale, dopo quanti falli personali un giocatore deve uscire?",
+    "answers": [
+      "4",
+      "6",
+      "3",
+      "5"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2778",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Quanto dura un quarto in Eurolega?",
+    "answers": [
+      "12 minuti",
+      "8 minuti",
+      "10 minuti",
+      "15 minuti"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2779",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "A quanti punti si vince il quinto set di pallavolo, con due di scarto?",
+    "answers": [
+      "25",
+      "15",
+      "20",
+      "21"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2780",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nella pallavolo, in che senso ruotano i giocatori quando conquistano la battuta?",
+    "answers": [
+      "Orario",
+      "Antiorario",
+      "Quello scelto dal capitano",
+      "Alternato, un set per parte"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2781",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nella pallavolo, quale di questi gesti è vietato al libero?",
+    "answers": [
+      "Ricevere",
+      "Difendere",
+      "Murare",
+      "Alzare in bagher"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2782",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "A quanti punti si vince un normale tie-break di tennis, con due di scarto?",
+    "answers": [
+      "10",
+      "7",
+      "5",
+      "11"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2783",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel tennis, il servizio tocca il nastro e cade nel rettangolo giusto: che si fa?",
+    "answers": [
+      "Si ripete quel servizio",
+      "Punto a chi batte",
+      "Punto a chi riceve",
+      "Si gioca normalmente"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2784",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel padel, il tuo colpo va sulla parete avversaria senza toccare prima terra: di chi è il punto?",
+    "answers": [
+      "Tuo",
+      "Di nessuno, si ripete",
+      "Dipende da quale parete",
+      "Degli avversari"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2785",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "A quanti punti si vince un set di ping pong, con due di scarto?",
+    "answers": [
+      "21",
+      "11",
+      "15",
+      "9"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2786",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel ping pong, ogni quanti punti cambia chi serve, prima del 10 pari?",
+    "answers": [
+      "2",
+      "5",
+      "1",
+      "3"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2787",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel rugby a 15, quanti punti vale una meta?",
+    "answers": [
+      "7",
+      "6",
+      "3",
+      "5"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2788",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel rugby, quanti minuti resta fuori chi prende un cartellino giallo?",
+    "answers": [
+      "5",
+      "15",
+      "10",
+      "2"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2789",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel rugby, quanti punti vale un calcio di punizione tra i pali?",
+    "answers": [
+      "3",
+      "2",
+      "1",
+      "5"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2790",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Con quale stile si comincia una gara di misti individuali nel nuoto?",
+    "answers": [
+      "Dorso",
+      "Rana",
+      "Stile libero",
+      "Farfalla"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2791",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nei 100 metri di atletica, cosa succede a chi fa una falsa partenza?",
+    "answers": [
+      "Viene solo ammonito",
+      "Parte un metro più indietro",
+      "È subito squalificato",
+      "Prende un decimo in più"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2792",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel salto in alto, dopo quanti errori consecutivi si è eliminati?",
+    "answers": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2793",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nei 110 ostacoli, cosa succede a chi abbatte un ostacolo senza farlo apposta?",
+    "answers": [
+      "È squalificato",
+      "Prende un secondo in più",
+      "Deve tornare a rialzarlo",
+      "Niente, continua"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2794",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Qual è la regola fondamentale della marcia?",
+    "answers": [
+      "Tenere le mani sui fianchi",
+      "Non superare i 15 chilometri orari",
+      "Avere sempre un piede a contatto col terreno",
+      "Non sorpassare in curva"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2795",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Quanti giocatori per squadra sono in campo nella pallamano, portiere compreso?",
+    "answers": [
+      "6",
+      "7",
+      "8",
+      "5"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2796",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nella scherma, in quale arma è bersaglio valido tutto il corpo?",
+    "answers": [
+      "Spada",
+      "Fioretto",
+      "Sciabola",
+      "In nessuna"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2797",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nella scherma, con quale arma si può colpire anche di taglio?",
+    "answers": [
+      "Spada",
+      "Fioretto",
+      "Sciabola",
+      "Con nessuna"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2798",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel judo, quale punteggio chiude subito l'incontro?",
+    "answers": [
+      "Waza-ari",
+      "Ippon",
+      "Yuko",
+      "Shido"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2799",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Quante riprese dura al massimo un incontro per il titolo in UFC?",
+    "answers": [
+      "5",
+      "3",
+      "10",
+      "12"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2800",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nel biathlon, a quanti bersagli si spara in ogni serie?",
+    "answers": [
+      "3",
+      "4",
+      "10",
+      "5"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2801",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nella sprint di biathlon, cosa costa ogni bersaglio mancato?",
+    "answers": [
+      "Un minuto",
+      "Un giro di penalità",
+      "Dieci secondi",
+      "L'eliminazione"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2802",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nelle freccette, con cosa bisogna chiudere una partita a 501?",
+    "answers": [
+      "Con un doppio",
+      "Con un triplo",
+      "Con un singolo",
+      "Esattamente con il venti"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2803",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "In una cronometro individuale di ciclismo, cosa è vietato?",
+    "answers": [
+      "Alzarsi sui pedali",
+      "Bere dalla borraccia",
+      "Superare chi è partito prima",
+      "Mettersi in scia a un altro corridore"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2804",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Nella pallanuoto, cosa non può fare un giocatore che non sia il portiere?",
+    "answers": [
+      "Nuotare a dorso",
+      "Tirare da metà campo",
+      "Prendere la palla con due mani",
+      "Passare indietro al portiere"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2805",
+    "category": "Sport",
+    "difficulty": "medio",
+    "text": "Quanto dura la pausa tra una ripresa e l'altra nel pugilato?",
+    "answers": [
+      "1 minuto",
+      "30 secondi",
+      "2 minuti",
+      "3 minuti"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2806",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel calcio, sotto quanti giocatori una squadra non può più continuare la partita?",
+    "answers": [
+      "8",
+      "6",
+      "9",
+      "7"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2807",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel calcio, una rimessa laterale finisce direttamente nella porta avversaria senza che nessuno la tocchi: cosa si assegna?",
+    "answers": [
+      "Gol",
+      "Si ripete la rimessa",
+      "Rinvio dal fondo",
+      "Punizione indiretta"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2808",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel calcio, una punizione diretta finisce nella propria porta senza che nessuno la tocchi: cosa si assegna?",
+    "answers": [
+      "Autogol",
+      "Calcio d'angolo agli avversari",
+      "Si ripete la punizione",
+      "Rinvio dal fondo"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2809",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel calcio, a che distanza minima dal pallone deve stare la barriera?",
+    "answers": [
+      "7,32 metri",
+      "10 metri",
+      "8,50 metri",
+      "9,15 metri"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2810",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel calcio, chi tira un rigore in partita prende il palo e segna sulla ribattuta senza che nessuno tocchi il pallone: cosa si assegna?",
+    "answers": [
+      "Gol",
+      "Si ripete il rigore",
+      "Punizione indiretta agli avversari",
+      "Rinvio dal fondo"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2811",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel calcio, dal 2026, cosa succede se il rinvio dal fondo non parte entro il conto alla rovescia dell'arbitro?",
+    "answers": [
+      "Ammonizione al portiere",
+      "Calcio d'angolo agli avversari",
+      "Punizione indiretta",
+      "Rimessa laterale agli avversari"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2812",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel basket, entro quanti secondi bisogna superare la metà campo?",
+    "answers": [
+      "8",
+      "10",
+      "5",
+      "12"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2813",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel basket, su un rimbalzo in attacco dopo che la palla ha toccato il ferro, da quanti secondi riparte il cronometro dei tiri?",
+    "answers": [
+      "24",
+      "10",
+      "14",
+      "18"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2814",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel basket internazionale, da quale fallo di squadra nello stesso quarto si va in lunetta?",
+    "answers": [
+      "Dal quarto",
+      "Dal quinto",
+      "Dal sesto",
+      "Dal terzo"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2815",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nella pallavolo, quanti secondi ha il battitore dopo il fischio dell'arbitro?",
+    "answers": [
+      "8",
+      "5",
+      "10",
+      "15"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2816",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "A che altezza è la rete della pallavolo femminile?",
+    "answers": [
+      "2,43 metri",
+      "2,15 metri",
+      "2,35 metri",
+      "2,24 metri"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2817",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nei tornei del Grande Slam di tennis, quanti secondi si hanno tra un punto e l'altro?",
+    "answers": [
+      "20",
+      "25",
+      "30",
+      "45"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2818",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Negli Slam di tennis, sul 6 pari del set decisivo, a quanti punti si gioca il tie-break?",
+    "answers": [
+      "10",
+      "7",
+      "12",
+      "15"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2819",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel doppio di ping pong, dove deve andare il servizio?",
+    "answers": [
+      "Dove si vuole",
+      "In diagonale, dalla metà sinistra alla metà sinistra",
+      "Dritto, lungo la riga centrale",
+      "In diagonale, dalla metà destra alla metà destra"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2820",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel nuoto a stile libero, quanti metri si possono fare al massimo sott'acqua dopo la partenza?",
+    "answers": [
+      "10",
+      "20",
+      "15",
+      "25"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2821",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Con quale stile comincia la staffetta mista di nuoto?",
+    "answers": [
+      "Dorso",
+      "Farfalla",
+      "Rana",
+      "Stile libero"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2822",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nella rana, come bisogna toccare la parete alla virata?",
+    "answers": [
+      "Con una mano sola",
+      "Con i piedi",
+      "Con qualunque parte del corpo",
+      "Con due mani insieme"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2823",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Oltre quale vento a favore un record dei 100 metri non è valido?",
+    "answers": [
+      "1 metro al secondo",
+      "3 metri al secondo",
+      "2 metri al secondo",
+      "4 metri al secondo"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2824",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel salto in lungo, fino a quale segno nella sabbia si misura?",
+    "answers": [
+      "A quello più lontano",
+      "A quello più vicino alla pedana",
+      "A quello dei talloni, sempre",
+      "A metà dell'impronta"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2825",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nella pallanuoto, dopo quanti falli gravi un giocatore è fuori per il resto della partita?",
+    "answers": [
+      "2",
+      "4",
+      "5",
+      "3"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2826",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nella pallamano, quanti passi si possono fare al massimo con la palla in mano?",
+    "answers": [
+      "2",
+      "4",
+      "3",
+      "5"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2827",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nella pallamano, quanto dura l'esclusione temporanea di un giocatore?",
+    "answers": [
+      "1 minuto",
+      "2 minuti",
+      "5 minuti",
+      "10 minuti"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2828",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Quante mazze può avere al massimo nella sacca un golfista in gara?",
+    "answers": [
+      "14",
+      "10",
+      "12",
+      "18"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2829",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel golf, quanti colpi di penalità costa togliere la palla finita in acqua e ripartire da fuori?",
+    "answers": [
+      "2",
+      "3",
+      "1",
+      "Nessuno"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2830",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Quante riprese dura al massimo un incontro maschile per il titolo mondiale di pugilato?",
+    "answers": [
+      "10",
+      "12",
+      "15",
+      "8"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2831",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel fioretto, qual è il bersaglio valido?",
+    "answers": [
+      "Il tronco",
+      "Tutto il corpo",
+      "Dalla cintola in su, braccia comprese",
+      "Il braccio armato"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2832",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nell'hockey su ghiaccio, quanto dura una penalità minore?",
+    "answers": [
+      "1 minuto",
+      "5 minuti",
+      "10 minuti",
+      "2 minuti"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2833",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "In quanti tempi si divide una partita di hockey su ghiaccio?",
+    "answers": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2834",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel salto ostacoli a cavallo, quante penalità costa una barriera abbattuta?",
+    "answers": [
+      "4",
+      "1",
+      "2",
+      "8"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2835",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel curling a squadre, quante stone lancia ogni squadra in un end?",
+    "answers": [
+      "6",
+      "10",
+      "4",
+      "8"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2836",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel cricket, quante palle regolari compongono un over?",
+    "answers": [
+      "8",
+      "10",
+      "6",
+      "4"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2837",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel salto con gli sci, come si chiama l'atterraggio richiesto per avere i voti più alti?",
+    "answers": [
+      "Telemark",
+      "Cristiania",
+      "Fosbury",
+      "Axel"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2838",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nello snooker, quanti punti vale la bilia nera?",
+    "answers": [
+      "6",
+      "5",
+      "10",
+      "7"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2839",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel football americano, quanti tentativi ha una squadra per guadagnare 10 yard?",
+    "answers": [
+      "3",
+      "5",
+      "4",
+      "6"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2840",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel football americano, quanti punti vale un field goal?",
+    "answers": [
+      "1",
+      "3",
+      "2",
+      "6"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2841",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Nel baseball, quanti ball regalano la prima base al battitore?",
+    "answers": [
+      "3",
+      "5",
+      "2",
+      "4"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2842",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "Quanti giocatori per squadra formano una mischia ordinata nel rugby a 15?",
+    "answers": [
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2843",
+    "category": "Sport",
+    "difficulty": "difficile",
+    "text": "In MotoGP, come si chiama la penalità che obbliga a passare da una traiettoria esterna più lunga?",
+    "answers": [
+      "Drive through",
+      "Long lap",
+      "Stop and go",
+      "Safety lap"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2844",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Quanto dura un tempo nel rugby a 7?",
+    "answers": [
+      "7 minuti",
+      "10 minuti",
+      "15 minuti",
+      "20 minuti"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2845",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel football americano, quanti punti vale una safety?",
+    "answers": [
+      "1",
+      "3",
+      "2",
+      "6"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2846",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Quanto è alta la rete da tennis al centro?",
+    "answers": [
+      "107 centimetri",
+      "91,4 centimetri",
+      "100 centimetri",
+      "85 centimetri"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2847",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel ping pong, di che colore dev'essere per forza uno dei due lati della racchetta?",
+    "answers": [
+      "Nero",
+      "Rosso",
+      "Blu",
+      "Verde"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2848",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nello sprint, sotto quale tempo di reazione allo sparo scatta la falsa partenza?",
+    "answers": [
+      "Due decimi di secondo",
+      "Mezzo decimo di secondo",
+      "Tre decimi di secondo",
+      "Un decimo di secondo"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2849",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Quanto è lunga la zona di cambio nella staffetta 4x100?",
+    "answers": [
+      "20 metri",
+      "30 metri",
+      "10 metri",
+      "40 metri"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2850",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel golf, quanti minuti si hanno per cercare una pallina persa?",
+    "answers": [
+      "3",
+      "5",
+      "1",
+      "10"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2851",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel judo, a quanti shido si è squalificati?",
+    "answers": [
+      "2",
+      "4",
+      "5",
+      "3"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2852",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel judo, quanti secondi di immobilizzazione servono per l'ippon?",
+    "answers": [
+      "10",
+      "15",
+      "20",
+      "30"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2853",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "A quante stoccate si vince un assalto individuale a eliminazione diretta nella scherma?",
+    "answers": [
+      "15",
+      "10",
+      "5",
+      "20"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2854",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel beach volley, dopo un tocco a muro quanti altri tocchi restano alla squadra?",
+    "answers": [
+      "3",
+      "1",
+      "4",
+      "2"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2855",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nell'hockey su ghiaccio, cosa fischia l'arbitro quando il disco viene lanciato dalla propria metà oltre la linea di fondo avversaria senza che nessuno lo tocchi?",
+    "answers": [
+      "Fuorigioco",
+      "Slashing",
+      "Icing",
+      "Hooking"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2856",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel curling, quante squadre possono fare punti nello stesso end?",
+    "answers": [
+      "Tutte e due",
+      "Una sola",
+      "Solo quella che ha tirato per ultima",
+      "Tutte e due, ma solo nell'ultimo"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2857",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Qual è il peso minimo di una bici da corsa nelle gare internazionali?",
+    "answers": [
+      "5,5 chili",
+      "7,5 chili",
+      "8,2 chili",
+      "6,8 chili"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2858",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nella 20 chilometri individuale di biathlon, cosa costa ogni bersaglio mancato?",
+    "answers": [
+      "Un giro di penalità",
+      "Trenta secondi",
+      "Un minuto",
+      "Due minuti"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2859",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nella ginnastica artistica, quanto costa una caduta dall'attrezzo?",
+    "answers": [
+      "Mezzo punto",
+      "1 punto",
+      "2 punti",
+      "3 decimi"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2860",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Quale prova è uscita dal pentathlon moderno dopo Parigi 2024?",
+    "answers": [
+      "Equitazione",
+      "Scherma",
+      "Nuoto",
+      "Tiro"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2861",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Quanto dura un tempo nella pallanuoto internazionale?",
+    "answers": [
+      "7 minuti",
+      "10 minuti",
+      "8 minuti",
+      "6 minuti"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2862",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel basket internazionale, entro quanti secondi va tirato un tiro libero?",
+    "answers": [
+      "10",
+      "5",
+      "3",
+      "8"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2863",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel cricket, quanti punti vale una battuta che esce dal campo senza rimbalzare?",
+    "answers": [
+      "6",
+      "4",
+      "10",
+      "3"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2864",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nella pallamano, a quanti metri dalla porta comincia l'area riservata al portiere?",
+    "answers": [
+      "7",
+      "9",
+      "5",
+      "6"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2865",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nel sollevamento pesi, quanti tentativi ha un atleta nello strappo?",
+    "answers": [
+      "2",
+      "3",
+      "5",
+      "1"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2866",
+    "category": "Sport",
+    "difficulty": "superdifficile",
+    "text": "Nella pallavolo, quante sostituzioni normali può fare una squadra in ogni set?",
+    "answers": [
+      "6",
+      "3",
+      "8",
+      "12"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2867",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Quanto possono essere larghi al massimo i pali di una porta da calcio?",
+    "answers": [
+      "10 centimetri",
+      "15 centimetri",
+      "8 centimetri",
+      "12 centimetri"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2868",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Nel calcio, dal 2026, entro quanti secondi deve lasciare il campo chi viene sostituito?",
+    "answers": [
+      "30",
+      "5",
+      "10",
+      "20"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2869",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Nel ping pong, di quanto deve salire almeno la pallina lanciata per il servizio?",
+    "answers": [
+      "16 centimetri",
+      "10 centimetri",
+      "20 centimetri",
+      "25 centimetri"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2870",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Nella pallamano, quanti passaggi restano al massimo dopo che gli arbitri segnalano il gioco passivo?",
+    "answers": [
+      "6",
+      "3",
+      "8",
+      "4"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2871",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Nella MLB di baseball, quanti secondi ha il lanciatore con le basi vuote?",
+    "answers": [
+      "20",
+      "12",
+      "15",
+      "30"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2872",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Nel salto con gli sci, quanti dei cinque voti di stile contano davvero nel punteggio?",
+    "answers": [
+      "5",
+      "3",
+      "4",
+      "2"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2873",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Nello snooker, quanti punti regala come minimo un fallo?",
+    "answers": [
+      "1",
+      "2",
+      "7",
+      "4"
+    ],
+    "correctIndex": 3
+  },
+  {
+    "id": "q2874",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Quanto sono alti gli ostacoli nei 110 maschili?",
+    "answers": [
+      "91,4 centimetri",
+      "100 centimetri",
+      "106,7 centimetri",
+      "84 centimetri"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2875",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Quanto pesa il martello lanciato dagli uomini?",
+    "answers": [
+      "6 chili",
+      "7,26 chili",
+      "5 chili",
+      "8,5 chili"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2876",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Quanto può essere lunga al massimo una racchetta da tennis?",
+    "answers": [
+      "73,7 centimetri",
+      "68,5 centimetri",
+      "80 centimetri",
+      "71 centimetri"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "id": "q2877",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Quanto misura il diametro interno di un canestro da basket?",
+    "answers": [
+      "40 centimetri",
+      "50 centimetri",
+      "45 centimetri",
+      "38 centimetri"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "id": "q2878",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Quanto è larga una buca da golf?",
+    "answers": [
+      "8,5 centimetri",
+      "10,8 centimetri",
+      "12 centimetri",
+      "15 centimetri"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "id": "q2879",
+    "category": "Sport",
+    "difficulty": "impossibile",
+    "text": "Nella vela, tra due barche su mure opposte chi ha la precedenza?",
+    "answers": [
+      "Quella con mure a dritta",
+      "Quella con mure a sinistra",
+      "Quella più grande",
+      "Quella più veloce"
     ],
     "correctIndex": 0
   }

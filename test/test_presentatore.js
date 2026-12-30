@@ -49,6 +49,7 @@ async function play(settings, names, matches = 1) {
         r.startTabooTurn(n, nothing);
         if (r.taboo && r.taboo.card && Math.random() < 0.06) r.tabooMove(io, n, { type: any(['giusta', 'giusta', 'tabu', 'passo']), index: r.taboo.index }, nothing);
       }
+      if (r.state === 'telepatia' && Math.random() < 0.05) r.submitTelepatiaWord(n, 'p' + Math.floor(Math.random() * 12), nothing);
     }
   }, 1);
   for (let m = 0; m < matches; m++) {
@@ -93,7 +94,7 @@ async function play(settings, names, matches = 1) {
 
   // ---- 2. Partite intere, in ogni gioco ------------------------------------------
   const amici = ['Fabio', 'Giulia', 'Marco', 'Sara', 'Luca', 'Zorro99'];
-  for (const [nome, settings] of [['Rush', { mode: 'rush' }], ['Classica', { mode: 'classic' }], ['Brainfighting', { mode: 'brainfighting', winningScore: 7 }], ['Impostore', { mode: 'impostor', impostorManches: 5, impostorGiri: 2 }], ['Tabù', { mode: 'taboo', tabooTurns: 8 }]]) {
+  for (const [nome, settings] of [['Rush', { mode: 'rush' }], ['Classica', { mode: 'classic' }], ['Brainfighting', { mode: 'brainfighting', winningScore: 7 }], ['Impostore', { mode: 'impostor', impostorManches: 5, impostorGiri: 2 }], ['Tabù', { mode: 'taboo', tabooTurns: 8 }], ['Telepatia', { mode: 'telepatia', telepatiaManches: 8 }]]) {
     const serata = await play({ hostMode: 'unfiltered', ...settings }, amici, 2);
     const bare = serata.map((lines) => lines.map((l) => amici.reduce((t, n) => t.split(n).join('*'), l.text)));
     const ripetute = bare.flatMap((texts) => texts.filter((t, i) => texts.indexOf(t) !== i && !/^Per (la|il) pross/.test(t)));
